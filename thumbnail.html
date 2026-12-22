@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MotionMind AI — Creator Toolkit</title>
+<meta name="description" content="Simple prompt se High CTR AI thumbnail, title, description, viral hashtags aur video analyzer. Free creator toolkit.">
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#fff6ea;--card:#ffffff;--peach:#ffe3d3;--peach2:#ffd9c4;
+  --ink:#2b1408;--muted:#7a5a48;--maroon:#7f1d2d;--maroon2:#5e1220;
+  --line:#f0d5c2;--ok:#137333;--warn:#b3261e;--chip:#fff1e6;
+  --shadow:0 8px 28px rgba(127,29,45,.10);
+}
+body.dark{
+  --bg:#17100d;--card:#241a16;--peach:#3a2720;--peach2:#453026;
+  --ink:#fff3e8;--muted:#d8b9a6;--maroon:#e0566e;--maroon2:#c93a54;
+  --line:#4a342a;--chip:#2e201b;--shadow:0 8px 28px rgba(0,0,0,.35);
+}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;overflow-x:hidden}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.header-in{max-width:980px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.logo{width:42px;height:42px;border-radius:13px;background:var(--maroon);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex:0 0 auto}
+.brand{font-weight:900;font-size:20px;line-height:1.1}
+.brand small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.spacer{flex:1}
+main{max-width:980px;margin:auto;padding:16px 16px 40px}
+.hero{background:linear-gradient(135deg,var(--peach),var(--peach2));border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:var(--shadow)}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,6vw,42px);line-height:1.12}
+.hero p{margin:0;color:var(--muted);max-width:640px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;margin-top:18px;box-shadow:var(--shadow)}
+section.card h2{margin:0 0 4px;font-size:clamp(21px,5vw,28px)}
+.sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+label{display:block;font-weight:800;margin:14px 0 6px;font-size:15px}
+input[type=text],textarea,select{width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:3px solid var(--peach2);border-color:var(--maroon)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 13px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.chip:active{transform:scale(.97)}
+.btn{background:var(--maroon);color:#fff;border:0;border-radius:16px;padding:15px 20px;font:inherit;font-weight:900;font-size:17px;cursor:pointer;width:100%;margin-top:16px}
+.btn:hover{background:var(--maroon2)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.secondary{background:var(--peach);color:var(--ink);border:1px solid var(--line)}
+.btn.small{width:auto;padding:10px 16px;font-size:15px;margin-top:10px}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{font-size:13.5px;color:var(--muted);background:var(--chip);border:1px dashed var(--line);border-radius:14px;padding:11px 13px;margin-top:14px}
+.status{margin-top:12px;font-weight:700;min-height:24px;word-wrap:break-word}
+.status.ok{color:var(--ok)} .status.err{color:var(--warn)}
+canvas#thumbCanvas{width:100%;height:auto;display:block;border-radius:18px;border:1px solid var(--line);margin-top:16px;background:#111}
+.variations{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.var-btn{background:var(--chip);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 13px;font:inherit;font-weight:900;cursor:pointer}
+.colors{display:flex;gap:10px;margin-top:8px}
+.color-btn{width:46px;height:46px;border-radius:50%;border:3px solid var(--line);cursor:pointer;padding:0}
+.color-btn[aria-pressed=true]{border-color:var(--maroon);transform:scale(1.08)}
+.out{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px;white-space:pre-wrap;word-wrap:break-word;font-size:15px;min-height:54px;margin-top:8px}
+.out-title{font-weight:900;margin-top:18px}
+.copy-btn{background:var(--peach);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 15px;font:inherit;font-weight:800;cursor:pointer;margin-top:8px}
+.score-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:8px}
+.score-num{font-size:52px;font-weight:900;color:var(--maroon);line-height:1}
+.bar-row{margin-top:12px}
+.bar-label{display:flex;justify-content:space-between;font-weight:800;font-size:14px}
+.bar{height:12px;background:var(--peach);border-radius:999px;overflow:hidden;margin-top:4px}
+.bar-fill{height:100%;background:var(--maroon);border-radius:999px;transition:width .5s}
+ul.tips{margin:10px 0 0;padding-left:20px}
+ul.tips li{margin:6px 0}
+video#anaPreview{width:100%;max-height:320px;border-radius:16px;margin-top:12px;background:#000}
+.hidden{display:none!important}
+footer{max-width:980px;margin:auto;padding:8px 16px 30px;color:var(--muted);font-size:13.5px}
+.bottomnav{display:none}
+@media(max-width:719px){
+  .row,.btnrow{grid-template-columns:1fr}
+  body{padding-bottom:76px}
+  .bottomnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .bottomnav a{color:var(--ink);text-decoration:none;text-align:center;font-size:12px;font-weight:800;padding:7px 2px;border-radius:12px}
+  .bottomnav a span{display:block;font-size:20px;line-height:1.2}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-in">
+    <div class="logo" aria-hidden="true">▶</div>
+    <div class="brand">MotionMind AI<small>Creator Toolkit</small></div>
+    <div class="spacer"></div>
+    <button type="button" class="chip" id="darkBtn" aria-label="Dark mode on ya off karo">🌙 Dark</button>
+  </div>
+</header>
+
+<main id="home">
+  <div class="hero">
+    <h1>Simple prompt do,<br>High CTR thumbnail banao 🎯</h1>
+    <p>Bas ek line me batao video kis baare me hai. MotionMind AI image banayega, bada bold headline lagayega, aur PNG download ke liye ready kar dega. Saath me title, description, hashtags aur video check bhi.</p>
+    <div class="badges">
+      <span class="badge">🖼️ AI Thumbnail</span>
+      <span class="badge">✍️ Title + Description</span>
+      <span class="badge">#️⃣ Viral Hashtags</span>
+      <span class="badge">📊 Video Analyzer</span>
+    </div>
+  </div>
+
+  <!-- ============ AI THUMBNAIL ============ -->
+  <section class="card" id="thumbnail" aria-labelledby="thumbHeading">
+    <h2 id="thumbHeading">🖼️ AI Thumbnail Maker</h2>
+    <p class="sub">Ek simple prompt likho — jaise dost ko bata rahe ho. Baaki kaam apne aap hoga.</p>
+
+    <label for="promptInput">1️⃣ Video kis baare me hai? (simple prompt)</label>
+    <input type="text" id="promptInput" placeholder="Jaise: AI se video banaya shocked boy" autocomplete="off">
+    <div class="chips" aria-label="Example prompts">
+      <button type="button" class="chip example-chip">AI se video banaya shocked boy</button>
+      <button type="button" class="chip example-chip">raat 3 baje horror train station</button>
+      <button type="button" class="chip example-chip">phone 10% battery panic</button>
+      <button type="button" class="chip example-chip">garib ladka ameer ban gaya</button>
+      <button type="button" class="chip example-chip">Free Fire me last zone jeet gaya</button>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="styleSelect">2️⃣ Style chuno</label>
+        <select id="styleSelect">
+          <option value="shocked" selected>😱 Shocked / Surprise</option>
+          <option value="horror">👻 Horror</option>
+          <option value="gaming">🎮 Gaming</option>
+          <option value="motivation">🔥 Motivation</option>
+          <option value="money">💰 Money / Success</option>
+          <option value="tech">🤖 Tech / AI</option>
+        </select>
+      </div>
+      <div>
+        <label for="formatSelect">3️⃣ Size chuno</label>
+        <select id="formatSelect">
+          <option value="1280x720" selected>YouTube 16:9 (1280×720)</option>
+          <option value="1080x1920">Reel Cover 9:16 (1080×1920)</option>
+          <option value="1080x1080">Square 1:1 (1080×1080)</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="headlineInput">Headline (khali chhodo to apne aap banega, baad me badal bhi sakte ho)</label>
+    <input type="text" id="headlineInput" placeholder="Jaise: AI NE VIDEO BANAYA!" autocomplete="off">
+
+    <button type="button" class="btn" id="generateBtn">✨ AI Thumbnail Banao</button>
+    <div class="btnrow">
+      <button type="button" class="btn secondary" id="templateBtn">⚡ Template se turant banao</button>
+      <button type="button" class="btn secondary" id="photoBtn">📷 Apni photo lagao</button>
+    </div>
+    <input type="file" id="photoUpload" accept="image/*" class="hidden" aria-label="Apni photo upload karo">
+    <button type="button" class="btn secondary hidden" id="fallbackBtn">⚡ AI slow hai? Template se turant banao</button>
+
+    <div class="status" id="thumbStatus" role="status" aria-live="polite"></div>
+
+    <canvas id="thumbCanvas" width="1280" height="720" role="img" aria-label="Thumbnail preview"></canvas>
+
+    <label>Headline ke 3 options (tap karo, image dobara nahi banegi)</label>
+    <div class="variations" id="variations"></div>
+
+    <label>Headline ka colour</label>
+    <div class="colors">
+      <button type="button" class="color-btn" data-color="#FFD400" style="background:#FFD400" aria-label="Peela colour" aria-pressed="true"></button>
+      <button type="button" class="color-btn" data-color="#FFFFFF" style="background:#FFFFFF" aria-label="Safed colour" aria-pressed="false"></button>
+      <button type="button" class="color-btn" data-color="#FF3B30" style="background:#FF3B30" aria-label="Laal colour" aria-pressed="false"></button>
+      <button type="button" class="color-btn" data-color="#00E5FF" style="background:#00E5FF" aria-label="Neela colour" aria-pressed="false"></button>
+    </div>
+
+    <button type="button" class="btn" id="downloadBtn">⬇️ PNG Download Karo</button>
+    <button type="button" class="btn secondary hidden" id="openImageBtn">🖼️ Sirf AI image kholo / download karo</button>
+
+    <div class="note">ℹ️ Sachhi baat: free AI image banne me thoda time lag sakta hai (kabhi 30–60 second), aur ek image ke baad dusri image ke liye thoda wait karna pad sakta hai. Corner me chhota sa logo bhi aa sakta hai. Agar AI slow ho to <b>“Template se turant banao”</b> hamesha turant chalega — bina internet ke bhi.</div>
+  </section>
+
+  <!-- ============ TITLES ============ -->
+  <section class="card" id="titles" aria-labelledby="titlesHeading">
+    <h2 id="titlesHeading">✍️ Title, Description &amp; Hashtags</h2>
+    <p class="sub">Topic likho, ready-to-post pack milega. Copy karke seedha upload par paste karo.</p>
+
+    <label for="topicInput">Video ka topic</label>
+    <input type="text" id="topicInput" placeholder="Jaise: AI se reel banana" autocomplete="off">
+    <div class="row">
+      <div>
+        <label for="platformSelect">Platform</label>
+        <select id="platformSelect">
+          <option value="youtube" selected>YouTube</option>
+          <option value="instagram">Instagram Reel</option>
+        </select>
+      </div>
+      <div>
+        <label for="langSelect">Language</label>
+        <select id="langSelect">
+          <option value="hinglish" selected>Hinglish (Hindi + English)</option>
+          <option value="english">English</option>
+        </select>
+      </div>
+    </div>
+    <label for="toneSelect">Tone</label>
+    <select id="toneSelect">
+      <option value="curiosity" selected>🤔 Curiosity (janna padega!)</option>
+      <option value="shocking">😱 Shocking</option>
+      <option value="helpful">✅ Helpful / Tutorial</option>
+      <option value="emotional">❤️ Emotional</option>
+    </select>
+    <button type="button" class="btn" id="titlesBtn">✨ Pack Banao</button>
+    <div class="status" id="titlesStatus" role="status" aria-live="polite"></div>
+
+    <div class="out-title">📌 10 Title options</div>
+    <div class="out" id="titlesOutput">Topic likh ke “Pack Banao” dabao.</div>
+    <button type="button" class="copy-btn" data-copy="titlesOutput">📋 Titles copy karo</button>
+
+    <div class="out-title">📝 Description / Caption</div>
+    <div class="out" id="descOutput">—</div>
+    <button type="button" class="copy-btn" data-copy="descOutput">📋 Description copy karo</button>
+
+    <div class="out-title">#️⃣ Hashtags</div>
+    <div class="out" id="hashtagsOutput">—</div>
+    <button type="button" class="copy-btn" data-copy="hashtagsOutput">📋 Hashtags copy karo</button>
+
+    <div class="out-title">🔑 Keywords / Tags</div>
+    <div class="out" id="keywordsOutput">—</div>
+    <button type="button" class="copy-btn" data-copy="keywordsOutput">📋 Keywords copy karo</button>
+
+    <div class="out-title">💬 Pinned comment</div>
+    <div class="out" id="pinnedOutput">—</div>
+    <button type="button" class="copy-btn" data-copy="pinnedOutput">📋 Comment copy karo</button>
+
+    <div class="note">ℹ️ Ye pack achhe title/caption banane me madad karta hai, lekin viral hone ki guarantee koi nahi de sakta — video ka hook aur watch time sabse zyada matter karta hai.</div>
+  </section>
+
+  <!-- ============ ANALYZER ============ -->
+  <section class="card" id="analyzer" aria-labelledby="analyzerHeading">
+    <h2 id="analyzerHeading">📊 Video Analyzer</h2>
+    <p class="sub">Upload se pehle apna title, hook aur description check karo. Score ke saath fix bhi milega.</p>
+
+    <label for="anaTitle">Video ka title</label>
+    <input type="text" id="anaTitle" placeholder="Jaise: Maine AI Se Poori Video Banayi!" autocomplete="off">
+    <label for="anaHook">Pehli line / hook (video ke pehle 3 second me kya bolte ho)</label>
+    <input type="text" id="anaHook" placeholder="Jaise: Ruko! Ye video AI ne banayi hai" autocomplete="off">
+    <label for="anaDesc">Description / caption (hashtags ke saath)</label>
+    <textarea id="anaDesc" placeholder="Description yaha paste karo... #hashtags ke saath"></textarea>
+    <label for="anaDuration">Video kitne second ki hai?</label>
+    <input type="text" id="anaDuration" inputmode="numeric" placeholder="Jaise: 45" autocomplete="off">
+
+    <label for="anaVideo">Ya video file chuno (duration, size, quality apne aap padh lega)</label>
+    <input type="file" id="anaVideo" accept="video/*">
+    <video id="anaPreview" class="hidden" controls playsinline aria-label="Video preview"></video>
+    <div class="status" id="videoMeta" role="status" aria-live="polite"></div>
+
+    <button type="button" class="btn" id="analyzeBtn">📊 Score Check Karo</button>
+    <div id="anaResult" class="hidden">
+      <div class="score-wrap">
+        <div class="score-num"><span id="scoreNum">0</span><span style="font-size:22px">/100</span></div>
+        <div id="scoreMsg" style="font-weight:800"></div>
+      </div>
+      <div id="scoreBars"></div>
+      <div class="out-title">🛠️ Ye fix karo</div>
+      <ul class="tips" id="anaTips"></ul>
+    </div>
+    <div class="note">ℹ️ Ye local check hai — tumhare phone/browser me hi hota hai. Ye live YouTube/Instagram data nahi hai, aur tumhari video kahi upload nahi hoti.</div>
+  </section>
+
+  <!-- ============ KEYWORDS + HOOKS ============ -->
+  <section class="card" id="more" aria-labelledby="moreHeading">
+    <h2 id="moreHeading">🔑 SEO Keywords &amp; 🎣 Hook Generator</h2>
+    <p class="sub">Search me aane wale keywords aur pehli line ke hook ideas.</p>
+
+    <label for="kwTopic">Keyword ke liye topic</label>
+    <input type="text" id="kwTopic" placeholder="Jaise: AI video banana" autocomplete="off">
+    <button type="button" class="btn" id="kwBtn">🔑 Keywords Banao</button>
+    <div class="out" id="kwOutput">—</div>
+    <button type="button" class="copy-btn" data-copy="kwOutput">📋 Keywords copy karo</button>
+
+    <label for="hookTopic">Hook ke liye topic</label>
+    <input type="text" id="hookTopic" placeholder="Jaise: AI se paisa kamana" autocomplete="off">
+    <button type="button" class="btn" id="hookBtn">🎣 Hook Banao</button>
+    <div class="out" id="hookOutput">—</div>
+    <button type="button" class="copy-btn" data-copy="hookOutput">📋 Hooks copy karo</button>
+  </section>
+</main>
+
+<footer>
+  <p><b>MotionMind AI — Creator Toolkit</b></p>
+  <p>Thumbnail ki AI image ek free service se banti hai, isliye kabhi slow ho sakti hai, ek ke baad dusri image ke liye wait karna pad sakta hai, aur corner me chhota logo aa sakta hai. Template thumbnail, title pack, keywords, hooks aur analyzer tumhare browser me hi chalte hain — bina server, bina cost, hamesha. Koi tool viral hone ki guarantee nahi deta; achha hook + achha thumbnail hi sabse bada kaam karta hai. 💪</p>
+</footer>
+
+<nav class="bottomnav" aria-label="Main menu">
+  <a href="#home"><span>🏠</span>Home</a>
+  <a href="#thumbnail"><span>🖼️</span>Thumbnail</a>
+  <a href="#titles"><span>✍️</span>Titles</a>
+  <a href="#analyzer"><span>📊</span>Analyzer</a>
+</nav>
+
+<script>
+"use strict";
+function $(id){return document.getElementById(id);}
+function cleanWords(text){
+  return (text||"").toLowerCase().replace(/[^a-z0-9\u0900-\u097F\s]/gi," ").split(/\s+/).filter(Boolean);
+}
+var STOP=["se","me","mein","ka","ki","ke","ko","hai","he","hain","aur","ya","ek","ye","yeh","wo","woh","is","us","par","pe","bhi","nahi","kya","kaise","mera","meri","mere","tum","aap","hum","main","the","a","an","of","to","in","on","for","with","my","i","you","your","this","that","video","reel","banaya","banayi","banana","banao","karo","karna","wala","wali","gaya","gayi","ho","hua","hui","tha","thi","bahut","bohot","sirf","ab","toh","to","ne","diya","liya","raha","rahi"];
+function keywords(text){
+  var seen={},out=[];
+  cleanWords(text).forEach(function(w){
+    if(STOP.indexOf(w)>-1||w.length<2||seen[w])return;
+    seen[w]=1;out.push(w);
+  });
+  return out;
+}
+function titleCase(s){
+  return s.split(/\s+/).map(function(w){
+    return w?w.charAt(0).toUpperCase()+w.slice(1):w;
+  }).join(" ");
+}
+function setStatus(id,msg,type){
+  var el=$(id);el.textContent=msg;el.className="status"+(type?" "+type:"");
+}
+
+/* ---------- Dark mode ---------- */
+$("darkBtn").addEventListener("click",function(){
+  document.body.classList.toggle("dark");
+  var dark=document.body.classList.contains("dark");
+  $("darkBtn").textContent=dark?"☀️ Light":"🌙 Dark";
+  try{localStorage.setItem("mm-dark",dark?"1":"0");}catch(e){}
+});
+try{
+  if(localStorage.getItem("mm-dark")==="1"){
+    document.body.classList.add("dark");$("darkBtn").textContent="☀️ Light";
+  }
+}catch(e){}
+
+/* ---------- Copy buttons ---------- */
+document.querySelectorAll("[data-copy]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var target=$(btn.getAttribute("data-copy"));
+    var text=target?target.textContent.trim():"";
+    if(!text||text==="—")return;
+    function done(){
+      var old=btn.textContent;btn.textContent="✅ Copied!";
+      setTimeout(function(){btn.textContent=old;},1600);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){fallbackCopy(text);done();});
+    }else{fallbackCopy(text);done();}
+  });
+});
+function fallbackCopy(text){
+  var ta=document.createElement("textarea");
+  ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");}catch(e){}
+  document.body.removeChild(ta);
+}
+
+/* ================= THUMBNAIL ================= */
+var canvas=$("thumbCanvas"),ctx=canvas.getContext("2d");
+var currentImage=null,currentMode="template",textColor="#FFD400";
+var lastImageUrl="",hasDrawn=false;
+
+var STYLE_PROMPT={
+  shocked:"exaggerated shocked surprised expression, wide eyes, open mouth, hands on cheeks",
+  horror:"scared terrified expression, dark spooky atmosphere, fog, dramatic red and teal lighting",
+  gaming:"excited gaming expression, headset, neon gaming lights, victory energy",
+  motivation:"confident determined expression, sunrise light, powerful hero pose",
+  money:"happy rich success expression, money and gold around, luxury background",
+  tech:"amazed expression looking at a friendly AI robot, futuristic blue neon tech background"
+};
+var STYLE_HOOK={
+  shocked:"YE KYA HUA?!",
+  horror:"RAAT KO MAT DEKHNA!",
+  gaming:"LAST ZONE JEET GAYA!",
+  motivation:"AB RUKNA NAHI!",
+  money:"PAISA HI PAISA!",
+  tech:"AI NE KAR DIKHAYA!"
+};
+var STYLE_GRADIENT={
+  shocked:["#ff512f","#dd2476"],
+  horror:["#0f2027","#5e1220"],
+  gaming:["#3a1c71","#00c9ff"],
+  motivation:["#f83600","#f9d423"],
+  money:["#0f9b0f","#f9d423"],
+  tech:["#0f2027","#2c5364"]
+};
+function emojiFor(prompt,style){
+  var p=(prompt||"").toLowerCase();
+  if(/train|rail/.test(p))return "🚆";
+  if(/phone|battery|mobile/.test(p))return "📱";
+  if(/paisa|money|ameer|rich|cash/.test(p))return "💰";
+  if(/horror|bhoot|ghost|raat|dar/.test(p))return "👻";
+  if(/game|gaming|free fire|bgmi/.test(p))return "🎮";
+  if(/ai|robot|tech/.test(p))return "🤖";
+  if(/school|padhai|exam/.test(p))return "📚";
+  if(/khana|food|chai/.test(p))return "🍔";
+  var byStyle={shocked:"😱",horror:"👻",gaming:"🎮",motivation:"🔥",money:"💰",tech:"🤖"};
+  return byStyle[style]||"😱";
+}
+function headlineOptions(prompt,style){
+  var kw=keywords(prompt).slice(0,4).map(function(w){return w.toUpperCase();});
+  if(!kw.length)kw=["SHOCKING","SACH"];
+  var main=kw.join(" ");
+  var hook=STYLE_HOOK[style]||"YE KYA HUA?!";
+  var short=kw.slice(0,2).join(" ");
+  var opts=[main,hook,short+" KA SACH?!"];
+  var seen={},out=[];
+  opts.forEach(function(o){if(!seen[o]){seen[o]=1;out.push(o);}});
+  while(out.length<3)out.push(hook+" "+out.length);
+  return out.slice(0,3);
+}
+function currentHeadline(){
+  var h=$("headlineInput").value.trim();
+  if(h)return h.toUpperCase();
+  if($("promptInput").value.trim()){
+    return headlineOptions($("promptInput").value,$("styleSelect").value)[0];
+  }
+  return "PROMPT LIKHO, THUMBNAIL BANAO!";
+}
+function formatSize(){
+  var parts=$("formatSelect").value.split("x");
+  return {w:parseInt(parts[0],10)||1280,h:parseInt(parts[1],10)||720};
+}
+function wrapHeadline(text,maxChars){
+  var words=text.split(/\s+/),lines=[],line="";
+  words.forEach(function(w){
+    if((line+" "+w).trim().length>maxChars&&line){lines.push(line);line=w;}
+    else line=(line+" "+w).trim();
+  });
+  if(line)lines.push(line);
+  return lines.slice(0,4);
+}
+function drawThumbnail(){
+  var size=formatSize();
+  if(canvas.width!==size.w||canvas.height!==size.h){
+    canvas.width=size.w;canvas.height=size.h;
+  }
+  var W=size.w,H=size.h,style=$("styleSelect").value;
+  if(currentImage){
+    var scale=Math.max(W/currentImage.naturalWidth,H/currentImage.naturalHeight);
+    var dw=currentImage.naturalWidth*scale,dh=currentImage.naturalHeight*scale;
+    ctx.drawImage(currentImage,(W-dw)/2,(H-dh)/2,dw,dh);
+  }else{
+    var g=STYLE_GRADIENT[style]||STYLE_GRADIENT.shocked;
+    var grad=ctx.createLinearGradient(0,0,W,H);
+    grad.addColorStop(0,g[0]);grad.addColorStop(1,g[1]);
+    ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+    ctx.save();
+    ctx.globalAlpha=0.16;ctx.fillStyle="#ffffff";
+    ctx.beginPath();ctx.arc(W*0.82,H*0.24,Math.min(W,H)*0.34,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(W*0.12,H*0.85,Math.min(W,H)*0.26,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.font=Math.round(Math.min(W,H)*0.42)+"px system-ui, sans-serif";
+    ctx.fillText(emojiFor($("promptInput").value,style),W*0.72,H*0.38);
+  }
+  /* readability gradient: left + bottom */
+  var shade=ctx.createLinearGradient(0,H*0.35,0,H);
+  shade.addColorStop(0,"rgba(0,0,0,0)");
+  shade.addColorStop(1,"rgba(0,0,0,0.78)");
+  ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
+  var leftShade=ctx.createLinearGradient(0,0,W*0.72,0);
+  leftShade.addColorStop(0,"rgba(0,0,0,0.45)");
+  leftShade.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=leftShade;ctx.fillRect(0,0,W,H);
+
+  var headline=currentHeadline();
+  var portrait=H>W;
+  var maxChars=portrait?11:13;
+  var lines=wrapHeadline(headline,maxChars);
+  var fontSize=portrait?Math.round(W*0.115):Math.round(H*0.17);
+  ctx.textAlign="left";ctx.textBaseline="alphabetic";
+  function setFont(s){ctx.font="900 "+s+"px system-ui, Arial, sans-serif";}
+  setFont(fontSize);
+  var maxWidth=W*0.86;
+  lines.forEach(function(line){
+    while(ctx.measureText(line).width>maxWidth&&fontSize>28){
+      fontSize-=6;setFont(fontSize);
+    }
+  });
+  var lineHeight=fontSize*1.08;
+  var x=Math.round(W*0.045);
+  var y=H-Math.round(H*0.05)-(lines.length-1)*lineHeight;
+  lines.forEach(function(line,i){
+    var ly=y+i*lineHeight;
+    ctx.lineJoin="round";
+    ctx.strokeStyle="#000000";ctx.lineWidth=Math.max(8,fontSize*0.16);
+    ctx.strokeText(line,x,ly);
+    ctx.fillStyle=textColor;
+    ctx.fillText(line,x,ly);
+  });
+  hasDrawn=true;
+}
+function updateVariations(){
+  var box=$("variations");box.innerHTML="";
+  headlineOptions($("promptInput").value,$("styleSelect").value).forEach(function(opt){
+    var b=document.createElement("button");
+    b.type="button";b.className="var-btn";b.textContent=opt;
+    b.addEventListener("click",function(){
+      $("headlineInput").value=opt;saveThumbState();drawThumbnail();
+    });
+    box.appendChild(b);
+  });
+}
+function saveThumbState(){
+  try{
+    localStorage.setItem("mm-prompt",$("promptInput").value);
+    localStorage.setItem("mm-headline",$("headlineInput").value);
+  }catch(e){}
+}
+function makeTemplate(){
+  currentImage=null;currentMode="template";
+  if(!$("headlineInput").value.trim()){
+    $("headlineInput").value=headlineOptions($("promptInput").value,$("styleSelect").value)[0];
+  }
+  updateVariations();drawThumbnail();saveThumbState();
+  setStatus("thumbStatus","⚡ Template thumbnail ready hai! Headline badlo ya seedha PNG download karo.","ok");
+}
+function enhancedPrompt(prompt,style){
+  return prompt+". One main subject, very large, on the right side of the frame, "+
+    (STYLE_PROMPT[style]||STYLE_PROMPT.shocked)+
+    ", bright contrasting vibrant background, clean empty space on the left side and bottom for big title text, "+
+    "sharp, ultra detailed, high CTR YouTube thumbnail style, dramatic lighting, "+
+    "no text, no words, no letters, no watermark, no logo";
+}
+$("generateBtn").addEventListener("click",function(){
+  var prompt=$("promptInput").value.trim();
+  if(!prompt){
+    setStatus("thumbStatus","Pehle ek simple prompt likho — jaise: AI se video banaya shocked boy","err");
+    $("promptInput").focus();return;
+  }
+  var style=$("styleSelect").value,size=formatSize();
+  if(!$("headlineInput").value.trim()){
+    $("headlineInput").value=headlineOptions(prompt,style)[0];
+  }
+  updateVariations();saveThumbState();
+  var btn=$("generateBtn");
+  btn.disabled=true;btn.textContent="⏳ AI image ban rahi hai... thoda wait karo";
+  $("fallbackBtn").classList.add("hidden");
+  setStatus("thumbStatus","⏳ AI image ban rahi hai. Free service hai, 30–60 second lag sakte hain. Page band mat karo.","");
+  var seed=Math.floor(Math.random()*1000000);
+  var url="https://image.pollinations.ai/prompt/"+
+    encodeURIComponent(enhancedPrompt(prompt,style))+
+    "?width="+size.w+"&height="+size.h+"&seed="+seed+"&nologo=true";
+  lastImageUrl=url;
+  var img=new Image();
+  var finished=false;
+  var timer=setTimeout(function(){
+    if(finished)return;finished=true;
+    btn.disabled=false;btn.textContent="✨ AI Thumbnail Banao";
+    $("fallbackBtn").classList.remove("hidden");
+    setStatus("thumbStatus","😕 AI image me bahut time lag raha hai. Ek baar phir try karo, ya neeche template se turant bana lo.","err");
+  },90000);
+  img.crossOrigin="anonymous";
+  img.onload=function(){
+    if(finished)return;finished=true;clearTimeout(timer);
+    currentImage=img;currentMode="ai";
+    btn.disabled=false;btn.textContent="✨ AI Thumbnail Banao";
+    $("openImageBtn").classList.remove("hidden");
+    drawThumbnail();
+    setStatus("thumbStatus","✅ Thumbnail ready hai! Headline/colour badal sakte ho, phir PNG download karo.","ok");
+  };
+  img.onerror=function(){
+    if(finished)return;finished=true;clearTimeout(timer);
+    btn.disabled=false;btn.textContent="✨ AI Thumbnail Banao";
+    $("fallbackBtn").classList.remove("hidden");
+    $("openImageBtn").classList.remove("hidden");
+    setStatus("thumbStatus","😕 AI image load nahi hui — free service busy ho sakti hai. Thodi der baad phir try karo, ya template se turant bana lo.","err");
+  };
+  img.src=url;
+});
+$("templateBtn").addEventListener("click",makeTemplate);
+$("fallbackBtn").addEventListener("click",function(){
+  $("fallbackBtn").classList.add("hidden");makeTemplate();
+});
+$("photoBtn").addEventListener("click",function(){$("photoUpload").click();});
+$("photoUpload").addEventListener("change",function(){
+  var file=this.files&&this.files[0];
+  if(!file)return;
+  var url=URL.createObjectURL(file);
+  var img=new Image();
+  img.onload=function(){
+    currentImage=img;currentMode="photo";
+    if(!$("headlineInput").value.trim()){
+      $("headlineInput").value=headlineOptions($("promptInput").value||"mera video",$("styleSelect").value)[0];
+    }
+    updateVariations();drawThumbnail();
+    setStatus("thumbStatus","📷 Tumhari photo lag gayi! Headline badlo aur PNG download karo.","ok");
+  };
+  img.onerror=function(){
+    setStatus("thumbStatus","Photo load nahi hui. Dusri photo try karo.","err");
+  };
+  img.src=url;
+});
+document.querySelectorAll(".example-chip").forEach(function(chip){
+  chip.addEventListener("click",function(){
+    $("promptInput").value=chip.textContent.trim();
+    $("headlineInput").value="";
+    updateVariations();saveThumbState();
+    setStatus("thumbStatus","Example set ho gaya. Ab “AI Thumbnail Banao” dabao ✨","");
+  });
+});
+$("headlineInput").addEventListener("input",function(){
+  saveThumbState();if(hasDrawn)drawThumbnail();
+});
+$("promptInput").addEventListener("input",function(){
+  saveThumbState();updateVariations();
+});
+$("styleSelect").addEventListener("change",function(){
+  updateVariations();if(currentMode==="template")drawThumbnail();
+});
+$("formatSelect").addEventListener("change",function(){drawThumbnail();});
+document.querySelectorAll(".color-btn").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    textColor=btn.getAttribute("data-color");
+    document.querySelectorAll(".color-btn").forEach(function(b){
+      b.setAttribute("aria-pressed",b===btn?"true":"false");
+    });
+    drawThumbnail();
+  });
+});
+$("downloadBtn").addEventListener("click",function(){
+  if(!hasDrawn)drawThumbnail();
+  function fail(){
+    $("openImageBtn").classList.remove("hidden");
+    setStatus("thumbStatus","😕 PNG download browser ne rok diya. Neeche wale button se AI image seedha khol ke download kar lo, ya template thumbnail bana ke download karo — wo hamesha chalega.","err");
+  }
+  try{
+    canvas.toBlob(function(blob){
+      if(!blob){fail();return;}
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(blob);
+      a.download="motionmind-thumbnail.png";
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+      setStatus("thumbStatus","⬇️ PNG download ho gaya! Upload ke time thumbnail me lagao.","ok");
+    },"image/png");
+  }catch(e){fail();}
+});
+$("openImageBtn").addEventListener("click",function(){
+  if(lastImageUrl)window.open(lastImageUrl,"_blank");
+  else setStatus("thumbStatus","Pehle AI thumbnail banao, phir ye button kaam karega.","err");
+});
+/* restore + first paint */
+try{
+  var savedPrompt=localStorage.getItem("mm-prompt");
+  var savedHeadline=localStorage.getItem("mm-headline");
+  if(savedPrompt)$("promptInput").value=savedPrompt;
+  if(savedHeadline)$("headlineInput").value=savedHeadline;
+}catch(e){}
+updateVariations();drawThumbnail();
+
+/* ================= TITLE PACK ================= */
+function hashtagSet(topic,platform){
+  var kw=keywords(topic);
+  var tags=[];
+  if(kw.length)tags.push("#"+kw.join(""));
+  kw.slice(0,4).forEach(function(w){tags.push("#"+w);});
+  var common=platform==="instagram"
+    ?["#reels","#reelsindia","#viralreels","#trendingreels","#hindireels","#explorepage","#creatorindia"]
+    :["#shorts","#youtubeshorts","#viral","#trending","#hindi","#creatorindia","#mustwatch"];
+  var topicTags=[];
+  var joined=kw.join(" ");
+  if(/ai|robot|tech/.test(joined))topicTags=["#aitools","#artificialintelligence","#techhindi","#aitips"];
+  else if(/horror|bhoot|ghost|raat|train/.test(joined))topicTags=["#horrorstory","#darawni","#hindihorror","#scary"];
+  else if(/game|gaming|free|fire|bgmi/.test(joined))topicTags=["#gaming","#freefire","#gamer","#gamingindia"];
+  else if(/paisa|money|ameer|business|earn/.test(joined))topicTags=["#paisakamana","#onlineearning","#businesshindi","#success"];
+  else if(/motivation|zindagi|success|mehnat/.test(joined))topicTags=["#motivation","#motivational","#hindimotivation","#successmindset"];
+  else topicTags=["#hindivideo","#newvideo","#dailyvlog","#india"];
+  var seen={},out=[];
+  tags.concat(topicTags).concat(common).forEach(function(t){
+    t=t.toLowerCase().replace(/[^#a-z0-9]/g,"");
+    if(t.length>2&&!seen[t]){seen[t]=1;out.push(t);}
+  });
+  return out.slice(0,15);
+}
+function makeTitles(topic,platform,lang,tone){
+  var t=titleCase(topic.trim());
+  var emoji={curiosity:"🤔",shocking:"😱",helpful:"✅",emotional:"❤️"}[tone]||"🔥";
+  if(lang==="english"){
+    return [
+      emoji+" "+t+" — Nobody Tells You This!",
+      "I Tried "+t+" for 7 Days… The Result Shocked Me",
+      "5 Mistakes Everyone Makes With "+t,
+      "Why "+t+" Is Going Viral Right Now?",
+      t+": The Complete Beginner Guide (2026)",
+      "Stop Doing "+t+" Wrong! Do This Instead",
+      "The Truth About "+t+" Nobody Shows You",
+      "How I Did "+t+" With Zero Experience",
+      t+" in 60 Seconds — Full Breakdown",
+      "Before You Start "+t+", Watch This First ⚠️"
+    ];
+  }
+  var list=[
+    emoji+" "+t+" — Ye Baat Koi Nahi Batata!",
+    "Maine "+t+" Try Kiya… Result Dekh Ke Shock Ho Gaya 😱",
+    t+" Me 5 Galtiyan Jo Sab Karte Hain",
+    t+" Itna Viral Kyu Ho Raha Hai? Sach Jano",
+    t+" Ka Complete Tarika — Beginner Ke Liye",
+    t+" Galat Tarike Se Mat Karo! Ye Karo ✅",
+    t+" Ka Asli Sach Jo Koi Nahi Dikhata",
+    "Bina Experience Ke "+t+" — Mera Result",
+    "60 Second Me "+t+" Samajh Jao",
+    t+" Shuru Karne Se Pehle Ye Dekh Lo ⚠️"
+  ];
+  if(platform==="instagram"){
+    list[4]="Save Kar Lo 📌 "+t+" Ka Asaan Tarika";
+    list[8]="End Tak Dekho 👀 "+t+" Ka Twist";
+  }
+  return list;
+}
+$("titlesBtn").addEventListener("click",function(){
+  var topic=$("topicInput").value.trim();
+  if(!topic){
+    setStatus("titlesStatus","Pehle video ka topic likho — jaise: AI se reel banana","err");
+    $("topicInput").focus();return;
+  }
+  var platform=$("platformSelect").value,lang=$("langSelect").value,tone=$("toneSelect").value;
+  var titles=makeTitles(topic,platform,lang,tone);
+  $("titlesOutput").textContent=titles.map(function(t,i){return (i+1)+". "+t;}).join("\n");
+  var tags=hashtagSet(topic,platform);
+  $("hashtagsOutput").textContent=tags.join(" ");
+  var kw=keywords(topic).join(" ")||topic.toLowerCase();
+  $("keywordsOutput").textContent=[
+    kw,kw+" hindi",kw+" kaise kare","best "+kw,kw+" tips",
+    kw+" tutorial",kw+" 2026",kw+" for beginners",kw+" viral",kw+" india"
+  ].join(", ");
+  var t=titleCase(topic);
+  if(lang==="english"){
+    $("descOutput").textContent=
+      titles[0]+"\n\nIn this video I show you "+topic+" step by step — what actually works, what to avoid, and the result at the end. Watch till the end for the best part 👀\n\n"+
+      "👉 Follow/subscribe for daily videos like this\n💬 Comment your question — I reply to everyone\n📌 Save this video so you don't lose it\n\n"+tags.join(" ");
+    $("pinnedOutput").textContent="What should I make next on "+topic+"? Comment below 👇 Best idea gets pinned 📌";
+  }else{
+    $("descOutput").textContent=
+      titles[0]+"\n\nIs video me maine "+topic+" ka poora tarika dikhaya hai — kya kaam karta hai, kya galti nahi karni, aur end me result. End tak dekho, sabse best part last me hai 👀\n\n"+
+      "👉 Roz aisi video ke liye follow/subscribe karo\n💬 Apna sawal comment karo — sabko reply milega\n📌 Video save kar lo, baad me kaam aayegi\n🔁 Dost ko share karo jise iski zarurat hai\n\n"+tags.join(" ");
+    $("pinnedOutput").textContent=t+" par agli video kis topic par banau? Comment me batao 👇 Sabse best idea pin karunga 📌";
+  }
+  setStatus("titlesStatus","✅ Pack ready hai! Jo pasand aaye copy karke paste kar do.","ok");
+});
+
+/* ================= ANALYZER ================= */
+var videoInfo=null;
+$("anaVideo").addEventListener("change",function(){
+  var file=this.files&&this.files[0];
+  if(!file)return;
+  var video=$("anaPreview");
+  var url=URL.createObjectURL(file);
+  video.src=url;video.classList.remove("hidden");
+  video.onloadedmetadata=function(){
+    var dur=Math.round(video.duration||0);
+    var mb=(file.size/1048576).toFixed(1);
+    var ratio=video.videoHeight?video.videoWidth/video.videoHeight:0;
+    var shape=ratio>1.4?"16:9 landscape (YouTube)":(ratio<0.8?"9:16 vertical (Reel/Shorts)":"lagbhag square");
+    videoInfo={duration:dur,width:video.videoWidth,height:video.videoHeight,sizeMB:mb,ratio:ratio};
+    if(dur&&!$("anaDuration").value.trim())$("anaDuration").value=dur;
+    try{video.currentTime=Math.min(1,Math.max(0,(video.duration||2)/2));}catch(e){}
+    setStatus("videoMeta","🎬 Video: "+dur+" second • "+video.videoWidth+"×"+video.videoHeight+" • "+mb+" MB • "+shape,"ok");
+  };
+  video.onerror=function(){
+    setStatus("videoMeta","Video file padh nahi paya. Duration haath se likh do.","err");
+  };
+});
+function barRow(label,score,max){
+  var pct=Math.round(score/max*100);
+  return '<div class="bar-row"><div class="bar-label"><span>'+label+'</span><span>'+score+'/'+max+'</span></div>'+
+    '<div class="bar"><div class="bar-fill" style="width:'+pct+'%"></div></div></div>';
+}
+$("analyzeBtn").addEventListener("click",function(){
+  var title=$("anaTitle").value.trim();
+  var hook=$("anaHook").value.trim();
+  var desc=$("anaDesc").value.trim();
+  var duration=parseInt($("anaDuration").value,10)||(videoInfo?videoInfo.duration:0);
+  var tips=[];
+
+  /* Title /25 */
+  var titleScore=0;
+  if(title.length>=25&&title.length<=75)titleScore+=10;
+  else if(title.length>0){titleScore+=5;tips.push("Title 25–75 akshar ka rakho. Bahut chhota title search me nahi aata, bahut lamba kat jata hai.");}
+  else tips.push("Title likho — bina title ke video search me aayegi hi nahi.");
+  if(/\d/.test(title))titleScore+=5;else tips.push("Title me number lagao (jaise: 5 Galtiyan, 7 Din) — number wale title par click zyada hota hai.");
+  if(/[?!]/.test(title)||/sach|secret|kyu|kaise|galti|shock|truth|why|how|mistake/i.test(title))titleScore+=6;
+  else tips.push("Title me curiosity lagao — sawal (?) ya ‘sach / galti / kyu’ jaisa shabd, taaki click karne ka man kare.");
+  if(title&&title===title.toUpperCase()&&title.length>12)tips.push("Poora title CAPITAL mat likho, spam lagta hai. Sirf 1–2 shabd bade rakho.");
+  else if(title)titleScore+=4;
+
+  /* Hook /25 */
+  var hookScore=0;
+  var hookWords=hook?hook.split(/\s+/).length:0;
+  if(hookWords>=4&&hookWords<=15)hookScore+=10;
+  else if(hookWords>15){hookScore+=5;tips.push("Hook chhota karo — pehli line 15 shabd se zyada hogi to log scroll kar denge.");}
+  else if(hookWords>0)hookScore+=5;
+  else tips.push("Pehli line (hook) likho — pehle 3 second me result ya shock dikhao, intro baad me.");
+  if(/ruko|stop|mat|sach|galti|shock|secret|dekho|wait|never|wrong/i.test(hook))hookScore+=9;
+  else if(hook)tips.push("Hook me ‘Ruko!’, ‘Ye galti mat karo’ ya result wali baat lagao — pehle 3 second hi sab kuch hai.");
+  if(/[?!]/.test(hook))hookScore+=6;
+  else if(hook)tips.push("Hook me sawal ya zor (!) lagao, seedhi line boring lagti hai.");
+
+  /* Description + hashtags /25 */
+  var descScore=0;
+  var tagCount=(desc.match(/#[a-z0-9_]+/gi)||[]).length;
+  if(desc.length>=120)descScore+=10;
+  else if(desc.length>=40){descScore+=6;tips.push("Description thoda bada karo (120+ akshar) — video kis baare me hai, ye search ko samajh aata hai.");}
+  else tips.push("Description likho — 2–3 line video ke baare me, phir hashtags. Khali description matlab search me peeche.");
+  if(tagCount>=3&&tagCount<=15)descScore+=9;
+  else if(tagCount>15){descScore+=4;tips.push("Hashtags bahut zyada hain ("+tagCount+"). 3–15 sahi rehte hain, zyada spam lagta hai.");}
+  else tips.push("3–15 hashtags lagao — topic wale + bade wale (#reels, #shorts) mix karke.");
+  if(/comment|follow|subscribe|save|share/i.test(desc))descScore+=6;
+  else tips.push("Description me ek kaam bolo: ‘comment karo / save karo / follow karo’ — bina bole log karte nahi.");
+
+  /* Format + duration /25 */
+  var formatScore=0;
+  if(duration>=15&&duration<=60)formatScore+=15;
+  else if(duration>60&&duration<=900)formatScore+=13;
+  else if(duration>0&&duration<15){formatScore+=7;tips.push("Video bahut chhoti hai ("+duration+"s). Reel/Shorts ke liye 20–45 second best rehta hai.");}
+  else if(duration>900){formatScore+=8;tips.push("Video bahut lambi hai. Beech me hook lagate raho warna watch time gir jayega.");}
+  else tips.push("Video ki duration likho ya file chuno, taaki format check ho sake.");
+  if(videoInfo){
+    if(videoInfo.height>=720)formatScore+=6;
+    else tips.push("Quality kam hai ("+videoInfo.width+"×"+videoInfo.height+"). Kam se kam 720p, ho sake to 1080p upload karo.");
+    if(videoInfo.ratio<0.8||videoInfo.ratio>1.4)formatScore+=4;
+    else tips.push("Size square jaisa hai. Reel ke liye 9:16 vertical, YouTube ke liye 16:9 best hai.");
+  }else if(duration>0){
+    formatScore+=6;
+    tips.push("Ek baar video file chun ke bhi check karo — quality aur size (9:16 / 16:9) pakka ho jayega.");
+  }
+
+  var total=Math.min(100,titleScore+hookScore+descScore+formatScore);
+  $("anaResult").classList.remove("hidden");
+  $("scoreNum").textContent=total;
+  $("scoreMsg").textContent=
+    total>=80?"🔥 Bahut badhiya! Upload ke liye ready hai.":
+    total>=60?"👍 Achha hai, neeche wale fix kar lo aur behtar hoga.":
+    total>=40?"⚠️ Theek-thaak hai, pehle neeche wale fix karo.":
+    "🛠️ Abhi kamzor hai — neeche wale fix karke phir upload karo.";
+  $("scoreBars").innerHTML=
+    barRow("📌 Title",titleScore,25)+
+    barRow("🎣 Hook (pehli line)",hookScore,25)+
+    barRow("📝 Description + Hashtags",descScore,25)+
+    barRow("🎬 Format + Duration",formatScore,25);
+  var list=$("anaTips");list.innerHTML="";
+  if(!tips.length)tips.push("Sab badhiya hai! Ab thumbnail bada aur saaf rakho, aur sahi time par upload karo. 💪");
+  tips.forEach(function(t){
+    var li=document.createElement("li");li.textContent=t;list.appendChild(li);
+  });
+  $("anaResult").scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+
+/* ================= KEYWORDS + HOOKS ================= */
+$("kwBtn").addEventListener("click",function(){
+  var topic=$("kwTopic").value.trim()||$("topicInput").value.trim();
+  if(!topic){$("kwOutput").textContent="Pehle topic likho — jaise: AI video banana";$("kwTopic").focus();return;}
+  var kw=keywords(topic).join(" ")||topic.toLowerCase();
+  var list=[
+    kw,kw+" hindi",kw+" kaise kare",kw+" kaise banaye","best "+kw,
+    kw+" tips and tricks",kw+" tutorial hindi",kw+" for beginners",
+    kw+" 2026",kw+" viral kaise kare",kw+" free",kw+" mobile se",
+    kw+" step by step",kw+" galtiyan",kw+" result",kw+" india",
+    kw+" shorts",kw+" reels",kw+" full guide",kw+" secret tips"
+  ];
+  $("kwOutput").textContent=list.join(", ");
+});
+$("hookBtn").addEventListener("click",function(){
+  var topic=$("hookTopic").value.trim()||$("topicInput").value.trim();
+  if(!topic){$("hookOutput").textContent="Pehle topic likho — jaise: AI se paisa kamana";$("hookTopic").focus();return;}
+  var t=topic;
+  var hooks=[
+    "Ruko! "+t+" me ye galti mat karna 😱",
+    "Maine "+t+" try kiya… result dekh ke shock ho gaya!",
+    "Koi nahi batayega "+t+" ka ye sach 🤫",
+    "Agar tum bhi "+t+" kar rahe ho, to ye 10 second tumhare liye hai",
+    t+" ka sabse asaan tarika — end tak dekho 👀",
+    "3 din me "+t+" ka result badal gaya, kaise?",
+    "Ye video save kar lo, "+t+" me roz kaam aayegi 📌",
+    t+" shuru karne se pehle ye jaan lo, warna time barbaad hoga ⚠️",
+    "Sab galat kar rahe hain "+t+" — sahi tarika ye hai ✅",
+    "Last wala point sabse khatarnak hai… "+t+" ke baare me 🔥"
+  ];
+  $("hookOutput").textContent=hooks.map(function(h,i){return (i+1)+". "+h;}).join("\n");
+});
+</script>
+</body>
+</html>
