@@ -372,24 +372,48 @@ function freeAIText(prompt,system,timeoutMs){
   aiTextBusy=true;
   lastAiTextAt=Date.now();
   try{localStorage.setItem("mm-last-ai-text",String(lastAiTextAt));}catch(e){}
-  var url="https://text.pollinations.ai/"+encodeURIComponent(String(prompt).slice(0,12000))+
-    "?system="+encodeURIComponent(String(system||"You are a helpful assistant.").slice(0,2000));
+  /* POST /openai path use karo — GET path par server-side model alias
+     bug hai (400 "Invalid model or alias"), POST anonymous chal raha hai. */
   var controller=(typeof AbortController!=="undefined")?new AbortController():null;
   var timer=controller?setTimeout(function(){controller.abort();},timeoutMs||60000):null;
-  return fetch(url,{method:"GET",signal:controller?controller.signal:undefined})
+  return fetch("https://text.pollinations.ai/openai",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      model:"openai-fast",
+      messages:[
+        {role:"system",content:String(system||"You are a helpful assistant.").slice(0,2000)},
+        {role:"user",content:String(prompt).slice(0,12000)}
+      ]
+    }),
+    signal:controller?controller.signal:undefined
+  })
     .then(function(res){
       if(timer)clearTimeout(timer);
       if(!res.ok){
         var err=new Error("http-"+res.status);
         err.code="http";err.status=res.status;
-        try{err.retryAfter=res.headers.get("Retry-After");}catch(e){}
+        try{
+          var ra=res.headers.get("Retry-After");
+          if(ra){
+            err.retryAfter=ra;
+            var secs=parseInt(ra,10);
+            if(!isNaN(secs)&&secs>0)err.waitSeconds=secs;
+            else{
+              var when=Date.parse(ra);
+              if(!isNaN(when))err.waitSeconds=Math.max(1,Math.ceil((when-Date.now())/1000));
+            }
+          }
+        }catch(e){}
         throw err;
       }
-      return res.text();
+      return res.json();
     })
-    .then(function(text){
+    .then(function(data){
       aiTextBusy=false;
-      text=(text||"").trim();
+      var text="";
+      try{text=data.choices[0].message.content||"";}catch(e){}
+      text=String(text).trim();
       if(!text){var e2=new Error("empty");e2.code="empty";throw e2;}
       return text;
     })
@@ -402,13 +426,16 @@ function freeAIText(prompt,system,timeoutMs){
 }
 function aiFailMessage(err,readyText){
   if(err&&err.code==="cooldown"){
-    return "⏳ Free AI ko thoda wait chahiye, "+err.waitSeconds+" second baad phir try karo — tab tak "+readyText+" ready hai.";
+    return "⏳ Free AI ko thoda wait chahiye, "+err.waitSeconds+" second baad phir try karo. "+readyText+" ready hai, tab tak wahi use karo.";
   }
   if(err&&err.code==="busy"){
-    return "⏳ Free AI abhi ek aur kaam kar raha hai. Thodi der me phir try karo — tab tak "+readyText+" ready hai.";
+    return "⏳ Free AI abhi ek aur kaam kar raha hai. Thodi der me phir try karo. "+readyText+" ready hai, tab tak wahi use karo.";
   }
   if(err&&(err.status===402||err.status===429)){
-    return "⏳ Free AI ki limit abhi full hai. ~1 minute baad phir try karo — tab tak "+readyText+" ready hai.";
+    var waitTxt=(err.waitSeconds&&err.waitSeconds>0)
+      ?err.waitSeconds+" second baad phir try karo"
+      :"~1 minute baad phir try karo";
+    return "⏳ Free AI ki limit abhi full hai. "+waitTxt+". "+readyText+" ready hai, tab tak wahi use karo.";
   }
   if(err&&err.code==="timeout"){
     return "😕 Free AI ne bahut time le liya. "+readyText+" ready hai, chaaho to thodi der baad phir try karo.";
@@ -534,7 +561,7 @@ function emojiFor(prompt,style){
   return byStyle[style]||"😱";
 }
 function headlineOptions(prompt,style){
-  var kw=keywords(prompt).slice(0,4).map(function(w){return w.toUpperCase();});
+  var kw=keywords(prompt).slice(0,3).map(function(w){return w.toUpperCase();});
   if(!kw.length)kw=["SHOCKING","SACH"];
   var main=kw.join(" ");
   var hook=STYLE_HOOK[style]||"YE KYA HUA?!";
@@ -758,29 +785,35 @@ function makeTemplate(){
   setStatus("thumbStatus","⚡ Template thumbnail ready hai! Headline badlo ya seedha PNG download karo.","ok");
 }
 function enhancedPrompt(prompt,style){
-  var expr=STYLE_PROMPT[style]||STYLE_PROMPT.neon;
+  /* Chhota, subjects-first prompt — lamba prompt free model ignore kar
+     deta hai (robot/chair/room gayab, abstract splash aa jata hai). */
   var p=(prompt||"").toLowerCase();
-  var shockedLook=(style==="shocked"||style==="horror"||
-    /shock|surpris|scared|panic|dar gaya|darr|horror|bhoot|ghost/.test(p));
-  var face=shockedLook
-    ?"NO sunglasses, exaggerated shocked expression, wide open eyes, open mouth, hands on cheeks"
-    :"black sunglasses, "+expr;
-  var base="Premium anime cartoon illustration, ultra detailed glossy digital painting, bold line art, vibrant colors, sharp focus, crisp details, high CTR YouTube thumbnail. ";
-  var character="Main character strictly on LEFT half only: young Indian male creator, stylish messy dark hair, black hoodie, "+face+
-    ", in a red and black gaming chair, chair back clearly visible behind him, desk with laptop, glowing AI chip on screen, "+
-    "a cute white AI robot with glowing blue eyes standing on the desk in the foreground, clearly visible, large. ";
-  var scene=(style==="horror"
-    ?"Detailed creator room interior at night, wall shelves, books, plant, glowing neon YouTube play button sign on wall, horror props, neon red teal glow, fog. "
-    :"Detailed creator room interior, wall shelves, books, plant, glowing neon YouTube play button sign on wall, neon purple pink blue glow, golden crown above character. ")+
-    "NOT abstract, no paint splash background, no halftone dots. ";
-  var topic="Video topic scene: "+String(prompt).slice(0,140)+". ";
-  var comp="Right half empty darker space for headline text, unobstructed, dramatic lighting. ";
-  var neg="No text, words, letters, watermark, logo, blurry, grainy, deformed hands, extra fingers, duplicate character.";
-  var full=base+character+scene+topic+comp+neg;
-  if(full.length>1200){
-    full=base+character+topic+comp+neg;
+  var topic=String(prompt||"").trim().slice(0,60);
+  var shockedLook=(style==="shocked"||
+    /shock|surpris|scared|panic|dar gaya|darr/.test(p));
+  var tail=" Robot and creator on the left side, empty dark space on right for title text."+
+    (topic?" Topic: "+topic+".":"")+
+    " No text, no words, no watermark, no abstract background.";
+  if(style==="horror"){
+    return "Premium anime cartoon horror illustration: a scared young Indian male creator with messy hair and black hoodie, "+
+      "no sunglasses, terrified expression, sitting in a red gaming chair with a laptop, dark creator room with shelves and a flickering neon sign, "+
+      "red and teal neon glow, fog, ultra detailed, vibrant, sharp."+
+      " Character on the left side, empty dark space on right for title text."+
+      (topic?" Topic: "+topic+".":"")+
+      " No text, no words, no watermark, no abstract background.";
   }
-  return full;
+  var face=shockedLook
+    ?"shocked expression, wide eyes, open mouth, no sunglasses"
+    :"black sunglasses and a confident smile";
+  var extra="";
+  if(style==="gaming")extra=", gaming headset on, excited energy";
+  else if(style==="money")extra=", gold coins on the desk";
+  else if(style==="motivation")extra=", sunrise light from window";
+  else if(style==="tech")extra=", futuristic gadgets on desk";
+  return "Premium anime cartoon illustration: a cute white AI robot with glowing blue eyes beside a young Indian male creator "+
+    "with messy hair, black hoodie and "+face+", sitting in a red gaming chair with a laptop, "+
+    "cozy creator room with shelves and a neon YouTube sign, neon purple pink blue glow, golden crown"+extra+
+    ", ultra detailed, vibrant, sharp."+tail;
 }
 /* ---------- Optional premium API key (sirf isi browser me) ---------- */
 function getApiKey(){
@@ -1095,14 +1128,15 @@ $("titlesBtn").addEventListener("click",function(){
   kwList.forEach(function(k){if(!seenKw[k]){seenKw[k]=1;kwOut.push(k);}});
   $("keywordsOutput").textContent=kwOut.join(", ");
   var t=topicSubject(topic);
+  var ts=t.split(" ").slice(0,3).join(" ");
   if(lang==="english"){
     $("descOutput").textContent=
-      titles[0]+"\n\nEverything about "+topic+" in one video — what actually works, what to avoid, and the result at the end. Watch till the end for the best part 👀\n\n"+
+      titles[0]+"\n\nThis video covers "+ts+" in full — what actually works, what to avoid, and the result at the end. Watch till the end for the best part 👀\n\n"+
       "👉 Follow/subscribe for daily videos like this\n💬 Comment your question — I reply to everyone\n📌 Save this video so you don't lose it\n\n"+tags.join(" ");
     $("pinnedOutput").textContent="What should I make next about "+t+"? Comment below 👇 Best idea gets pinned 📌";
   }else{
     $("descOutput").textContent=
-      titles[0]+"\n\nIs video me "+topic+" ke baare me poori jaankari milegi — kya kaam karta hai, kaunsi galti nahi karni, aur end me result. End tak dekho, sabse best part last me hai 👀\n\n"+
+      titles[0]+"\n\nIs video me tumhe "+ts+" ki poori jaankari milegi — kya kaam karta hai, kaunsi galti nahi karni, aur end me result. End tak dekho, sabse best part last me hai 👀\n\n"+
       "👉 Roz aisi video ke liye follow/subscribe karo\n💬 Apna sawal comment karo — sabko reply milega\n📌 Video save kar lo, baad me kaam aayegi\n🔁 Dost ko share karo jise iski zarurat hai\n\n"+tags.join(" ");
     $("pinnedOutput").textContent=t+" par agli video kis topic par banau? Comment me batao 👇 Sabse best idea pin karunga 📌";
   }
@@ -1144,7 +1178,7 @@ $("titlesBtn").addEventListener("click",function(){
     setStatus("titlesStatus","🤖 AI pack ready hai! Jo pasand aaye copy karke paste kar do.","ok");
   }).catch(function(err){
     if(seq!==titlesAiSeq)return;
-    setStatus("titlesStatus",aiFailMessage(err,"template pack"),"");
+    setStatus("titlesStatus",aiFailMessage(err,"Template pack"),"");
   });
 });
 
@@ -1279,7 +1313,7 @@ $("analyzeBtn").addEventListener("click",function(){
   }).catch(function(err){
     if(anaSeq!==analyzerAiSeq)return;
     $("anaAiOutput").textContent="AI feedback abhi nahi aaya. Upar wale local fix pehle kar lo — wahi sabse zyada kaam ke hain. Thodi der baad Score phir check karne se AI feedback try hoga.";
-    setStatus("anaStatus",aiFailMessage(err,"local score aur fix"),"");
+    setStatus("anaStatus",aiFailMessage(err,"Local score aur fix"),"");
   });
 });
 
@@ -1323,13 +1357,13 @@ $("kwBtn").addEventListener("click",function(){
     }
   }).catch(function(err){
     if(seq!==kwAiSeq)return;
-    setStatus("kwStatus",aiFailMessage(err,"template keywords"),"");
+    setStatus("kwStatus",aiFailMessage(err,"Template keywords"),"");
   });
 });
 $("hookBtn").addEventListener("click",function(){
   var topic=$("hookTopic").value.trim()||$("topicInput").value.trim();
   if(!topic){$("hookOutput").textContent="Pehle topic likho — jaise: AI se paisa kamana";$("hookTopic").focus();return;}
-  var t=topic;
+  var t=topicSubject(topic).split(" ").slice(0,3).join(" ");
   var hooks=[
     "Ruko! "+t+" me ye galti mat karna 😱",
     "Maine khud try kiya… result dekh ke shock ho gaya!",
@@ -1362,7 +1396,7 @@ $("hookBtn").addEventListener("click",function(){
     }
   }).catch(function(err){
     if(seq!==hookAiSeq)return;
-    setStatus("hookStatus",aiFailMessage(err,"template hooks"),"");
+    setStatus("hookStatus",aiFailMessage(err,"Template hooks"),"");
   });
 });
 </script>
