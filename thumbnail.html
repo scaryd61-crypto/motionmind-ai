@@ -36,7 +36,7 @@ section.card{background:var(--card);border:1px solid var(--line);border-radius:2
 section.card h2{margin:0 0 4px;font-size:clamp(21px,5vw,28px)}
 .sub{color:var(--muted);margin:0 0 16px;font-size:15px}
 label{display:block;font-weight:800;margin:14px 0 6px;font-size:15px}
-input[type=text],textarea,select{width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+input[type=text],input[type=password],textarea,select{width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
 textarea{min-height:84px;resize:vertical}
 input:focus,textarea:focus,select:focus{outline:3px solid var(--peach2);border-color:var(--maroon)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -71,6 +71,11 @@ ul.tips{margin:10px 0 0;padding-left:20px}
 ul.tips li{margin:6px 0}
 video#anaPreview{width:100%;max-height:320px;border-radius:16px;margin-top:12px;background:#000}
 .hidden{display:none!important}
+details.premium{margin-top:16px;border:2px dashed var(--line);border-radius:16px;padding:13px 15px;background:var(--chip)}
+details.premium summary{font-weight:900;cursor:pointer;font-size:16px}
+details.premium p{color:var(--muted);font-size:14.5px;margin:10px 0 0}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:800;margin-top:16px;cursor:pointer}
+.toggle input{width:24px;height:24px;accent-color:var(--maroon);flex:0 0 auto}
 footer{max-width:980px;margin:auto;padding:8px 16px 30px;color:var(--muted);font-size:13.5px}
 .bottomnav{display:none}
 @media(max-width:719px){
@@ -123,7 +128,8 @@ footer{max-width:980px;margin:auto;padding:8px 16px 30px;color:var(--muted);font
       <div>
         <label for="styleSelect">2️⃣ Style chuno</label>
         <select id="styleSelect">
-          <option value="shocked" selected>😱 Shocked / Surprise</option>
+          <option value="neon" selected>👑 Real User of AI — Neon Anime (reference style)</option>
+          <option value="shocked">😱 Shocked / Surprise</option>
           <option value="horror">👻 Horror</option>
           <option value="gaming">🎮 Gaming</option>
           <option value="motivation">🔥 Motivation</option>
@@ -167,10 +173,22 @@ footer{max-width:980px;margin:auto;padding:8px 16px 30px;color:var(--muted);font
       <button type="button" class="color-btn" data-color="#00E5FF" style="background:#00E5FF" aria-label="Neela colour" aria-pressed="false"></button>
     </div>
 
+    <label class="toggle" for="frameToggle"><input type="checkbox" id="frameToggle" checked> 👑 Neon frame + crown lagao</label>
+
     <button type="button" class="btn" id="downloadBtn">⬇️ PNG Download Karo</button>
     <button type="button" class="btn secondary hidden" id="openImageBtn">🖼️ Sirf AI image kholo / download karo</button>
 
-    <div class="note">ℹ️ Sachhi baat: free AI image banne me thoda time lag sakta hai (kabhi 30–60 second), aur ek image ke baad dusri image ke liye thoda wait karna pad sakta hai. Corner me chhota sa logo bhi aa sakta hai. Agar AI slow ho to <b>“Template se turant banao”</b> hamesha turant chalega — bina internet ke bhi.</div>
+    <details class="premium">
+      <summary>🚀 Aur best quality chahiye? (optional API key)</summary>
+      <p>Free wala model reference style ke <b>close</b> result dega, lekin har baar bilkul waisa premium nahi hoga. Exact premium quality, bina chhote logo ke aur kam wait ke liye apni <b>Pollinations API key</b> lagao.</p>
+      <p>Key yaha se banti hai: <a href="https://enter.pollinations.ai/keys" target="_blank" rel="noopener">enter.pollinations.ai/keys</a></p>
+      <p>🔒 Tumhari key sirf tumhare isi browser me save hogi — is website par ya kisi server par nahi jayegi. Key hatani ho to box khali kar do.</p>
+      <label for="apiKeyInput">Pollinations API key (optional)</label>
+      <input type="password" id="apiKeyInput" placeholder="Apni key yaha paste karo (khali = free wala chalega)" autocomplete="off">
+      <div class="status" id="apiKeyStatus" role="status" aria-live="polite"></div>
+    </details>
+
+    <div class="note">ℹ️ Sachhi baat: free AI reference style ke <b>close</b> result dega — neon anime creator, crown, robot wala look — lekin har baar exact waisa nahi hoga, kyunki free model chhota hai. Image banne me 30–60 second lag sakte hain, ek image ke baad dusri ke liye thoda wait karna pad sakta hai, aur corner me chhota sa logo aa sakta hai. <b>Premium API key</b> lagane se quality, logo aur limit — teeno better ho jayenge. Agar AI slow ho to <b>“Template se turant banao”</b> hamesha turant chalega — bina internet ke bhi.</div>
   </section>
 
   <!-- ============ TITLES ============ -->
@@ -282,7 +300,7 @@ footer{max-width:980px;margin:auto;padding:8px 16px 30px;color:var(--muted);font
 
 <footer>
   <p><b>MotionMind AI — Creator Toolkit</b></p>
-  <p>Thumbnail ki AI image ek free service se banti hai, isliye kabhi slow ho sakti hai, ek ke baad dusri image ke liye wait karna pad sakta hai, aur corner me chhota logo aa sakta hai. Template thumbnail, title pack, keywords, hooks aur analyzer tumhare browser me hi chalte hain — bina server, bina cost, hamesha. Koi tool viral hone ki guarantee nahi deta; achha hook + achha thumbnail hi sabse bada kaam karta hai. 💪</p>
+  <p>Thumbnail ki AI image free service se reference style ke close banti hai — kabhi slow ho sakti hai, ek ke baad dusri image ke liye wait karna pad sakta hai, aur corner me chhota logo aa sakta hai. Exact premium quality ke liye apni Pollinations API key lagao (key sirf tumhare browser me rehti hai). Template thumbnail, title pack, keywords, hooks aur analyzer tumhare browser me hi chalte hain — bina server, bina cost, hamesha. Koi tool viral hone ki guarantee nahi deta; achha hook + achha thumbnail hi sabse bada kaam karta hai. 💪</p>
 </footer>
 
 <nav class="bottomnav" aria-label="Main menu">
@@ -358,6 +376,7 @@ var currentImage=null,currentMode="template",textColor="#FFD400";
 var lastImageUrl="",hasDrawn=false;
 
 var STYLE_PROMPT={
+  neon:"confident smile, hand on chin, cool creator pose",
   shocked:"exaggerated shocked surprised expression, wide eyes, open mouth, hands on cheeks",
   horror:"scared terrified expression, dark spooky atmosphere, fog, dramatic red and teal lighting",
   gaming:"excited gaming expression, headset, neon gaming lights, victory energy",
@@ -366,6 +385,7 @@ var STYLE_PROMPT={
   tech:"amazed expression looking at a friendly AI robot, futuristic blue neon tech background"
 };
 var STYLE_HOOK={
+  neon:"REAL USER OF AI!",
   shocked:"YE KYA HUA?!",
   horror:"RAAT KO MAT DEKHNA!",
   gaming:"LAST ZONE JEET GAYA!",
@@ -374,6 +394,7 @@ var STYLE_HOOK={
   tech:"AI NE KAR DIKHAYA!"
 };
 var STYLE_GRADIENT={
+  neon:["#1b0533","#3b0764"],
   shocked:["#ff512f","#dd2476"],
   horror:["#0f2027","#5e1220"],
   gaming:["#3a1c71","#00c9ff"],
@@ -391,7 +412,7 @@ function emojiFor(prompt,style){
   if(/ai|robot|tech/.test(p))return "🤖";
   if(/school|padhai|exam/.test(p))return "📚";
   if(/khana|food|chai/.test(p))return "🍔";
-  var byStyle={shocked:"😱",horror:"👻",gaming:"🎮",motivation:"🔥",money:"💰",tech:"🤖"};
+  var byStyle={neon:"👑",shocked:"😱",horror:"👻",gaming:"🎮",motivation:"🔥",money:"💰",tech:"🤖"};
   return byStyle[style]||"😱";
 }
 function headlineOptions(prompt,style){
@@ -427,65 +448,170 @@ function wrapHeadline(text,maxChars){
   if(line)lines.push(line);
   return lines.slice(0,4);
 }
+function roundedRectPath(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);
+  ctx.closePath();
+}
 function drawThumbnail(){
   var size=formatSize();
   if(canvas.width!==size.w||canvas.height!==size.h){
     canvas.width=size.w;canvas.height=size.h;
   }
   var W=size.w,H=size.h,style=$("styleSelect").value;
+  var portrait=H>W,landscape=W>H;
   if(currentImage){
     var scale=Math.max(W/currentImage.naturalWidth,H/currentImage.naturalHeight);
     var dw=currentImage.naturalWidth*scale,dh=currentImage.naturalHeight*scale;
-    ctx.drawImage(currentImage,(W-dw)/2,(H-dh)/2,dw,dh);
-  }else{
-    var g=STYLE_GRADIENT[style]||STYLE_GRADIENT.shocked;
-    var grad=ctx.createLinearGradient(0,0,W,H);
-    grad.addColorStop(0,g[0]);grad.addColorStop(1,g[1]);
-    ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
     ctx.save();
-    ctx.globalAlpha=0.16;ctx.fillStyle="#ffffff";
-    ctx.beginPath();ctx.arc(W*0.82,H*0.24,Math.min(W,H)*0.34,0,Math.PI*2);ctx.fill();
-    ctx.beginPath();ctx.arc(W*0.12,H*0.85,Math.min(W,H)*0.26,0,Math.PI*2);ctx.fill();
+    try{ctx.filter="saturate(1.35) contrast(1.12) brightness(1.05)";}catch(e){}
+    ctx.drawImage(currentImage,(W-dw)/2,(H-dh)/2,dw,dh);
+    ctx.restore();
+    try{ctx.filter="none";}catch(e){}
+  }else{
+    /* premium neon template: dark purple/navy + neon glow rings */
+    var grad=ctx.createLinearGradient(0,0,W,H);
+    grad.addColorStop(0,"#16042e");grad.addColorStop(0.55,"#2b0652");grad.addColorStop(1,"#050914");
+    ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+    function glow(cx,cy,r,color){
+      var rg=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+      rg.addColorStop(0,color);rg.addColorStop(1,"rgba(0,0,0,0)");
+      ctx.fillStyle=rg;ctx.fillRect(cx-r,cy-r,r*2,r*2);
+    }
+    glow(W*0.18,H*0.30,Math.min(W,H)*0.62,"rgba(255,45,149,0.50)");
+    glow(W*0.85,H*0.22,Math.min(W,H)*0.58,"rgba(0,180,255,0.45)");
+    glow(W*0.55,H*0.95,Math.min(W,H)*0.55,"rgba(139,92,246,0.40)");
+    ctx.save();
+    var ringX=landscape?W*0.26:W*0.5,ringY=portrait?H*0.30:H*0.42;
+    var ringR=Math.min(W,H)*(portrait?0.30:0.34);
+    [["#ff2d95",1],["#8b5cf6",0.82],["#00cfff",0.64]].forEach(function(pair,i){
+      ctx.beginPath();
+      ctx.strokeStyle=pair[0];ctx.globalAlpha=0.85-i*0.15;
+      ctx.lineWidth=Math.max(5,Math.min(W,H)*0.012);
+      ctx.shadowColor=pair[0];ctx.shadowBlur=28;
+      ctx.arc(ringX,ringY,ringR*pair[1],0,Math.PI*2);ctx.stroke();
+    });
     ctx.restore();
     ctx.textAlign="center";ctx.textBaseline="middle";
-    ctx.font=Math.round(Math.min(W,H)*0.42)+"px system-ui, sans-serif";
-    ctx.fillText(emojiFor($("promptInput").value,style),W*0.72,H*0.38);
+    ctx.save();
+    ctx.shadowColor="rgba(255,45,149,0.9)";ctx.shadowBlur=42;
+    ctx.font=Math.round(Math.min(W,H)*0.40)+"px system-ui, sans-serif";
+    ctx.fillText(emojiFor($("promptInput").value,style),ringX,ringY+Math.min(W,H)*0.02);
+    ctx.restore();
   }
-  /* readability gradient: left + bottom */
-  var shade=ctx.createLinearGradient(0,H*0.35,0,H);
+  /* readability shades */
+  var shade=ctx.createLinearGradient(0,H*0.40,0,H);
   shade.addColorStop(0,"rgba(0,0,0,0)");
-  shade.addColorStop(1,"rgba(0,0,0,0.78)");
+  shade.addColorStop(1,"rgba(0,0,0,0.72)");
   ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
-  var leftShade=ctx.createLinearGradient(0,0,W*0.72,0);
-  leftShade.addColorStop(0,"rgba(0,0,0,0.45)");
-  leftShade.addColorStop(1,"rgba(0,0,0,0)");
-  ctx.fillStyle=leftShade;ctx.fillRect(0,0,W,H);
+  if(landscape){
+    var rightShade=ctx.createLinearGradient(W*0.42,0,W,0);
+    rightShade.addColorStop(0,"rgba(0,0,0,0)");
+    rightShade.addColorStop(1,"rgba(5,0,20,0.55)");
+    ctx.fillStyle=rightShade;ctx.fillRect(0,0,W,H);
+  }
 
+  /* two-tone brush headline */
   var headline=currentHeadline();
-  var portrait=H>W;
-  var maxChars=portrait?11:13;
+  var maxChars=landscape?10:(portrait?11:12);
   var lines=wrapHeadline(headline,maxChars);
-  var fontSize=portrait?Math.round(W*0.115):Math.round(H*0.17);
+  var fontSize=landscape?Math.round(H*0.165):Math.round(W*0.115);
+  var maxWidth=landscape?W*0.43:W*0.88;
   ctx.textAlign="left";ctx.textBaseline="alphabetic";
-  function setFont(s){ctx.font="900 "+s+"px system-ui, Arial, sans-serif";}
+  function setFont(s){ctx.font="italic 900 "+s+"px system-ui, Arial, sans-serif";}
   setFont(fontSize);
-  var maxWidth=W*0.86;
   lines.forEach(function(line){
-    while(ctx.measureText(line).width>maxWidth&&fontSize>28){
-      fontSize-=6;setFont(fontSize);
+    while(ctx.measureText(line).width>maxWidth&&fontSize>26){
+      fontSize-=5;setFont(fontSize);
     }
   });
-  var lineHeight=fontSize*1.08;
-  var x=Math.round(W*0.045);
-  var y=H-Math.round(H*0.05)-(lines.length-1)*lineHeight;
-  lines.forEach(function(line,i){
-    var ly=y+i*lineHeight;
+  var lineHeight=fontSize*1.10;
+  var x=landscape?Math.round(W*0.535):Math.round(W*0.05);
+  var blockH=lines.length*lineHeight;
+  var firstBaseline=landscape
+    ?Math.round(H*0.50-blockH/2+fontSize*0.85)
+    :H-Math.round(H*0.065)-(lines.length-1)*lineHeight;
+  var widest=0;
+  function drawSegment(text,sx,ly,color){
+    if(!text)return 0;
+    ctx.save();
+    ctx.translate(sx,ly);
+    ctx.transform(1,0,-0.07,1,0,0);
     ctx.lineJoin="round";
-    ctx.strokeStyle="#000000";ctx.lineWidth=Math.max(8,fontSize*0.16);
-    ctx.strokeText(line,x,ly);
-    ctx.fillStyle=textColor;
-    ctx.fillText(line,x,ly);
+    ctx.shadowColor="rgba(0,0,0,0.9)";ctx.shadowBlur=fontSize*0.16;ctx.shadowOffsetY=5;
+    ctx.strokeStyle="#000000";ctx.lineWidth=Math.max(8,fontSize*0.17);
+    ctx.strokeText(text,0,0);
+    ctx.shadowColor=color;ctx.shadowBlur=fontSize*0.20;
+    ctx.fillStyle=color;
+    ctx.fillText(text,0,0);
+    ctx.restore();
+    return ctx.measureText(text).width;
+  }
+  lines.forEach(function(line,i){
+    var ly=firstBaseline+i*lineHeight;
+    var w;
+    if(lines.length>1){
+      w=drawSegment(line,x,ly,i===lines.length-1?textColor:"#FFFFFF");
+    }else{
+      var words=line.split(/\s+/);
+      if(words.length>1){
+        var head=words.slice(0,-1).join(" ")+" ";
+        var tail=words[words.length-1];
+        var hw=drawSegment(head,x,ly,"#FFFFFF");
+        w=hw+drawSegment(tail,x+hw,ly,textColor);
+      }else{
+        w=drawSegment(line,x,ly,textColor);
+      }
+    }
+    if(w>widest)widest=w;
   });
+  /* yellow brush underline */
+  var underY=firstBaseline+(lines.length-1)*lineHeight+fontSize*0.30;
+  var underW=Math.min(widest*0.92,maxWidth);
+  ctx.save();
+  ctx.lineCap="round";
+  ctx.shadowColor="#FFD400";ctx.shadowBlur=18;
+  ctx.strokeStyle="#FFD400";ctx.lineWidth=Math.max(7,fontSize*0.13);
+  ctx.beginPath();
+  ctx.moveTo(x+4,underY);
+  ctx.lineTo(x+underW,underY-fontSize*0.07);
+  ctx.stroke();
+  ctx.globalAlpha=0.55;ctx.lineWidth=Math.max(4,fontSize*0.07);
+  ctx.beginPath();
+  ctx.moveTo(x+10,underY+fontSize*0.13);
+  ctx.lineTo(x+underW*0.82,underY+fontSize*0.07);
+  ctx.stroke();
+  ctx.restore();
+
+  /* neon frame + crown */
+  var frameEl=$("frameToggle");
+  if(!frameEl||frameEl.checked){
+    var inset=Math.round(Math.min(W,H)*0.020);
+    var radius=Math.round(Math.min(W,H)*0.055);
+    var fg=ctx.createLinearGradient(0,0,W,H);
+    fg.addColorStop(0,"#ff2d95");fg.addColorStop(0.5,"#8b5cf6");fg.addColorStop(1,"#00cfff");
+    ctx.save();
+    ctx.strokeStyle=fg;
+    ctx.lineWidth=Math.max(6,Math.min(W,H)*0.013);
+    ctx.shadowColor="#ff2d95";ctx.shadowBlur=34;
+    roundedRectPath(inset,inset,W-inset*2,H-inset*2,radius);
+    ctx.stroke();
+    ctx.shadowColor="#00cfff";ctx.shadowBlur=22;ctx.globalAlpha=0.75;
+    roundedRectPath(inset,inset,W-inset*2,H-inset*2,radius);
+    ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    var crownSize=Math.round(Math.min(W,H)*0.095);
+    ctx.font=crownSize+"px system-ui, sans-serif";
+    ctx.textAlign="right";ctx.textBaseline="top";
+    ctx.shadowColor="rgba(255,200,0,0.95)";ctx.shadowBlur=26;
+    ctx.fillText("👑",W-inset*1.7,inset*1.5);
+    ctx.restore();
+  }
   hasDrawn=true;
 }
 function updateVariations(){
@@ -514,11 +640,98 @@ function makeTemplate(){
   setStatus("thumbStatus","⚡ Template thumbnail ready hai! Headline badlo ya seedha PNG download karo.","ok");
 }
 function enhancedPrompt(prompt,style){
-  return prompt+". One main subject, very large, on the right side of the frame, "+
-    (STYLE_PROMPT[style]||STYLE_PROMPT.shocked)+
-    ", bright contrasting vibrant background, clean empty space on the left side and bottom for big title text, "+
-    "sharp, ultra detailed, high CTR YouTube thumbnail style, dramatic lighting, "+
-    "no text, no words, no letters, no watermark, no logo";
+  var expr=STYLE_PROMPT[style]||STYLE_PROMPT.neon;
+  var base="Premium anime cartoon illustration, ultra detailed glossy digital painting, bold line art, vibrant saturated colors, high CTR YouTube thumbnail. ";
+  var character,scene;
+  if(style==="horror"){
+    character="Main character large on LEFT half: young Indian male creator, stylish messy dark hair, black hoodie, NO sunglasses, scared terrified expression, red-black gaming chair, desk with laptop showing glowing AI chip, cute white AI robot with blue eyes beside him. ";
+    scene="Dark spooky creator room, horror props from topic, neon red and teal glow, fog, neon YouTube play button sign, shelf with plant and books. ";
+  }else{
+    character="Main character large on LEFT half: young Indian male creator, stylish messy dark hair, black hoodie, black sunglasses, "+expr+", red-black gaming chair, desk with laptop showing glowing AI chip, white mug, cute white AI robot with blue eyes beside him, golden crown floating above. ";
+    scene="Cozy creator room, neon purple pink blue glow and rim light, neon YouTube play button sign, shelf with plant and books, glowing app icons, detailed background. ";
+  }
+  var topic="Video topic scene: "+prompt+". ";
+  var comp="Right side darker clean empty space for big headline text, dramatic cinematic lighting. ";
+  var neg="No text, no words, no letters, no watermark, no logo, no blurry, no deformed hands, no extra fingers, no duplicate character.";
+  var full=base+character+scene+topic+comp+neg;
+  if(full.length>900){
+    full=base+character+topic+comp+neg;
+  }
+  return full;
+}
+/* ---------- Optional premium API key (sirf isi browser me) ---------- */
+function getApiKey(){
+  var el=$("apiKeyInput");
+  return el?el.value.trim():"";
+}
+try{
+  var savedKey=localStorage.getItem("mm-pollinations-key");
+  if(savedKey){
+    $("apiKeyInput").value=savedKey;
+    setStatus("apiKeyStatus","🔑 Premium key save hai — ab Generate premium quality me banega.","ok");
+  }
+}catch(e){}
+function saveApiKey(){
+  var key=getApiKey();
+  try{
+    if(key)localStorage.setItem("mm-pollinations-key",key);
+    else localStorage.removeItem("mm-pollinations-key");
+  }catch(e){}
+  setStatus("apiKeyStatus",key
+    ?"🔑 Premium key save ho gayi (sirf isi browser me). Ab Generate dabao."
+    :"Key hata di. Ab free wala model chalega.",key?"ok":"");
+}
+$("apiKeyInput").addEventListener("input",saveApiKey);
+$("apiKeyInput").addEventListener("change",saveApiKey);
+$("frameToggle").addEventListener("change",function(){drawThumbnail();});
+
+function loadImageFromUrl(url,useCors,timeoutMs){
+  return new Promise(function(resolve,reject){
+    var img=new Image();
+    var done=false;
+    var timer=setTimeout(function(){
+      if(done)return;done=true;reject(new Error("timeout"));
+    },timeoutMs);
+    if(useCors)img.crossOrigin="anonymous";
+    img.onload=function(){
+      if(done)return;done=true;clearTimeout(timer);resolve(img);
+    };
+    img.onerror=function(){
+      if(done)return;done=true;clearTimeout(timer);reject(new Error("load"));
+    };
+    img.src=url;
+  });
+}
+function generateFreeImage(prompt,style,size,seed){
+  var url="https://image.pollinations.ai/prompt/"+
+    encodeURIComponent(enhancedPrompt(prompt,style))+
+    "?width="+size.w+"&height="+size.h+"&seed="+seed+"&nologo=true";
+  lastImageUrl=url;
+  return loadImageFromUrl(url,true,90000);
+}
+function generatePremiumImage(prompt,style,size,seed,key){
+  var url="https://gen.pollinations.ai/image/"+
+    encodeURIComponent(enhancedPrompt(prompt,style))+
+    "?model=flux&width="+size.w+"&height="+size.h+"&seed="+seed;
+  var controller=(typeof AbortController!=="undefined")?new AbortController():null;
+  var timer=controller?setTimeout(function(){controller.abort();},90000):null;
+  return fetch(url,{
+    method:"GET",
+    headers:{"Authorization":"Bearer "+key},
+    signal:controller?controller.signal:undefined
+  }).then(function(res){
+    if(timer)clearTimeout(timer);
+    if(!res.ok)throw new Error("http-"+res.status);
+    return res.blob();
+  }).then(function(blob){
+    if(!blob||!blob.size)throw new Error("empty");
+    var objectUrl=URL.createObjectURL(blob);
+    lastImageUrl=objectUrl;
+    return loadImageFromUrl(objectUrl,false,30000);
+  }).catch(function(err){
+    if(timer)clearTimeout(timer);
+    throw err;
+  });
 }
 $("generateBtn").addEventListener("click",function(){
   var prompt=$("promptInput").value.trim();
@@ -532,39 +745,47 @@ $("generateBtn").addEventListener("click",function(){
   }
   updateVariations();saveThumbState();
   var btn=$("generateBtn");
-  btn.disabled=true;btn.textContent="⏳ AI image ban rahi hai... thoda wait karo";
+  var key=getApiKey();
+  btn.disabled=true;
+  btn.textContent=key?"⏳ Premium AI image ban rahi hai...":"⏳ AI image ban rahi hai... thoda wait karo";
   $("fallbackBtn").classList.add("hidden");
-  setStatus("thumbStatus","⏳ AI image ban rahi hai. Free service hai, 30–60 second lag sakte hain. Page band mat karo.","");
+  setStatus("thumbStatus",key
+    ?"⏳ Premium quality me image ban rahi hai. Page band mat karo."
+    :"⏳ Reference style me AI image ban rahi hai. Free service hai, 30–60 second lag sakte hain. Page band mat karo.","");
   var seed=Math.floor(Math.random()*1000000);
-  var url="https://image.pollinations.ai/prompt/"+
-    encodeURIComponent(enhancedPrompt(prompt,style))+
-    "?width="+size.w+"&height="+size.h+"&seed="+seed+"&nologo=true";
-  lastImageUrl=url;
-  var img=new Image();
-  var finished=false;
-  var timer=setTimeout(function(){
-    if(finished)return;finished=true;
+  function finishBusy(){
     btn.disabled=false;btn.textContent="✨ AI Thumbnail Banao";
-    $("fallbackBtn").classList.remove("hidden");
-    setStatus("thumbStatus","😕 AI image me bahut time lag raha hai. Ek baar phir try karo, ya neeche template se turant bana lo.","err");
-  },90000);
-  img.crossOrigin="anonymous";
-  img.onload=function(){
-    if(finished)return;finished=true;clearTimeout(timer);
+  }
+  function onSuccess(img,premium){
     currentImage=img;currentMode="ai";
-    btn.disabled=false;btn.textContent="✨ AI Thumbnail Banao";
+    finishBusy();
     $("openImageBtn").classList.remove("hidden");
     drawThumbnail();
-    setStatus("thumbStatus","✅ Thumbnail ready hai! Headline/colour badal sakte ho, phir PNG download karo.","ok");
-  };
-  img.onerror=function(){
-    if(finished)return;finished=true;clearTimeout(timer);
-    btn.disabled=false;btn.textContent="✨ AI Thumbnail Banao";
+    setStatus("thumbStatus",premium
+      ?"✅ Premium thumbnail ready hai! Headline/colour badal sakte ho, phir PNG download karo."
+      :"✅ Thumbnail ready hai! Headline/colour badal sakte ho, phir PNG download karo.","ok");
+  }
+  function onFail(){
+    finishBusy();
     $("fallbackBtn").classList.remove("hidden");
-    $("openImageBtn").classList.remove("hidden");
-    setStatus("thumbStatus","😕 AI image load nahi hui — free service busy ho sakti hai. Thodi der baad phir try karo, ya template se turant bana lo.","err");
-  };
-  img.src=url;
+    if(lastImageUrl)$("openImageBtn").classList.remove("hidden");
+    setStatus("thumbStatus","😕 AI image load nahi hui — service busy ho sakti hai ya bahut time lag raha hai. Thodi der baad phir try karo, ya template se turant bana lo.","err");
+  }
+  if(key){
+    generatePremiumImage(prompt,style,size,seed,key).then(function(img){
+      onSuccess(img,true);
+    }).catch(function(){
+      setStatus("thumbStatus","⚠️ Premium key se image nahi bani (key galat ho sakti hai ya balance/limit khatam). Free wale se try kar raha hoon...","");
+      btn.textContent="⏳ Free AI se try kar raha hoon...";
+      generateFreeImage(prompt,style,size,seed).then(function(img){
+        onSuccess(img,false);
+      }).catch(onFail);
+    });
+  }else{
+    generateFreeImage(prompt,style,size,seed).then(function(img){
+      onSuccess(img,false);
+    }).catch(onFail);
+  }
 });
 $("templateBtn").addEventListener("click",makeTemplate);
 $("fallbackBtn").addEventListener("click",function(){
@@ -604,7 +825,7 @@ $("promptInput").addEventListener("input",function(){
   saveThumbState();updateVariations();
 });
 $("styleSelect").addEventListener("change",function(){
-  updateVariations();if(currentMode==="template")drawThumbnail();
+  updateVariations();if(hasDrawn)drawThumbnail();
 });
 $("formatSelect").addEventListener("change",function(){drawThumbnail();});
 document.querySelectorAll(".color-btn").forEach(function(btn){
