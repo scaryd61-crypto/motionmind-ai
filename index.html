@@ -176,11 +176,12 @@ footer{max-width:980px;margin:auto;padding:8px 16px 30px;color:var(--muted);font
     <label class="toggle" for="frameToggle"><input type="checkbox" id="frameToggle" checked> 👑 Neon frame + crown lagao</label>
 
     <button type="button" class="btn" id="downloadBtn">⬇️ PNG Download Karo</button>
+    <button type="button" class="btn secondary hidden" id="retryBtn">🔁 Ek aur try karo (naya design)</button>
     <button type="button" class="btn secondary hidden" id="openImageBtn">🖼️ Sirf AI image kholo / download karo</button>
 
     <details class="premium">
       <summary>🚀 Aur best quality chahiye? (optional API key)</summary>
-      <p>Free wala model reference style ke <b>close</b> result dega, lekin har baar bilkul waisa premium nahi hoga. Exact premium quality, bina chhote logo ke aur kam wait ke liye apni <b>Pollinations API key</b> lagao.</p>
+      <p>Free wala model reference style ke <b>close</b> result dega, lekin har baar bilkul waisa premium nahi hoga — aur ye bilkul theek hai, <b>key lagana zaroori nahi hai</b>. Aur better quality, bina chhote logo ke aur kam wait ke liye chaaho to apni <b>Pollinations API key</b> lagao.</p>
       <p>Key yaha se banti hai: <a href="https://enter.pollinations.ai/keys" target="_blank" rel="noopener">enter.pollinations.ai/keys</a></p>
       <p>🔒 Tumhari key sirf tumhare isi browser me save hogi — is website par ya kisi server par nahi jayegi. Key hatani ho to box khali kar do.</p>
       <label for="apiKeyInput">Pollinations API key (optional)</label>
@@ -188,7 +189,7 @@ footer{max-width:980px;margin:auto;padding:8px 16px 30px;color:var(--muted);font
       <div class="status" id="apiKeyStatus" role="status" aria-live="polite"></div>
     </details>
 
-    <div class="note">ℹ️ Sachhi baat: free AI reference style ke <b>close</b> result dega — neon anime creator, crown, robot wala look — lekin har baar exact waisa nahi hoga, kyunki free model chhota hai. Image banne me 30–60 second lag sakte hain, ek image ke baad dusri ke liye thoda wait karna pad sakta hai, aur corner me chhota sa logo aa sakta hai. <b>Premium API key</b> lagane se quality, logo aur limit — teeno better ho jayenge. Agar AI slow ho to <b>“Template se turant banao”</b> hamesha turant chalega — bina internet ke bhi.</div>
+    <div class="note">ℹ️ <b>Free AI mode:</b> thumbnail, title pack, analyzer, SEO aur hooks — sab me free AI use hota hai. Isliye ek AI result ke baad dusre AI result ke liye <b>~45 second wait</b> lag sakta hai. Lekin kaam rukega nahi: template/local result hamesha <b>turant</b> milta hai, AI wala uske baad aa jata hai. Free model reference style ke close result dega, har baar ChatGPT jaisa exact nahi — corner me chhota logo bhi aa sakta hai. <b>Premium key optional hai, zaroori nahi.</b></div>
   </section>
 
   <!-- ============ TITLES ============ -->
@@ -244,7 +245,7 @@ footer{max-width:980px;margin:auto;padding:8px 16px 30px;color:var(--muted);font
     <div class="out" id="pinnedOutput">—</div>
     <button type="button" class="copy-btn" data-copy="pinnedOutput">📋 Comment copy karo</button>
 
-    <div class="note">ℹ️ Ye pack achhe title/caption banane me madad karta hai, lekin viral hone ki guarantee koi nahi de sakta — video ka hook aur watch time sabse zyada matter karta hai.</div>
+    <div class="note">ℹ️ Pack pehle turant template se banta hai, phir free AI usi ko aur behtar karke de deta hai (kabhi ~45 second wait lag sakta hai). Viral hone ki guarantee koi nahi de sakta — video ka hook aur watch time sabse zyada matter karta hai.</div>
   </section>
 
   <!-- ============ ANALYZER ============ -->
@@ -275,8 +276,12 @@ footer{max-width:980px;margin:auto;padding:8px 16px 30px;color:var(--muted);font
       <div id="scoreBars"></div>
       <div class="out-title">🛠️ Ye fix karo</div>
       <ul class="tips" id="anaTips"></ul>
+      <div class="out-title">🤖 AI Feedback</div>
+      <div class="out" id="anaAiOutput">Score check karne par AI feedback yaha aayega.</div>
+      <button type="button" class="copy-btn" data-copy="anaAiOutput">📋 AI feedback copy karo</button>
     </div>
-    <div class="note">ℹ️ Ye local check hai — tumhare phone/browser me hi hota hai. Ye live YouTube/Instagram data nahi hai, aur tumhari video kahi upload nahi hoti.</div>
+    <div class="status" id="anaStatus" role="status" aria-live="polite"></div>
+    <div class="note">ℹ️ Score wala check local hai — turant milta hai. Uske baad free AI feedback bhi aata hai (kabhi ~45 second wait). Ye live YouTube/Instagram data nahi hai, aur tumhari video file kahi upload nahi hoti — AI ko sirf title/hook/description text jata hai.</div>
   </section>
 
   <!-- ============ KEYWORDS + HOOKS ============ -->
@@ -287,12 +292,14 @@ footer{max-width:980px;margin:auto;padding:8px 16px 30px;color:var(--muted);font
     <label for="kwTopic">Keyword ke liye topic</label>
     <input type="text" id="kwTopic" placeholder="Jaise: AI video banana" autocomplete="off">
     <button type="button" class="btn" id="kwBtn">🔑 Keywords Banao</button>
+    <div class="status" id="kwStatus" role="status" aria-live="polite"></div>
     <div class="out" id="kwOutput">—</div>
     <button type="button" class="copy-btn" data-copy="kwOutput">📋 Keywords copy karo</button>
 
     <label for="hookTopic">Hook ke liye topic</label>
     <input type="text" id="hookTopic" placeholder="Jaise: AI se paisa kamana" autocomplete="off">
     <button type="button" class="btn" id="hookBtn">🎣 Hook Banao</button>
+    <div class="status" id="hookStatus" role="status" aria-live="polite"></div>
     <div class="out" id="hookOutput">—</div>
     <button type="button" class="copy-btn" data-copy="hookOutput">📋 Hooks copy karo</button>
   </section>
@@ -300,7 +307,7 @@ footer{max-width:980px;margin:auto;padding:8px 16px 30px;color:var(--muted);font
 
 <footer>
   <p><b>MotionMind AI — Creator Toolkit</b></p>
-  <p>Thumbnail ki AI image free service se reference style ke close banti hai — kabhi slow ho sakti hai, ek ke baad dusri image ke liye wait karna pad sakta hai, aur corner me chhota logo aa sakta hai. Exact premium quality ke liye apni Pollinations API key lagao (key sirf tumhare browser me rehti hai). Template thumbnail, title pack, keywords, hooks aur analyzer tumhare browser me hi chalte hain — bina server, bina cost, hamesha. Koi tool viral hone ki guarantee nahi deta; achha hook + achha thumbnail hi sabse bada kaam karta hai. 💪</p>
+  <p><b>Free AI mode:</b> thumbnail + title pack + analyzer feedback + SEO + hooks, sab free AI se behtar hote hain. Free limit ki wajah se ek AI result ke baad dusre ke liye ~45 second wait lag sakta hai, isliye har tool pehle turant template/local result deta hai taaki kaam kabhi ruke nahi. Free result reference/ChatGPT style ke close hoga, har baar exact waisa guarantee nahi hai. Premium API key sirf optional hai, zaroori nahi. Koi tool viral hone ki guarantee nahi deta; achha hook + achha thumbnail hi sabse bada kaam karta hai. 💪</p>
 </footer>
 
 <nav class="bottomnav" aria-label="Main menu">
@@ -316,7 +323,7 @@ function $(id){return document.getElementById(id);}
 function cleanWords(text){
   return (text||"").toLowerCase().replace(/[^a-z0-9\u0900-\u097F\s]/gi," ").split(/\s+/).filter(Boolean);
 }
-var STOP=["se","me","mein","ka","ki","ke","ko","hai","he","hain","aur","ya","ek","ye","yeh","wo","woh","is","us","par","pe","bhi","nahi","kya","kaise","mera","meri","mere","tum","aap","hum","main","the","a","an","of","to","in","on","for","with","my","i","you","your","this","that","video","reel","banaya","banayi","banana","banao","karo","karna","wala","wali","gaya","gayi","ho","hua","hui","tha","thi","bahut","bohot","sirf","ab","toh","to","ne","diya","liya","raha","rahi"];
+var STOP=["se","me","mein","ka","ki","ke","ko","hai","he","hain","aur","ya","ek","ye","yeh","wo","woh","is","us","par","pe","bhi","nahi","kya","kaise","mera","meri","mere","tum","aap","hum","main","the","a","an","of","to","in","on","for","with","my","i","you","your","this","that","banaya","banayi","banana","banao","karo","karna","wala","wali","gaya","gayi","ho","hua","hui","tha","thi","bahut","bohot","sirf","ab","toh","to","ne","diya","liya","raha","rahi"];
 function keywords(text){
   var seen={},out=[];
   cleanWords(text).forEach(function(w){
@@ -326,12 +333,123 @@ function keywords(text){
   return out;
 }
 function titleCase(s){
+  var acronyms={ai:"AI",seo:"SEO",yt:"YT",bgmi:"BGMI",ctr:"CTR",hd:"HD"};
   return s.split(/\s+/).map(function(w){
-    return w?w.charAt(0).toUpperCase()+w.slice(1):w;
+    if(!w)return w;
+    var lower=w.toLowerCase();
+    return acronyms[lower]||(w.charAt(0).toUpperCase()+w.slice(1));
   }).join(" ");
 }
 function setStatus(id,msg,type){
   var el=$(id);el.textContent=msg;el.className="status"+(type?" "+type:"");
+}
+function escapeHtml(text){
+  return String(text==null?"":text).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+/* ================= FREE AI TEXT (Pollinations Classic) =================
+   No key, CORS enabled. Free limit: 1 request at a time, ~45s gap
+   per IP, ~100/day. Har tool pehle template/local result deta hai,
+   AI uske baad background me improve karta hai. */
+var AI_TEXT_COOLDOWN_MS=45000;
+var aiTextBusy=false;
+var lastAiTextAt=0;
+try{lastAiTextAt=parseInt(localStorage.getItem("mm-last-ai-text"),10)||0;}catch(e){}
+function aiTextWaitSeconds(){
+  var left=AI_TEXT_COOLDOWN_MS-(Date.now()-lastAiTextAt);
+  return left>0?Math.ceil(left/1000):0;
+}
+function freeAIText(prompt,system,timeoutMs){
+  if(aiTextBusy){
+    var busyErr=new Error("busy");busyErr.code="busy";return Promise.reject(busyErr);
+  }
+  var wait=aiTextWaitSeconds();
+  if(wait>0){
+    var coolErr=new Error("cooldown");coolErr.code="cooldown";coolErr.waitSeconds=wait;
+    return Promise.reject(coolErr);
+  }
+  aiTextBusy=true;
+  lastAiTextAt=Date.now();
+  try{localStorage.setItem("mm-last-ai-text",String(lastAiTextAt));}catch(e){}
+  var url="https://text.pollinations.ai/"+encodeURIComponent(String(prompt).slice(0,12000))+
+    "?system="+encodeURIComponent(String(system||"You are a helpful assistant.").slice(0,2000));
+  var controller=(typeof AbortController!=="undefined")?new AbortController():null;
+  var timer=controller?setTimeout(function(){controller.abort();},timeoutMs||60000):null;
+  return fetch(url,{method:"GET",signal:controller?controller.signal:undefined})
+    .then(function(res){
+      if(timer)clearTimeout(timer);
+      if(!res.ok){
+        var err=new Error("http-"+res.status);
+        err.code="http";err.status=res.status;
+        try{err.retryAfter=res.headers.get("Retry-After");}catch(e){}
+        throw err;
+      }
+      return res.text();
+    })
+    .then(function(text){
+      aiTextBusy=false;
+      text=(text||"").trim();
+      if(!text){var e2=new Error("empty");e2.code="empty";throw e2;}
+      return text;
+    })
+    .catch(function(err){
+      if(timer)clearTimeout(timer);
+      aiTextBusy=false;
+      if(err&&err.name==="AbortError"){err.code="timeout";}
+      throw err;
+    });
+}
+function aiFailMessage(err,readyText){
+  if(err&&err.code==="cooldown"){
+    return "⏳ Free AI ko thoda wait chahiye, "+err.waitSeconds+" second baad phir try karo — tab tak "+readyText+" ready hai.";
+  }
+  if(err&&err.code==="busy"){
+    return "⏳ Free AI abhi ek aur kaam kar raha hai. Thodi der me phir try karo — tab tak "+readyText+" ready hai.";
+  }
+  if(err&&(err.status===402||err.status===429)){
+    return "⏳ Free AI ki limit abhi full hai. ~1 minute baad phir try karo — tab tak "+readyText+" ready hai.";
+  }
+  if(err&&err.code==="timeout"){
+    return "😕 Free AI ne bahut time le liya. "+readyText+" ready hai, chaaho to thodi der baad phir try karo.";
+  }
+  return "😕 Free AI abhi jawab nahi de paya (service busy ho sakti hai). "+readyText+" ready hai, thodi der baad phir try karo.";
+}
+/* "TITLES:" jaise markers wala AI jawab parse karo */
+function parseMarkedSections(text,markers){
+  var result={},current=null;
+  String(text||"").split(/\r?\n/).forEach(function(line){
+    var m=line.match(/^\s*(?:#+\s*)?(?:\*\*)?([A-Za-z ]{3,20})(?:\*\*)?\s*:\s*(.*)$/);
+    var key=m?m[1].trim().toUpperCase():null;
+    if(key&&markers.indexOf(key)>-1){
+      current=key;
+      if(!result[current])result[current]=[];
+      if(m[2]&&m[2].trim())result[current].push(m[2].trim());
+    }else if(current){
+      result[current].push(line);
+    }
+  });
+  Object.keys(result).forEach(function(k){
+    result[k]=result[k].join("\n").trim();
+    if(!result[k])delete result[k];
+  });
+  return result;
+}
+function cleanListLines(text,max){
+  var seen={},out=[];
+  String(text||"").split(/\r?\n/).forEach(function(line){
+    var t=line.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,"").trim();
+    if(t&&!seen[t.toLowerCase()]){seen[t.toLowerCase()]=1;out.push(t);}
+  });
+  return out.slice(0,max||10);
+}
+function normalizeHashtags(text,max){
+  var seen={},out=[];
+  (String(text||"").match(/#[A-Za-z0-9_]+/g)||[]).forEach(function(t){
+    t=t.toLowerCase();
+    if(t.length>2&&!seen[t]){seen[t]=1;out.push(t);}
+  });
+  return out.slice(0,max||20);
 }
 
 /* ---------- Dark mode ---------- */
@@ -641,20 +759,25 @@ function makeTemplate(){
 }
 function enhancedPrompt(prompt,style){
   var expr=STYLE_PROMPT[style]||STYLE_PROMPT.neon;
-  var base="Premium anime cartoon illustration, ultra detailed glossy digital painting, bold line art, vibrant saturated colors, high CTR YouTube thumbnail. ";
-  var character,scene;
-  if(style==="horror"){
-    character="Main character large on LEFT half: young Indian male creator, stylish messy dark hair, black hoodie, NO sunglasses, scared terrified expression, red-black gaming chair, desk with laptop showing glowing AI chip, cute white AI robot with blue eyes beside him. ";
-    scene="Dark spooky creator room, horror props from topic, neon red and teal glow, fog, neon YouTube play button sign, shelf with plant and books. ";
-  }else{
-    character="Main character large on LEFT half: young Indian male creator, stylish messy dark hair, black hoodie, black sunglasses, "+expr+", red-black gaming chair, desk with laptop showing glowing AI chip, white mug, cute white AI robot with blue eyes beside him, golden crown floating above. ";
-    scene="Cozy creator room, neon purple pink blue glow and rim light, neon YouTube play button sign, shelf with plant and books, glowing app icons, detailed background. ";
-  }
-  var topic="Video topic scene: "+prompt+". ";
-  var comp="Right side darker clean empty space for big headline text, dramatic cinematic lighting. ";
-  var neg="No text, no words, no letters, no watermark, no logo, no blurry, no deformed hands, no extra fingers, no duplicate character.";
+  var p=(prompt||"").toLowerCase();
+  var shockedLook=(style==="shocked"||style==="horror"||
+    /shock|surpris|scared|panic|dar gaya|darr|horror|bhoot|ghost/.test(p));
+  var face=shockedLook
+    ?"NO sunglasses, exaggerated shocked expression, wide open eyes, open mouth, hands on cheeks"
+    :"black sunglasses, "+expr;
+  var base="Premium anime cartoon illustration, ultra detailed glossy digital painting, bold line art, vibrant colors, sharp focus, crisp details, high CTR YouTube thumbnail. ";
+  var character="Main character strictly on LEFT half only: young Indian male creator, stylish messy dark hair, black hoodie, "+face+
+    ", in a red and black gaming chair, chair back clearly visible behind him, desk with laptop, glowing AI chip on screen, "+
+    "a cute white AI robot with glowing blue eyes standing on the desk in the foreground, clearly visible, large. ";
+  var scene=(style==="horror"
+    ?"Detailed creator room interior at night, wall shelves, books, plant, glowing neon YouTube play button sign on wall, horror props, neon red teal glow, fog. "
+    :"Detailed creator room interior, wall shelves, books, plant, glowing neon YouTube play button sign on wall, neon purple pink blue glow, golden crown above character. ")+
+    "NOT abstract, no paint splash background, no halftone dots. ";
+  var topic="Video topic scene: "+String(prompt).slice(0,140)+". ";
+  var comp="Right half empty darker space for headline text, unobstructed, dramatic lighting. ";
+  var neg="No text, words, letters, watermark, logo, blurry, grainy, deformed hands, extra fingers, duplicate character.";
   var full=base+character+scene+topic+comp+neg;
-  if(full.length>900){
+  if(full.length>1200){
     full=base+character+topic+comp+neg;
   }
   return full;
@@ -733,20 +856,32 @@ function generatePremiumImage(prompt,style,size,seed,key){
     throw err;
   });
 }
-$("generateBtn").addEventListener("click",function(){
+var thumbBusy=false;
+var lastAiImageAt=0;
+try{lastAiImageAt=parseInt(localStorage.getItem("mm-last-ai-image"),10)||0;}catch(e){}
+function startThumbnailGeneration(){
+  if(thumbBusy)return;
   var prompt=$("promptInput").value.trim();
   if(!prompt){
     setStatus("thumbStatus","Pehle ek simple prompt likho — jaise: AI se video banaya shocked boy","err");
     $("promptInput").focus();return;
   }
   var style=$("styleSelect").value,size=formatSize();
+  var key=getApiKey();
+  if(!key){
+    var waitMs=45000-(Date.now()-lastAiImageAt);
+    if(lastAiImageAt&&waitMs>0){
+      setStatus("thumbStatus","⏳ Free AI image ke liye thoda wait karo — "+Math.ceil(waitMs/1000)+" second baad naya design banega. Tab tak headline/colour badal sakte ho, ya template bana lo.","");
+      return;
+    }
+  }
   if(!$("headlineInput").value.trim()){
     $("headlineInput").value=headlineOptions(prompt,style)[0];
   }
   updateVariations();saveThumbState();
-  var btn=$("generateBtn");
-  var key=getApiKey();
-  btn.disabled=true;
+  thumbBusy=true;
+  var btn=$("generateBtn"),retry=$("retryBtn");
+  btn.disabled=true;retry.disabled=true;
   btn.textContent=key?"⏳ Premium AI image ban rahi hai...":"⏳ AI image ban rahi hai... thoda wait karo";
   $("fallbackBtn").classList.add("hidden");
   setStatus("thumbStatus",key
@@ -754,22 +889,33 @@ $("generateBtn").addEventListener("click",function(){
     :"⏳ Reference style me AI image ban rahi hai. Free service hai, 30–60 second lag sakte hain. Page band mat karo.","");
   var seed=Math.floor(Math.random()*1000000);
   function finishBusy(){
-    btn.disabled=false;btn.textContent="✨ AI Thumbnail Banao";
+    thumbBusy=false;
+    btn.disabled=false;retry.disabled=false;
+    btn.textContent="✨ AI Thumbnail Banao";
   }
   function onSuccess(img,premium){
     currentImage=img;currentMode="ai";
     finishBusy();
     $("openImageBtn").classList.remove("hidden");
+    $("retryBtn").classList.remove("hidden");
     drawThumbnail();
     setStatus("thumbStatus",premium
-      ?"✅ Premium thumbnail ready hai! Headline/colour badal sakte ho, phir PNG download karo."
-      :"✅ Thumbnail ready hai! Headline/colour badal sakte ho, phir PNG download karo.","ok");
+      ?"✅ Premium thumbnail ready hai! Naya design chahiye to ‘Ek aur try karo’ dabao, phir PNG download karo."
+      :"✅ Thumbnail ready hai! Naya design chahiye to ~45 second baad ‘Ek aur try karo’ dabana (free limit). Headline/colour abhi badal sakte ho, phir PNG download karo.","ok");
   }
   function onFail(){
     finishBusy();
     $("fallbackBtn").classList.remove("hidden");
+    if(currentImage)$("retryBtn").classList.remove("hidden");
     if(lastImageUrl)$("openImageBtn").classList.remove("hidden");
-    setStatus("thumbStatus","😕 AI image load nahi hui — service busy ho sakti hai ya bahut time lag raha hai. Thodi der baad phir try karo, ya template se turant bana lo.","err");
+    setStatus("thumbStatus","😕 AI image load nahi hui — free service busy ho sakti hai ya limit lagi hai. ~1 minute baad phir try karo, ya template se turant bana lo.","err");
+  }
+  function fireFree(){
+    lastAiImageAt=Date.now();
+    try{localStorage.setItem("mm-last-ai-image",String(lastAiImageAt));}catch(e){}
+    generateFreeImage(prompt,style,size,seed).then(function(img){
+      onSuccess(img,false);
+    }).catch(onFail);
   }
   if(key){
     generatePremiumImage(prompt,style,size,seed,key).then(function(img){
@@ -777,16 +923,14 @@ $("generateBtn").addEventListener("click",function(){
     }).catch(function(){
       setStatus("thumbStatus","⚠️ Premium key se image nahi bani (key galat ho sakti hai ya balance/limit khatam). Free wale se try kar raha hoon...","");
       btn.textContent="⏳ Free AI se try kar raha hoon...";
-      generateFreeImage(prompt,style,size,seed).then(function(img){
-        onSuccess(img,false);
-      }).catch(onFail);
+      fireFree();
     });
   }else{
-    generateFreeImage(prompt,style,size,seed).then(function(img){
-      onSuccess(img,false);
-    }).catch(onFail);
+    fireFree();
   }
-});
+}
+$("generateBtn").addEventListener("click",startThumbnailGeneration);
+$("retryBtn").addEventListener("click",startThumbnailGeneration);
 $("templateBtn").addEventListener("click",makeTemplate);
 $("fallbackBtn").addEventListener("click",function(){
   $("fallbackBtn").classList.add("hidden");makeTemplate();
@@ -892,34 +1036,39 @@ function hashtagSet(topic,platform){
   });
   return out.slice(0,15);
 }
+function topicSubject(topic){
+  var kw=keywords(topic);
+  var subject=kw.length?titleCase(kw.slice(0,5).join(" ")):titleCase(topic.trim());
+  return subject||"Meri Video";
+}
 function makeTitles(topic,platform,lang,tone){
-  var t=titleCase(topic.trim());
+  var t=topicSubject(topic);
   var emoji={curiosity:"🤔",shocking:"😱",helpful:"✅",emotional:"❤️"}[tone]||"🔥";
   if(lang==="english"){
     return [
       emoji+" "+t+" — Nobody Tells You This!",
-      "I Tried "+t+" for 7 Days… The Result Shocked Me",
-      "5 Mistakes Everyone Makes With "+t,
-      "Why "+t+" Is Going Viral Right Now?",
+      "I Tried It Myself: "+t+"… The Result Shocked Me",
+      "5 Mistakes Everyone Makes: "+t,
+      "Why Is Everyone Talking About "+t+"?",
       t+": The Complete Beginner Guide (2026)",
-      "Stop Doing "+t+" Wrong! Do This Instead",
+      "Stop Doing It Wrong! The Right Way: "+t,
       "The Truth About "+t+" Nobody Shows You",
-      "How I Did "+t+" With Zero Experience",
-      t+" in 60 Seconds — Full Breakdown",
-      "Before You Start "+t+", Watch This First ⚠️"
+      "Zero Experience to Result: My "+t+" Journey",
+      t+" Explained in 60 Seconds",
+      "Before You Start, Watch This: "+t+" ⚠️"
     ];
   }
   var list=[
     emoji+" "+t+" — Ye Baat Koi Nahi Batata!",
-    "Maine "+t+" Try Kiya… Result Dekh Ke Shock Ho Gaya 😱",
+    "Maine Khud Try Kiya: "+t+"… Result Dekh Ke Shock Ho Gaya 😱",
     t+" Me 5 Galtiyan Jo Sab Karte Hain",
-    t+" Itna Viral Kyu Ho Raha Hai? Sach Jano",
-    t+" Ka Complete Tarika — Beginner Ke Liye",
-    t+" Galat Tarike Se Mat Karo! Ye Karo ✅",
+    "Sab "+t+" Ke Baare Me Kyu Baat Kar Rahe Hain?",
+    t+": Beginner Ke Liye Complete Guide",
+    "Galat Tarike Se Mat Karo! "+t+" Ka Sahi Tarika ✅",
     t+" Ka Asli Sach Jo Koi Nahi Dikhata",
-    "Bina Experience Ke "+t+" — Mera Result",
-    "60 Second Me "+t+" Samajh Jao",
-    t+" Shuru Karne Se Pehle Ye Dekh Lo ⚠️"
+    "Zero Experience Se Shuru Kiya: "+t+" Ka Mera Result",
+    "60 Second Me Samjho: "+t,
+    "Shuru Karne Se Pehle Ye Dekh Lo: "+t+" ⚠️"
   ];
   if(platform==="instagram"){
     list[4]="Save Kar Lo 📌 "+t+" Ka Asaan Tarika";
@@ -927,6 +1076,7 @@ function makeTitles(topic,platform,lang,tone){
   }
   return list;
 }
+var titlesAiSeq=0;
 $("titlesBtn").addEventListener("click",function(){
   var topic=$("topicInput").value.trim();
   if(!topic){
@@ -939,27 +1089,68 @@ $("titlesBtn").addEventListener("click",function(){
   var tags=hashtagSet(topic,platform);
   $("hashtagsOutput").textContent=tags.join(" ");
   var kw=keywords(topic).join(" ")||topic.toLowerCase();
-  $("keywordsOutput").textContent=[
-    kw,kw+" hindi",kw+" kaise kare","best "+kw,kw+" tips",
-    kw+" tutorial",kw+" 2026",kw+" for beginners",kw+" viral",kw+" india"
-  ].join(", ");
-  var t=titleCase(topic);
+  var kwList=[kw,kw+" hindi",kw+" kaise kare","best "+kw,kw+" tips",
+    kw+" tutorial",kw+" 2026",kw+" for beginners",kw+" viral",kw+" india"];
+  var seenKw={},kwOut=[];
+  kwList.forEach(function(k){if(!seenKw[k]){seenKw[k]=1;kwOut.push(k);}});
+  $("keywordsOutput").textContent=kwOut.join(", ");
+  var t=topicSubject(topic);
   if(lang==="english"){
     $("descOutput").textContent=
-      titles[0]+"\n\nIn this video I show you "+topic+" step by step — what actually works, what to avoid, and the result at the end. Watch till the end for the best part 👀\n\n"+
+      titles[0]+"\n\nEverything about "+topic+" in one video — what actually works, what to avoid, and the result at the end. Watch till the end for the best part 👀\n\n"+
       "👉 Follow/subscribe for daily videos like this\n💬 Comment your question — I reply to everyone\n📌 Save this video so you don't lose it\n\n"+tags.join(" ");
-    $("pinnedOutput").textContent="What should I make next on "+topic+"? Comment below 👇 Best idea gets pinned 📌";
+    $("pinnedOutput").textContent="What should I make next about "+t+"? Comment below 👇 Best idea gets pinned 📌";
   }else{
     $("descOutput").textContent=
-      titles[0]+"\n\nIs video me maine "+topic+" ka poora tarika dikhaya hai — kya kaam karta hai, kya galti nahi karni, aur end me result. End tak dekho, sabse best part last me hai 👀\n\n"+
+      titles[0]+"\n\nIs video me "+topic+" ke baare me poori jaankari milegi — kya kaam karta hai, kaunsi galti nahi karni, aur end me result. End tak dekho, sabse best part last me hai 👀\n\n"+
       "👉 Roz aisi video ke liye follow/subscribe karo\n💬 Apna sawal comment karo — sabko reply milega\n📌 Video save kar lo, baad me kaam aayegi\n🔁 Dost ko share karo jise iski zarurat hai\n\n"+tags.join(" ");
     $("pinnedOutput").textContent=t+" par agli video kis topic par banau? Comment me batao 👇 Sabse best idea pin karunga 📌";
   }
-  setStatus("titlesStatus","✅ Pack ready hai! Jo pasand aaye copy karke paste kar do.","ok");
+  setStatus("titlesStatus","✅ Template pack ready hai! 🤖 Free AI se aur behtar pack mang raha hoon...","ok");
+
+  var seq=++titlesAiSeq;
+  var langName=lang==="english"?"English":"Hinglish (Hindi written in English letters, natural creator style)";
+  var system="You are an expert Indian YouTube and Instagram creator coach. You write correct, natural "+langName+". You never make grammar mistakes. You output ONLY the exact marker sections requested, nothing before or after.";
+  var prompt="Video topic: \""+topic+"\"\nPlatform: "+(platform==="instagram"?"Instagram Reel":"YouTube")+"\nTone: "+tone+"\nLanguage: "+langName+"\n\n"+
+    "Make a ready-to-post pack. Reply in EXACTLY this format with these markers:\n"+
+    "TITLES:\n(10 numbered titles, each different angle: curiosity, number, mistake, truth, beginner guide, result. Correct grammar. Max 70 characters each.)\n"+
+    "DESCRIPTION:\n(ready-to-post description: first line strong hook, 2-3 short lines about the video, then comment/save/follow call to action. Do not repeat the same line.)\n"+
+    "HASHTAGS:\n(15-20 hashtags in one line, lowercase, no spaces inside a hashtag, no duplicates, mix topic + platform tags)\n"+
+    "KEYWORDS:\n(10 search keywords, comma separated, lowercase)\n"+
+    "PINNED:\n(one pinned comment asking viewers a question)";
+  freeAIText(prompt,system,60000).then(function(text){
+    if(seq!==titlesAiSeq)return;
+    var sec=parseMarkedSections(text,["TITLES","DESCRIPTION","HASHTAGS","KEYWORDS","PINNED"]);
+    var applied=false;
+    if(sec.TITLES){
+      var aiTitles=cleanListLines(sec.TITLES,10);
+      if(aiTitles.length>=3){
+        $("titlesOutput").textContent=aiTitles.map(function(x,i){return (i+1)+". "+x;}).join("\n");
+        applied=true;
+      }
+    }
+    if(sec.DESCRIPTION){$("descOutput").textContent=sec.DESCRIPTION;applied=true;}
+    if(sec.HASHTAGS){
+      var aiTags=normalizeHashtags(sec.HASHTAGS,20);
+      if(aiTags.length>=5){$("hashtagsOutput").textContent=aiTags.join(" ");applied=true;}
+    }
+    if(sec.KEYWORDS){$("keywordsOutput").textContent=sec.KEYWORDS.replace(/\n+/g,", ");applied=true;}
+    if(sec.PINNED){$("pinnedOutput").textContent=cleanListLines(sec.PINNED,1)[0]||sec.PINNED;applied=true;}
+    if(!applied&&text){
+      $("descOutput").textContent=text;
+      setStatus("titlesStatus","🤖 AI pack ready hai! (AI ne alag format me diya, poora jawab description me hai — copy karke use karo.)","ok");
+      return;
+    }
+    setStatus("titlesStatus","🤖 AI pack ready hai! Jo pasand aaye copy karke paste kar do.","ok");
+  }).catch(function(err){
+    if(seq!==titlesAiSeq)return;
+    setStatus("titlesStatus",aiFailMessage(err,"template pack"),"");
+  });
 });
 
 /* ================= ANALYZER ================= */
 var videoInfo=null;
+var analyzerAiSeq=0;
 $("anaVideo").addEventListener("change",function(){
   var file=this.files&&this.files[0];
   if(!file)return;
@@ -1063,9 +1254,37 @@ $("analyzeBtn").addEventListener("click",function(){
     var li=document.createElement("li");li.textContent=t;list.appendChild(li);
   });
   $("anaResult").scrollIntoView({behavior:"smooth",block:"nearest"});
+  setStatus("anaStatus","✅ Local score ready hai! 🤖 Free AI feedback mang raha hoon...","ok");
+  $("anaAiOutput").textContent="🤖 AI feedback aa raha hai... (free AI hai, thoda time lag sakta hai)";
+  var anaSeq=++analyzerAiSeq;
+  var anaSystem="You are an expert Indian YouTube and Instagram creator coach. Reply in simple Hinglish (Hindi in English letters). Be honest, specific and short. Never promise virality.";
+  var anaPrompt="Meri video check karo aur feedback do.\n"+
+    "Platform: "+($("platformSelect").value==="instagram"?"Instagram Reel":"YouTube")+"\n"+
+    "Title: \""+(title||"(khali)")+"\"\n"+
+    "Hook (pehli line): \""+(hook||"(khali)")+"\"\n"+
+    "Description: \""+(desc?desc.slice(0,1000):"(khali)")+"\"\n"+
+    "Duration: "+(duration?duration+" second":"pata nahi")+"\n"+
+    "Local score: "+total+"/100 (Title "+titleScore+"/25, Hook "+hookScore+"/25, Description "+descScore+"/25, Format "+formatScore+"/25)\n\n"+
+    "Jawab is format me do, chhota aur saaf:\n"+
+    "SCORE KYU: (1-2 line me wajah)\n"+
+    "3 BADE PROBLEMS:\n1. ...\n2. ...\n3. ...\n"+
+    "3 FIX:\n1. ...\n2. ...\n3. ...\n"+
+    "BETTER TITLE: (ek ready title)\n"+
+    "BETTER HOOK: (pehle 3 second ki ek line)\n"+
+    "THUMBNAIL TEXT: (3-4 shabd, bade akshar me)";
+  freeAIText(anaPrompt,anaSystem,60000).then(function(text){
+    if(anaSeq!==analyzerAiSeq)return;
+    $("anaAiOutput").textContent=text;
+    setStatus("anaStatus","🤖 AI feedback ready hai! Neeche padho aur fix karo.","ok");
+  }).catch(function(err){
+    if(anaSeq!==analyzerAiSeq)return;
+    $("anaAiOutput").textContent="AI feedback abhi nahi aaya. Upar wale local fix pehle kar lo — wahi sabse zyada kaam ke hain. Thodi der baad Score phir check karne se AI feedback try hoga.";
+    setStatus("anaStatus",aiFailMessage(err,"local score aur fix"),"");
+  });
 });
 
 /* ================= KEYWORDS + HOOKS ================= */
+var kwAiSeq=0,hookAiSeq=0;
 $("kwBtn").addEventListener("click",function(){
   var topic=$("kwTopic").value.trim()||$("topicInput").value.trim();
   if(!topic){$("kwOutput").textContent="Pehle topic likho — jaise: AI video banana";$("kwTopic").focus();return;}
@@ -1077,7 +1296,35 @@ $("kwBtn").addEventListener("click",function(){
     kw+" step by step",kw+" galtiyan",kw+" result",kw+" india",
     kw+" shorts",kw+" reels",kw+" full guide",kw+" secret tips"
   ];
-  $("kwOutput").textContent=list.join(", ");
+  var seen={},out=[];
+  list.forEach(function(k){if(!seen[k]){seen[k]=1;out.push(k);}});
+  $("kwOutput").textContent=out.join(", ");
+  setStatus("kwStatus","✅ Template keywords ready hain! 🤖 Free AI se aur behtar mang raha hoon...","ok");
+  var seq=++kwAiSeq;
+  freeAIText(
+    "Video topic: \""+topic+"\"\nSEO keywords do jo Indian viewers YouTube/Instagram par search karte hain. Hinglish aur English mix, lowercase, koi duplicate nahi.\nReply EXACTLY is format me:\nKEYWORDS:\n(20 keywords, comma separated, ek hi line me)",
+    "You are an SEO expert for Indian YouTube and Instagram creators. Output only the requested marker section.",
+    60000
+  ).then(function(text){
+    if(seq!==kwAiSeq)return;
+    var sec=parseMarkedSections(text,["KEYWORDS"]);
+    var raw=sec.KEYWORDS||text;
+    var items=raw.split(/[,\n]/).map(function(x){
+      return x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,"").trim().toLowerCase();
+    }).filter(Boolean);
+    var seen2={},clean=[];
+    items.forEach(function(k){if(k.length>2&&!seen2[k]){seen2[k]=1;clean.push(k);}});
+    if(clean.length>=5){
+      $("kwOutput").textContent=clean.slice(0,25).join(", ");
+      setStatus("kwStatus","🤖 AI keywords ready hain! Copy karke tags me paste karo.","ok");
+    }else if(text){
+      $("kwOutput").textContent=text;
+      setStatus("kwStatus","🤖 AI jawab ready hai! Copy karke use karo.","ok");
+    }
+  }).catch(function(err){
+    if(seq!==kwAiSeq)return;
+    setStatus("kwStatus",aiFailMessage(err,"template keywords"),"");
+  });
 });
 $("hookBtn").addEventListener("click",function(){
   var topic=$("hookTopic").value.trim()||$("topicInput").value.trim();
@@ -1085,17 +1332,38 @@ $("hookBtn").addEventListener("click",function(){
   var t=topic;
   var hooks=[
     "Ruko! "+t+" me ye galti mat karna 😱",
-    "Maine "+t+" try kiya… result dekh ke shock ho gaya!",
-    "Koi nahi batayega "+t+" ka ye sach 🤫",
-    "Agar tum bhi "+t+" kar rahe ho, to ye 10 second tumhare liye hai",
-    t+" ka sabse asaan tarika — end tak dekho 👀",
-    "3 din me "+t+" ka result badal gaya, kaise?",
-    "Ye video save kar lo, "+t+" me roz kaam aayegi 📌",
-    t+" shuru karne se pehle ye jaan lo, warna time barbaad hoga ⚠️",
-    "Sab galat kar rahe hain "+t+" — sahi tarika ye hai ✅",
-    "Last wala point sabse khatarnak hai… "+t+" ke baare me 🔥"
+    "Maine khud try kiya… result dekh ke shock ho gaya!",
+    "Koi nahi batayega iska ye sach 🤫",
+    "Agar tum bhi ye kar rahe ho, to ye 10 second tumhare liye hai",
+    "Sabse asaan tarika — end tak dekho 👀",
+    "3 din me result badal gaya, kaise?",
+    "Ye video save kar lo, roz kaam aayegi 📌",
+    "Shuru karne se pehle ye jaan lo, warna time barbaad hoga ⚠️",
+    "Sab galat kar rahe hain — sahi tarika ye hai ✅",
+    "Last wala point sabse khatarnak hai 🔥"
   ];
   $("hookOutput").textContent=hooks.map(function(h,i){return (i+1)+". "+h;}).join("\n");
+  setStatus("hookStatus","✅ Template hooks ready hain! 🤖 Free AI se aur behtar mang raha hoon...","ok");
+  var seq=++hookAiSeq;
+  freeAIText(
+    "Video topic: \""+topic+"\"\n10 hook lines do — video ke pehle 3 second me bolne ke liye. Natural Hinglish, correct grammar, har hook alag angle (shock, galti, sach, result, sawal), max 12 shabd har hook, ek emoji chalega.\nReply EXACTLY is format me:\nHOOKS:\n1. ...\n2. ... (10 tak)",
+    "You are an expert Indian short-video creator coach. You write correct natural Hinglish. Output only the requested marker section.",
+    60000
+  ).then(function(text){
+    if(seq!==hookAiSeq)return;
+    var sec=parseMarkedSections(text,["HOOKS"]);
+    var aiHooks=cleanListLines(sec.HOOKS||"",10);
+    if(aiHooks.length>=3){
+      $("hookOutput").textContent=aiHooks.map(function(h,i){return (i+1)+". "+h;}).join("\n");
+      setStatus("hookStatus","🤖 AI hooks ready hain! Jo sabse zor daar lage, wahi pehli line rakho.","ok");
+    }else if(text){
+      $("hookOutput").textContent=text;
+      setStatus("hookStatus","🤖 AI jawab ready hai! Copy karke use karo.","ok");
+    }
+  }).catch(function(err){
+    if(seq!==hookAiSeq)return;
+    setStatus("hookStatus",aiFailMessage(err,"template hooks"),"");
+  });
 });
 </script>
 </body>
