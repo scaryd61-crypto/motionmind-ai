@@ -1,1101 +1,881 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#FFF7EF">
-<meta name="description" content="MotionMind AI: a YouTube creator toolkit for ideas, thumbnails, titles, tags, scripts and planning. Tools that need live YouTube data are labelled.">
-<title>MotionMind AI — YouTube Creator Toolkit</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23A52D50'/%3E%3Cstop offset='1' stop-color='%23641A32'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='48' height='48' rx='14' fill='url(%23g)'/%3E%3Cpath d='M18 15 L34 24 L18 33 Z' fill='%23FFF7FA'/%3E%3C/svg%3E">
-<script>
-(function(){try{var t=localStorage.getItem("mm-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");if(localStorage.getItem("mm-motion")==="1")document.documentElement.classList.add("no-motion");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();
-</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MotionMind AI — Creator Toolkit</title>
+<meta name="description" content="Simple prompt se High CTR AI thumbnail, title, description, viral hashtags aur video analyzer. Free creator toolkit.">
 <style>
-:root{--bg:#12070C;--bg2:#1D0B13;--card:#28111C;--surf:#34152A;--text:#FFF7FA;--muted:#C5AFB8;--line:rgba(240,169,189,.18);--acc:#A52D50;--gold:#D9A38C;--grad:linear-gradient(135deg,#641A32,#A52D50);--side:#1D0B13;--shadow:0 16px 32px -20px rgba(0,0,0,.8);--ok:#7BD9A6;--err:#FF9AB2;--warn:#F2C58A;--focus:#F0A9BD;--nav:rgba(29,11,19,.96);--hero:linear-gradient(135deg,#3A1424,#28111C);color-scheme:dark}
-:root[data-theme="light"]{--bg:#FFF7EF;--bg2:#FFFCF8;--card:#FFFCF8;--surf:#F8D7C8;--text:#30252A;--muted:#6E5A62;--line:rgba(128,27,58,.14);--acc:#801B3A;--gold:#D7A18D;--grad:linear-gradient(135deg,#801B3A,#591126);--side:#DCEBE2;--shadow:0 14px 28px -18px rgba(89,17,38,.35),inset 0 1px 0 #fff;--ok:#1E7A4C;--err:#A3173D;--warn:#8A5A00;--focus:#801B3A;--nav:rgba(255,252,248,.97);--hero:linear-gradient(135deg,#F8D7C8,#F2D5DE);color-scheme:light}
-[hidden]{display:none!important}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.45;min-height:100vh;overflow-x:hidden}
-button,input,select,textarea{font:inherit;color:inherit}h1,h2,h3{margin:0;line-height:1.2}h1{font-size:24px}h2{font-size:19px}h3{font-size:16px}p{margin:6px 0;overflow-wrap:anywhere}a{color:inherit}
-:focus-visible{outline:3px solid var(--focus);outline-offset:2px}.muted{color:var(--muted)}.small{font-size:13px;color:var(--muted)}.mt{margin-top:12px}.gt{color:var(--acc)}.ok{color:var(--ok)}.err{color:var(--err)}
-.app{max-width:1200px;margin:0 auto;padding:0 14px calc(92px + env(safe-area-inset-bottom))}.sidebar{display:none}.main{min-width:0}
-.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -14px;padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}.brand-text b{display:block;font-size:16px}.brand-text small{display:block;font-size:11px;color:var(--muted)}
-.logo{width:40px;height:40px;border-radius:14px;flex:none;display:grid;place-items:center;background:var(--grad);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 18px -10px rgba(128,27,58,.8)}
-.logo-mark{width:20px;height:20px;fill:#FFF7FA;stroke:none}
-.theme-btn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:13px;cursor:pointer;box-shadow:var(--shadow)}
-svg.ui,.theme-btn svg,.nav-item svg,.bottom svg,.btn svg,.back svg,.search svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.view{padding:14px 0 0}
-.bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--nav);border-top:1px solid var(--line)}
-.bottom a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;border-radius:14px;text-decoration:none;font-size:12px;font-weight:700;color:var(--muted)}
-.bottom a[aria-current="page"]{color:var(--acc);background:var(--surf)}.foot{padding:18px 0 4px;text-align:center;font-size:12px;color:var(--muted)}
-@media(min-width:960px){.app{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;padding:0 22px 40px}.sidebar{display:flex;flex-direction:column;gap:14px;position:sticky;top:0;align-self:start;height:100vh;padding:20px 14px;background:var(--side);border-right:1px solid var(--line);border-radius:0 26px 26px 0}.topbar{margin:0;padding:14px 0;border:0;background:transparent}.brand-mobile{display:none}.bottom{display:none}.view{padding-top:18px}}
-.side-nav{display:grid;gap:6px;margin-top:18px}.nav-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;text-decoration:none;font-weight:700;color:var(--muted)}.nav-item:hover{background:var(--card);color:var(--text)}.nav-item[aria-current="page"]{background:var(--card);color:var(--acc);box-shadow:var(--shadow)}
-.side-card{margin-top:auto;padding:14px;border-radius:20px;background:var(--card);box-shadow:var(--shadow)}.side-card p{font-size:13px;color:var(--muted)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);min-width:0}.panel{padding:16px;margin-bottom:12px}
-.hero{padding:22px;margin-bottom:14px;background:var(--hero)}.hero h1{font-size:clamp(24px,6.5vw,34px);letter-spacing:-.02em}
-.eyebrow{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--acc);border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin-bottom:10px;background:var(--card)}
-.page-head{margin:4px 2px 12px}.page-head p{color:var(--muted)}
-.search{position:relative;margin:10px 0}.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}.search input{padding-left:44px;border-radius:18px}
-.sect{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px}.more{color:var(--acc);font-weight:700;font-size:14px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
-.chipbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}.fchip{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px;cursor:pointer}.fchip[aria-pressed="true"]{background:var(--acc);color:#FFF7FA;border-color:transparent}
-.tiles{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:720px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1100px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;text-decoration:none;transition:transform .2s ease}.tile:hover{transform:translateY(-3px)}.tile:active{transform:scale(.97)}.tile strong{font-size:15px;line-height:1.25}
-.featured{display:grid;gap:12px;grid-template-columns:1fr}@media(min-width:620px){.featured{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.feat{display:flex;align-items:center;gap:14px;padding:14px;text-decoration:none;transition:transform .2s ease}.feat:hover{transform:translateY(-2px)}.feat-txt{display:grid;gap:4px;min-width:0}
-.ico{position:relative;width:52px;height:52px;border-radius:18px;flex:none;display:grid;place-items:center;color:#FFF7FA;background:linear-gradient(155deg,var(--c1,#A52D50),var(--c2,#641A32));box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -8px 12px rgba(0,0,0,.22),0 12px 20px -10px rgba(0,0,0,.45)}
-.ico::after{content:"";position:absolute;left:14%;top:7%;width:46%;height:28%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0));pointer-events:none}
-.ico svg{position:relative;z-index:1;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
-.t-burg{--c1:#A52D50;--c2:#641A32}.t-mint{--c1:#8FC7A8;--c2:#3F7A5E;color:#10301F}.t-peach{--c1:#F5C2A8;--c2:#C9856A;color:#4A2118}.t-blue{--c1:#A9C6E0;--c2:#4D7FA8}.t-rose{--c1:#F0A9BD;--c2:#A8405E}
-.badge{display:inline-flex;align-items:center;width:max-content;max-width:100%;font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surf);color:var(--muted)}
-.b-ok{color:var(--ok);border-color:var(--ok)}.b-tpl{color:var(--gold);border-color:var(--gold)}.b-need{color:var(--warn);border-color:var(--warn)}.b-user{color:var(--acc);border-color:var(--acc)}
-.empty{padding:18px;border-radius:18px;border:1.5px dashed var(--line);color:var(--muted);display:grid;gap:8px;justify-items:start}.empty strong{color:var(--text)}
-.tool-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 0 12px}.tool-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tool-title h1{font-size:22px}
-.back{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 14px 8px 8px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
-.guide{margin:0 0 12px;padding:12px 14px;border-radius:18px;background:var(--surf);border:1px solid var(--line)}
-.guide summary{cursor:pointer;font-weight:800;color:var(--acc);min-height:32px;display:flex;align-items:center}
-.step{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;padding:8px 0;font-size:14px;border-top:1px solid var(--line)}.step strong{color:var(--acc)}
-label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px}.field{margin-top:12px}
-input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-size:16px}textarea{min-height:110px;resize:vertical}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 4px rgba(128,27,58,.14)}
-input[type=checkbox]{width:20px;height:20px;min-height:0;padding:0;accent-color:var(--acc);flex:none}input[type=color]{padding:4px;height:46px;cursor:pointer}input[type=range]{min-height:32px;padding:0;accent-color:var(--acc)}input[type=file]{padding:8px}
-.grid2{display:grid;gap:0 12px;grid-template-columns:minmax(0,1fr)}@media(min-width:600px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}.row.tight{margin-top:0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 16px;border:0;border-radius:16px;background:var(--grad);color:#FFF7FA;font-weight:700;font-size:15px;cursor:pointer;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 18px -12px rgba(128,27,58,.9);transition:transform .15s ease;text-decoration:none}
-.btn:active{transform:scale(.97)}.btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:none}.btn.danger{background:transparent;color:var(--err);border:1px solid var(--err);box-shadow:none}.btn.sm{min-height:40px;padding:8px 12px;font-size:14px;border-radius:14px}
-.notice{margin-top:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--surf);font-size:14px}.notice.err{color:var(--err);border-color:var(--err)}.notice.ok{color:var(--ok);border-color:var(--ok)}
-.ai-out{white-space:pre-wrap;margin-top:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--surf);font-size:14px;line-height:1.5;overflow-wrap:anywhere}.ai-out.err{color:var(--err);border-color:var(--err)}
-.list{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}.list>li,.list>.item,.list>a{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);color:var(--text);text-decoration:none;min-width:0;overflow-wrap:anywhere}
-.list>li>div:first-child,.list>.item>div:first-child{flex:1 1 200px;min-width:0}.list>a{flex-direction:column;align-items:flex-start}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:6px 6px 6px 12px;border-radius:999px;background:var(--surf);border:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}.chip.warn{border-color:var(--warn)}.chip button{border:0;background:none;color:var(--acc);cursor:pointer;font-size:18px;min-width:32px;min-height:32px}
-.counter{font-size:12px;color:var(--muted);text-align:right;margin-top:6px}.over{color:var(--err)!important}
-.thumb-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}@media(min-width:820px){.thumb-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}}
-#thCanvas{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:18px;background:#000;box-shadow:var(--shadow)}
-.checklist{display:grid;gap:6px;margin-top:8px}.checklist label{display:flex;align-items:center;gap:10px;margin:0;padding:10px 12px;border-radius:16px;background:var(--surf);color:var(--text);font-size:15px;font-weight:600;cursor:pointer}
-.task{display:flex;align-items:center;gap:12px}.task label{flex:1;min-width:0;margin:0;display:flex;gap:10px;align-items:center;color:var(--text)}.task.done span{text-decoration:line-through;color:var(--muted)}
-.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,220%);max-width:92%;background:var(--bg2);border:1px solid var(--line);padding:12px 16px;border-radius:16px;box-shadow:var(--shadow);z-index:60;font-size:14px;visibility:hidden;pointer-events:none;transition:transform .25s ease,visibility .25s}.toast.show{transform:translate(-50%,0);visibility:visible;pointer-events:auto}.toast.err{color:var(--err);border-color:var(--err)}
-@media(min-width:960px){.toast{bottom:24px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-html.no-motion *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+*{box-sizing:border-box}
+:root{
+  --bg:#fff6ea;--card:#ffffff;--peach:#ffe3d3;--peach2:#ffd9c4;
+  --ink:#2b1408;--muted:#7a5a48;--maroon:#7f1d2d;--maroon2:#5e1220;
+  --line:#f0d5c2;--ok:#137333;--warn:#b3261e;--chip:#fff1e6;
+  --shadow:0 8px 28px rgba(127,29,45,.10);
+}
+body.dark{
+  --bg:#17100d;--card:#241a16;--peach:#3a2720;--peach2:#453026;
+  --ink:#fff3e8;--muted:#d8b9a6;--maroon:#e0566e;--maroon2:#c93a54;
+  --line:#4a342a;--chip:#2e201b;--shadow:0 8px 28px rgba(0,0,0,.35);
+}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;overflow-x:hidden}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.header-in{max-width:980px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.logo{width:42px;height:42px;border-radius:13px;background:var(--maroon);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex:0 0 auto}
+.brand{font-weight:900;font-size:20px;line-height:1.1}
+.brand small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.spacer{flex:1}
+main{max-width:980px;margin:auto;padding:16px 16px 40px}
+.hero{background:linear-gradient(135deg,var(--peach),var(--peach2));border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:var(--shadow)}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,6vw,42px);line-height:1.12}
+.hero p{margin:0;color:var(--muted);max-width:640px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;margin-top:18px;box-shadow:var(--shadow)}
+section.card h2{margin:0 0 4px;font-size:clamp(21px,5vw,28px)}
+.sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+label{display:block;font-weight:800;margin:14px 0 6px;font-size:15px}
+input[type=text],textarea,select{width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:3px solid var(--peach2);border-color:var(--maroon)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 13px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.chip:active{transform:scale(.97)}
+.btn{background:var(--maroon);color:#fff;border:0;border-radius:16px;padding:15px 20px;font:inherit;font-weight:900;font-size:17px;cursor:pointer;width:100%;margin-top:16px}
+.btn:hover{background:var(--maroon2)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.secondary{background:var(--peach);color:var(--ink);border:1px solid var(--line)}
+.btn.small{width:auto;padding:10px 16px;font-size:15px;margin-top:10px}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{font-size:13.5px;color:var(--muted);background:var(--chip);border:1px dashed var(--line);border-radius:14px;padding:11px 13px;margin-top:14px}
+.status{margin-top:12px;font-weight:700;min-height:24px;word-wrap:break-word}
+.status.ok{color:var(--ok)} .status.err{color:var(--warn)}
+canvas#thumbCanvas{width:100%;height:auto;display:block;border-radius:18px;border:1px solid var(--line);margin-top:16px;background:#111}
+.variations{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.var-btn{background:var(--chip);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 13px;font:inherit;font-weight:900;cursor:pointer}
+.colors{display:flex;gap:10px;margin-top:8px}
+.color-btn{width:46px;height:46px;border-radius:50%;border:3px solid var(--line);cursor:pointer;padding:0}
+.color-btn[aria-pressed=true]{border-color:var(--maroon);transform:scale(1.08)}
+.out{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px;white-space:pre-wrap;word-wrap:break-word;font-size:15px;min-height:54px;margin-top:8px}
+.out-title{font-weight:900;margin-top:18px}
+.copy-btn{background:var(--peach);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 15px;font:inherit;font-weight:800;cursor:pointer;margin-top:8px}
+.score-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:8px}
+.score-num{font-size:52px;font-weight:900;color:var(--maroon);line-height:1}
+.bar-row{margin-top:12px}
+.bar-label{display:flex;justify-content:space-between;font-weight:800;font-size:14px}
+.bar{height:12px;background:var(--peach);border-radius:999px;overflow:hidden;margin-top:4px}
+.bar-fill{height:100%;background:var(--maroon);border-radius:999px;transition:width .5s}
+ul.tips{margin:10px 0 0;padding-left:20px}
+ul.tips li{margin:6px 0}
+video#anaPreview{width:100%;max-height:320px;border-radius:16px;margin-top:12px;background:#000}
+.hidden{display:none!important}
+footer{max-width:980px;margin:auto;padding:8px 16px 30px;color:var(--muted);font-size:13.5px}
+.bottomnav{display:none}
+@media(max-width:719px){
+  .row,.btnrow{grid-template-columns:1fr}
+  body{padding-bottom:76px}
+  .bottomnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .bottomnav a{color:var(--ink);text-decoration:none;text-align:center;font-size:12px;font-weight:800;padding:7px 2px;border-radius:12px}
+  .bottomnav a span{display:block;font-size:20px;line-height:1.2}
+}
 </style>
 </head>
 <body>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <symbol id="i-logo" viewBox="0 0 24 24"><path d="M8 6.5v11L17.5 12z"/><rect x="3" y="5" width="2" height="14" rx="1"/></symbol>
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v8.5a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H4.5A1.5 1.5 0 0 1 3 19.5z"/></symbol>
-  <symbol id="i-tools" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
-  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></symbol>
-  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></symbol>
-  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
-  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></symbol>
-  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
-  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3z"/></symbol>
-  <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol>
-  <symbol id="i-thumb" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/></symbol>
-  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
-  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1"/></symbol>
-  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></symbol>
-  <symbol id="i-audit" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 13l2 2 4-4"/></symbol>
-  <symbol id="i-compete" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
-  <symbol id="i-hook" viewBox="0 0 24 24"><path d="M12 3v12a4 4 0 1 1-4-4M12 3c3 0 5 2 5 5"/></symbol>
-  <symbol id="i-growth" viewBox="0 0 24 24"><path d="M3 20h18M6 16l4-4 3 3 5-6M15 7h4v4"/></symbol>
-</svg>
-
-<div class="app">
-  <aside class="sidebar" aria-label="Main navigation">
-    <a class="brand" href="#/" aria-label="MotionMind AI home"><span class="logo" aria-hidden="true"><svg class="logo-mark" viewBox="0 0 24 24"><use href="#i-logo"/></svg></span><span class="brand-text"><b>MotionMind AI</b><small>Creator Toolkit</small></span></a>
-    <nav class="side-nav" aria-label="Sections">
-      <a class="nav-item" href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></a>
-      <a class="nav-item" href="#/tools" data-nav="tools"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tools"/></svg><span>All tools</span></a>
-      <a class="nav-item" href="#/projects" data-nav="projects"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder"/></svg><span>Saved projects</span></a>
-      <a class="nav-item" href="#/settings" data-nav="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gear"/></svg><span>Settings</span></a>
-    </nav>
-    <div class="side-card"><strong>Early access</strong><p>Your saved work stays on this device. No live YouTube data is connected yet.</p></div>
-  </aside>
-  <div class="main">
-    <header class="topbar">
-      <a class="brand brand-mobile" href="#/" aria-label="MotionMind AI home"><span class="logo" aria-hidden="true"><svg class="logo-mark" viewBox="0 0 24 24"><use href="#i-logo"/></svg></span><span class="brand-text"><b>MotionMind AI</b><small>Creator Toolkit</small></span></a>
-      <button id="themeBtn" class="theme-btn" type="button" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><use id="themeUse" href="#i-moon"/></svg><span id="themeLbl">Dark</span></button>
-    </header>
-    <main id="view" class="view" tabindex="-1"><noscript><p class="notice err">This toolkit needs JavaScript to run. Please enable it in your browser.</p></noscript></main>
-    <footer class="foot">MotionMind AI · Early access · No live YouTube data is connected. Tools labelled Needs API show no results.</footer>
+<header>
+  <div class="header-in">
+    <div class="logo" aria-hidden="true">▶</div>
+    <div class="brand">MotionMind AI<small>Creator Toolkit</small></div>
+    <div class="spacer"></div>
+    <button type="button" class="chip" id="darkBtn" aria-label="Dark mode on ya off karo">🌙 Dark</button>
   </div>
-</div>
+</header>
 
-<nav class="bottom" aria-label="Mobile navigation">
-  <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></a>
-  <a href="#/tools" data-nav="tools"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tools"/></svg><span>Tools</span></a>
-  <a href="#/projects" data-nav="projects"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder"/></svg><span>Projects</span></a>
-  <a href="#/settings" data-nav="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gear"/></svg><span>Settings</span></a>
+<main id="home">
+  <div class="hero">
+    <h1>Simple prompt do,<br>High CTR thumbnail banao 🎯</h1>
+    <p>Bas ek line me batao video kis baare me hai. MotionMind AI image banayega, bada bold headline lagayega, aur PNG download ke liye ready kar dega. Saath me title, description, hashtags aur video check bhi.</p>
+    <div class="badges">
+      <span class="badge">🖼️ AI Thumbnail</span>
+      <span class="badge">✍️ Title + Description</span>
+      <span class="badge">#️⃣ Viral Hashtags</span>
+      <span class="badge">📊 Video Analyzer</span>
+    </div>
+  </div>
+
+  <!-- ============ AI THUMBNAIL ============ -->
+  <section class="card" id="thumbnail" aria-labelledby="thumbHeading">
+    <h2 id="thumbHeading">🖼️ AI Thumbnail Maker</h2>
+    <p class="sub">Ek simple prompt likho — jaise dost ko bata rahe ho. Baaki kaam apne aap hoga.</p>
+
+    <label for="promptInput">1️⃣ Video kis baare me hai? (simple prompt)</label>
+    <input type="text" id="promptInput" placeholder="Jaise: AI se video banaya shocked boy" autocomplete="off">
+    <div class="chips" aria-label="Example prompts">
+      <button type="button" class="chip example-chip">AI se video banaya shocked boy</button>
+      <button type="button" class="chip example-chip">raat 3 baje horror train station</button>
+      <button type="button" class="chip example-chip">phone 10% battery panic</button>
+      <button type="button" class="chip example-chip">garib ladka ameer ban gaya</button>
+      <button type="button" class="chip example-chip">Free Fire me last zone jeet gaya</button>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="styleSelect">2️⃣ Style chuno</label>
+        <select id="styleSelect">
+          <option value="shocked" selected>😱 Shocked / Surprise</option>
+          <option value="horror">👻 Horror</option>
+          <option value="gaming">🎮 Gaming</option>
+          <option value="motivation">🔥 Motivation</option>
+          <option value="money">💰 Money / Success</option>
+          <option value="tech">🤖 Tech / AI</option>
+        </select>
+      </div>
+      <div>
+        <label for="formatSelect">3️⃣ Size chuno</label>
+        <select id="formatSelect">
+          <option value="1280x720" selected>YouTube 16:9 (1280×720)</option>
+          <option value="1080x1920">Reel Cover 9:16 (1080×1920)</option>
+          <option value="1080x1080">Square 1:1 (1080×1080)</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="headlineInput">Headline (khali chhodo to apne aap banega, baad me badal bhi sakte ho)</label>
+    <input type="text" id="headlineInput" placeholder="Jaise: AI NE VIDEO BANAYA!" autocomplete="off">
+
+    <button type="button" class="btn" id="generateBtn">✨ AI Thumbnail Banao</button>
+    <div class="btnrow">
+      <button type="button" class="btn secondary" id="templateBtn">⚡ Template se turant banao</button>
+      <button type="button" class="btn secondary" id="photoBtn">📷 Apni photo lagao</button>
+    </div>
+    <input type="file" id="photoUpload" accept="image/*" class="hidden" aria-label="Apni photo upload karo">
+    <button type="button" class="btn secondary hidden" id="fallbackBtn">⚡ AI slow hai? Template se turant banao</button>
+
+    <div class="status" id="thumbStatus" role="status" aria-live="polite"></div>
+
+    <canvas id="thumbCanvas" width="1280" height="720" role="img" aria-label="Thumbnail preview"></canvas>
+
+    <label>Headline ke 3 options (tap karo, image dobara nahi banegi)</label>
+    <div class="variations" id="variations"></div>
+
+    <label>Headline ka colour</label>
+    <div class="colors">
+      <button type="button" class="color-btn" data-color="#FFD400" style="background:#FFD400" aria-label="Peela colour" aria-pressed="true"></button>
+      <button type="button" class="color-btn" data-color="#FFFFFF" style="background:#FFFFFF" aria-label="Safed colour" aria-pressed="false"></button>
+      <button type="button" class="color-btn" data-color="#FF3B30" style="background:#FF3B30" aria-label="Laal colour" aria-pressed="false"></button>
+      <button type="button" class="color-btn" data-color="#00E5FF" style="background:#00E5FF" aria-label="Neela colour" aria-pressed="false"></button>
+    </div>
+
+    <button type="button" class="btn" id="downloadBtn">⬇️ PNG Download Karo</button>
+    <button type="button" class="btn secondary hidden" id="openImageBtn">🖼️ Sirf AI image kholo / download karo</button>
+
+    <div class="note">ℹ️ Sachhi baat: free AI image banne me thoda time lag sakta hai (kabhi 30–60 second), aur ek image ke baad dusri image ke liye thoda wait karna pad sakta hai. Corner me chhota sa logo bhi aa sakta hai. Agar AI slow ho to <b>“Template se turant banao”</b> hamesha turant chalega — bina internet ke bhi.</div>
+  </section>
+
+  <!-- ============ TITLES ============ -->
+  <section class="card" id="titles" aria-labelledby="titlesHeading">
+    <h2 id="titlesHeading">✍️ Title, Description &amp; Hashtags</h2>
+    <p class="sub">Topic likho, ready-to-post pack milega. Copy karke seedha upload par paste karo.</p>
+
+    <label for="topicInput">Video ka topic</label>
+    <input type="text" id="topicInput" placeholder="Jaise: AI se reel banana" autocomplete="off">
+    <div class="row">
+      <div>
+        <label for="platformSelect">Platform</label>
+        <select id="platformSelect">
+          <option value="youtube" selected>YouTube</option>
+          <option value="instagram">Instagram Reel</option>
+        </select>
+      </div>
+      <div>
+        <label for="langSelect">Language</label>
+        <select id="langSelect">
+          <option value="hinglish" selected>Hinglish (Hindi + English)</option>
+          <option value="english">English</option>
+        </select>
+      </div>
+    </div>
+    <label for="toneSelect">Tone</label>
+    <select id="toneSelect">
+      <option value="curiosity" selected>🤔 Curiosity (janna padega!)</option>
+      <option value="shocking">😱 Shocking</option>
+      <option value="helpful">✅ Helpful / Tutorial</option>
+      <option value="emotional">❤️ Emotional</option>
+    </select>
+    <button type="button" class="btn" id="titlesBtn">✨ Pack Banao</button>
+    <div class="status" id="titlesStatus" role="status" aria-live="polite"></div>
+
+    <div class="out-title">📌 10 Title options</div>
+    <div class="out" id="titlesOutput">Topic likh ke “Pack Banao” dabao.</div>
+    <button type="button" class="copy-btn" data-copy="titlesOutput">📋 Titles copy karo</button>
+
+    <div class="out-title">📝 Description / Caption</div>
+    <div class="out" id="descOutput">—</div>
+    <button type="button" class="copy-btn" data-copy="descOutput">📋 Description copy karo</button>
+
+    <div class="out-title">#️⃣ Hashtags</div>
+    <div class="out" id="hashtagsOutput">—</div>
+    <button type="button" class="copy-btn" data-copy="hashtagsOutput">📋 Hashtags copy karo</button>
+
+    <div class="out-title">🔑 Keywords / Tags</div>
+    <div class="out" id="keywordsOutput">—</div>
+    <button type="button" class="copy-btn" data-copy="keywordsOutput">📋 Keywords copy karo</button>
+
+    <div class="out-title">💬 Pinned comment</div>
+    <div class="out" id="pinnedOutput">—</div>
+    <button type="button" class="copy-btn" data-copy="pinnedOutput">📋 Comment copy karo</button>
+
+    <div class="note">ℹ️ Ye pack achhe title/caption banane me madad karta hai, lekin viral hone ki guarantee koi nahi de sakta — video ka hook aur watch time sabse zyada matter karta hai.</div>
+  </section>
+
+  <!-- ============ ANALYZER ============ -->
+  <section class="card" id="analyzer" aria-labelledby="analyzerHeading">
+    <h2 id="analyzerHeading">📊 Video Analyzer</h2>
+    <p class="sub">Upload se pehle apna title, hook aur description check karo. Score ke saath fix bhi milega.</p>
+
+    <label for="anaTitle">Video ka title</label>
+    <input type="text" id="anaTitle" placeholder="Jaise: Maine AI Se Poori Video Banayi!" autocomplete="off">
+    <label for="anaHook">Pehli line / hook (video ke pehle 3 second me kya bolte ho)</label>
+    <input type="text" id="anaHook" placeholder="Jaise: Ruko! Ye video AI ne banayi hai" autocomplete="off">
+    <label for="anaDesc">Description / caption (hashtags ke saath)</label>
+    <textarea id="anaDesc" placeholder="Description yaha paste karo... #hashtags ke saath"></textarea>
+    <label for="anaDuration">Video kitne second ki hai?</label>
+    <input type="text" id="anaDuration" inputmode="numeric" placeholder="Jaise: 45" autocomplete="off">
+
+    <label for="anaVideo">Ya video file chuno (duration, size, quality apne aap padh lega)</label>
+    <input type="file" id="anaVideo" accept="video/*">
+    <video id="anaPreview" class="hidden" controls playsinline aria-label="Video preview"></video>
+    <div class="status" id="videoMeta" role="status" aria-live="polite"></div>
+
+    <button type="button" class="btn" id="analyzeBtn">📊 Score Check Karo</button>
+    <div id="anaResult" class="hidden">
+      <div class="score-wrap">
+        <div class="score-num"><span id="scoreNum">0</span><span style="font-size:22px">/100</span></div>
+        <div id="scoreMsg" style="font-weight:800"></div>
+      </div>
+      <div id="scoreBars"></div>
+      <div class="out-title">🛠️ Ye fix karo</div>
+      <ul class="tips" id="anaTips"></ul>
+    </div>
+    <div class="note">ℹ️ Ye local check hai — tumhare phone/browser me hi hota hai. Ye live YouTube/Instagram data nahi hai, aur tumhari video kahi upload nahi hoti.</div>
+  </section>
+
+  <!-- ============ KEYWORDS + HOOKS ============ -->
+  <section class="card" id="more" aria-labelledby="moreHeading">
+    <h2 id="moreHeading">🔑 SEO Keywords &amp; 🎣 Hook Generator</h2>
+    <p class="sub">Search me aane wale keywords aur pehli line ke hook ideas.</p>
+
+    <label for="kwTopic">Keyword ke liye topic</label>
+    <input type="text" id="kwTopic" placeholder="Jaise: AI video banana" autocomplete="off">
+    <button type="button" class="btn" id="kwBtn">🔑 Keywords Banao</button>
+    <div class="out" id="kwOutput">—</div>
+    <button type="button" class="copy-btn" data-copy="kwOutput">📋 Keywords copy karo</button>
+
+    <label for="hookTopic">Hook ke liye topic</label>
+    <input type="text" id="hookTopic" placeholder="Jaise: AI se paisa kamana" autocomplete="off">
+    <button type="button" class="btn" id="hookBtn">🎣 Hook Banao</button>
+    <div class="out" id="hookOutput">—</div>
+    <button type="button" class="copy-btn" data-copy="hookOutput">📋 Hooks copy karo</button>
+  </section>
+</main>
+
+<footer>
+  <p><b>MotionMind AI — Creator Toolkit</b></p>
+  <p>Thumbnail ki AI image ek free service se banti hai, isliye kabhi slow ho sakti hai, ek ke baad dusri image ke liye wait karna pad sakta hai, aur corner me chhota logo aa sakta hai. Template thumbnail, title pack, keywords, hooks aur analyzer tumhare browser me hi chalte hain — bina server, bina cost, hamesha. Koi tool viral hone ki guarantee nahi deta; achha hook + achha thumbnail hi sabse bada kaam karta hai. 💪</p>
+</footer>
+
+<nav class="bottomnav" aria-label="Main menu">
+  <a href="#home"><span>🏠</span>Home</a>
+  <a href="#thumbnail"><span>🖼️</span>Thumbnail</a>
+  <a href="#titles"><span>✍️</span>Titles</a>
+  <a href="#analyzer"><span>📊</span>Analyzer</a>
 </nav>
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
-(function () {
-  "use strict";
-  var KEY = "mm-studio-v4", TK = "mm-theme", MK = "mm-motion", SVG = "http://www.w3.org/2000/svg";
-  var API = "https://motionmind-backend-1.onrender.com";
-  var LANGS = ["English", "Spanish", "French", "German", "Portuguese", "Hindi", "Japanese"];
-  var DURS = [[30, "30 seconds"], [60, "1 minute"], [120, "2 minutes"], [300, "5 minutes"], [600, "10 minutes"]];
-  var FMTS = [["shorts", "YouTube Shorts (vertical)"], ["long", "Long-form video"]];
-  var LAY = [["left", "Text left"], ["center", "Centred"], ["bar", "Bottom bar"]];
-  var TONES = [["friendly", "Friendly"], ["serious", "Serious"], ["excited", "Excited"], ["calm", "Calm"]];
-  var FREQ = ["Weekly", "2–3 per month", "Monthly", "Irregular"];
-  var CATS = [["all", "All"], ["create", "Create"], ["seo", "Thumbnails & SEO"], ["research", "Research"], ["plan", "Planning"]];
-  var TYPE = { thumb: "Thumbnail design", idea: "Idea list", script: "Hook & script", title: "Title & description" };
-  var BADGE = { ok: "b-ok", tpl: "b-tpl", api: "b-need", user: "b-user" };
-  var TOOLS = [
-    { id: "ideas", name: "Video Idea Generator", short: "Idea Generator", cat: "create", icon: "i-bulb", tone: "t-mint", featured: true, st: ["tpl", "Template · not AI"], desc: "Structured video ideas from your niche and audience." },
-    { id: "trends", name: "Trending Topics", short: "Trending Topics", cat: "research", icon: "i-trend", tone: "t-blue", featured: false, st: ["api", "Needs API"], desc: "Log topics you see yourself. Live trends need a YouTube API." },
-    { id: "thumbs", name: "AI Thumbnail Maker", short: "Thumbnail Maker", cat: "seo", icon: "i-thumb", tone: "t-peach", featured: true, st: ["ok", "Works now"], desc: "Build a thumbnail from a prompt or your text, add your photo or an AI background, download PNG." },
-    { id: "analyzer", name: "Video Analyzer", short: "Video Analyzer", cat: "research", icon: "i-eye", tone: "t-rose", featured: false, st: ["api", "Needs API"], desc: "Checks a YouTube link. Analysis needs a connected API." },
-    { id: "seo", name: "SEO Keywords & Tags", short: "SEO Tags", cat: "seo", icon: "i-tag", tone: "t-mint", featured: true, st: ["ok", "Works now"], desc: "Clean, de-duplicate and organise your keywords." },
-    { id: "titles", name: "Title & Description", short: "Titles", cat: "create", icon: "i-pen", tone: "t-peach", featured: false, st: ["tpl", "Template · not AI"], desc: "Titles, description, hashtags and keywords from your topic." },
-    { id: "audit", name: "Channel Audit", short: "Channel Audit", cat: "research", icon: "i-audit", tone: "t-blue", featured: false, st: ["api", "Needs API"], desc: "Your checklist. Public channel data needs a YouTube API." },
-    { id: "compete", name: "Competitor Research", short: "Competitors", cat: "research", icon: "i-compete", tone: "t-rose", featured: false, st: ["user", "Your entries"], desc: "Track competitors you research yourself." },
-    { id: "hooks", name: "Hook & Script Lab", short: "Hook & Script", cat: "create", icon: "i-hook", tone: "t-blue", featured: true, st: ["tpl", "Template · not AI"], desc: "Hook options and a timed script outline." },
-    { id: "growth", name: "Creator Growth Planner", short: "Growth Planner", cat: "plan", icon: "i-growth", tone: "t-mint", featured: false, st: ["ok", "Saved on device"], desc: "Create, tick off and delete planning tasks." },
-    { id: "projects", name: "Saved Projects", short: "Saved Projects", cat: "plan", icon: "i-folder", tone: "t-peach", featured: false, st: ["ok", "Saved on device"], desc: "Reopen, rename, export or delete your saved work." }
+"use strict";
+function $(id){return document.getElementById(id);}
+function cleanWords(text){
+  return (text||"").toLowerCase().replace(/[^a-z0-9\u0900-\u097F\s]/gi," ").split(/\s+/).filter(Boolean);
+}
+var STOP=["se","me","mein","ka","ki","ke","ko","hai","he","hain","aur","ya","ek","ye","yeh","wo","woh","is","us","par","pe","bhi","nahi","kya","kaise","mera","meri","mere","tum","aap","hum","main","the","a","an","of","to","in","on","for","with","my","i","you","your","this","that","video","reel","banaya","banayi","banana","banao","karo","karna","wala","wali","gaya","gayi","ho","hua","hui","tha","thi","bahut","bohot","sirf","ab","toh","to","ne","diya","liya","raha","rahi"];
+function keywords(text){
+  var seen={},out=[];
+  cleanWords(text).forEach(function(w){
+    if(STOP.indexOf(w)>-1||w.length<2||seen[w])return;
+    seen[w]=1;out.push(w);
+  });
+  return out;
+}
+function titleCase(s){
+  return s.split(/\s+/).map(function(w){
+    return w?w.charAt(0).toUpperCase()+w.slice(1):w;
+  }).join(" ");
+}
+function setStatus(id,msg,type){
+  var el=$(id);el.textContent=msg;el.className="status"+(type?" "+type:"");
+}
+
+/* ---------- Dark mode ---------- */
+$("darkBtn").addEventListener("click",function(){
+  document.body.classList.toggle("dark");
+  var dark=document.body.classList.contains("dark");
+  $("darkBtn").textContent=dark?"☀️ Light":"🌙 Dark";
+  try{localStorage.setItem("mm-dark",dark?"1":"0");}catch(e){}
+});
+try{
+  if(localStorage.getItem("mm-dark")==="1"){
+    document.body.classList.add("dark");$("darkBtn").textContent="☀️ Light";
+  }
+}catch(e){}
+
+/* ---------- Copy buttons ---------- */
+document.querySelectorAll("[data-copy]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var target=$(btn.getAttribute("data-copy"));
+    var text=target?target.textContent.trim():"";
+    if(!text||text==="—")return;
+    function done(){
+      var old=btn.textContent;btn.textContent="✅ Copied!";
+      setTimeout(function(){btn.textContent=old;},1600);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){fallbackCopy(text);done();});
+    }else{fallbackCopy(text);done();}
+  });
+});
+function fallbackCopy(text){
+  var ta=document.createElement("textarea");
+  ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");}catch(e){}
+  document.body.removeChild(ta);
+}
+
+/* ================= THUMBNAIL ================= */
+var canvas=$("thumbCanvas"),ctx=canvas.getContext("2d");
+var currentImage=null,currentMode="template",textColor="#FFD400";
+var lastImageUrl="",hasDrawn=false;
+
+var STYLE_PROMPT={
+  shocked:"exaggerated shocked surprised expression, wide eyes, open mouth, hands on cheeks",
+  horror:"scared terrified expression, dark spooky atmosphere, fog, dramatic red and teal lighting",
+  gaming:"excited gaming expression, headset, neon gaming lights, victory energy",
+  motivation:"confident determined expression, sunrise light, powerful hero pose",
+  money:"happy rich success expression, money and gold around, luxury background",
+  tech:"amazed expression looking at a friendly AI robot, futuristic blue neon tech background"
+};
+var STYLE_HOOK={
+  shocked:"YE KYA HUA?!",
+  horror:"RAAT KO MAT DEKHNA!",
+  gaming:"LAST ZONE JEET GAYA!",
+  motivation:"AB RUKNA NAHI!",
+  money:"PAISA HI PAISA!",
+  tech:"AI NE KAR DIKHAYA!"
+};
+var STYLE_GRADIENT={
+  shocked:["#ff512f","#dd2476"],
+  horror:["#0f2027","#5e1220"],
+  gaming:["#3a1c71","#00c9ff"],
+  motivation:["#f83600","#f9d423"],
+  money:["#0f9b0f","#f9d423"],
+  tech:["#0f2027","#2c5364"]
+};
+function emojiFor(prompt,style){
+  var p=(prompt||"").toLowerCase();
+  if(/train|rail/.test(p))return "🚆";
+  if(/phone|battery|mobile/.test(p))return "📱";
+  if(/paisa|money|ameer|rich|cash/.test(p))return "💰";
+  if(/horror|bhoot|ghost|raat|dar/.test(p))return "👻";
+  if(/game|gaming|free fire|bgmi/.test(p))return "🎮";
+  if(/ai|robot|tech/.test(p))return "🤖";
+  if(/school|padhai|exam/.test(p))return "📚";
+  if(/khana|food|chai/.test(p))return "🍔";
+  var byStyle={shocked:"😱",horror:"👻",gaming:"🎮",motivation:"🔥",money:"💰",tech:"🤖"};
+  return byStyle[style]||"😱";
+}
+function headlineOptions(prompt,style){
+  var kw=keywords(prompt).slice(0,4).map(function(w){return w.toUpperCase();});
+  if(!kw.length)kw=["SHOCKING","SACH"];
+  var main=kw.join(" ");
+  var hook=STYLE_HOOK[style]||"YE KYA HUA?!";
+  var short=kw.slice(0,2).join(" ");
+  var opts=[main,hook,short+" KA SACH?!"];
+  var seen={},out=[];
+  opts.forEach(function(o){if(!seen[o]){seen[o]=1;out.push(o);}});
+  while(out.length<3)out.push(hook+" "+out.length);
+  return out.slice(0,3);
+}
+function currentHeadline(){
+  var h=$("headlineInput").value.trim();
+  if(h)return h.toUpperCase();
+  if($("promptInput").value.trim()){
+    return headlineOptions($("promptInput").value,$("styleSelect").value)[0];
+  }
+  return "PROMPT LIKHO, THUMBNAIL BANAO!";
+}
+function formatSize(){
+  var parts=$("formatSelect").value.split("x");
+  return {w:parseInt(parts[0],10)||1280,h:parseInt(parts[1],10)||720};
+}
+function wrapHeadline(text,maxChars){
+  var words=text.split(/\s+/),lines=[],line="";
+  words.forEach(function(w){
+    if((line+" "+w).trim().length>maxChars&&line){lines.push(line);line=w;}
+    else line=(line+" "+w).trim();
+  });
+  if(line)lines.push(line);
+  return lines.slice(0,4);
+}
+function drawThumbnail(){
+  var size=formatSize();
+  if(canvas.width!==size.w||canvas.height!==size.h){
+    canvas.width=size.w;canvas.height=size.h;
+  }
+  var W=size.w,H=size.h,style=$("styleSelect").value;
+  if(currentImage){
+    var scale=Math.max(W/currentImage.naturalWidth,H/currentImage.naturalHeight);
+    var dw=currentImage.naturalWidth*scale,dh=currentImage.naturalHeight*scale;
+    ctx.drawImage(currentImage,(W-dw)/2,(H-dh)/2,dw,dh);
+  }else{
+    var g=STYLE_GRADIENT[style]||STYLE_GRADIENT.shocked;
+    var grad=ctx.createLinearGradient(0,0,W,H);
+    grad.addColorStop(0,g[0]);grad.addColorStop(1,g[1]);
+    ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+    ctx.save();
+    ctx.globalAlpha=0.16;ctx.fillStyle="#ffffff";
+    ctx.beginPath();ctx.arc(W*0.82,H*0.24,Math.min(W,H)*0.34,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(W*0.12,H*0.85,Math.min(W,H)*0.26,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.font=Math.round(Math.min(W,H)*0.42)+"px system-ui, sans-serif";
+    ctx.fillText(emojiFor($("promptInput").value,style),W*0.72,H*0.38);
+  }
+  /* readability gradient: left + bottom */
+  var shade=ctx.createLinearGradient(0,H*0.35,0,H);
+  shade.addColorStop(0,"rgba(0,0,0,0)");
+  shade.addColorStop(1,"rgba(0,0,0,0.78)");
+  ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
+  var leftShade=ctx.createLinearGradient(0,0,W*0.72,0);
+  leftShade.addColorStop(0,"rgba(0,0,0,0.45)");
+  leftShade.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=leftShade;ctx.fillRect(0,0,W,H);
+
+  var headline=currentHeadline();
+  var portrait=H>W;
+  var maxChars=portrait?11:13;
+  var lines=wrapHeadline(headline,maxChars);
+  var fontSize=portrait?Math.round(W*0.115):Math.round(H*0.17);
+  ctx.textAlign="left";ctx.textBaseline="alphabetic";
+  function setFont(s){ctx.font="900 "+s+"px system-ui, Arial, sans-serif";}
+  setFont(fontSize);
+  var maxWidth=W*0.86;
+  lines.forEach(function(line){
+    while(ctx.measureText(line).width>maxWidth&&fontSize>28){
+      fontSize-=6;setFont(fontSize);
+    }
+  });
+  var lineHeight=fontSize*1.08;
+  var x=Math.round(W*0.045);
+  var y=H-Math.round(H*0.05)-(lines.length-1)*lineHeight;
+  lines.forEach(function(line,i){
+    var ly=y+i*lineHeight;
+    ctx.lineJoin="round";
+    ctx.strokeStyle="#000000";ctx.lineWidth=Math.max(8,fontSize*0.16);
+    ctx.strokeText(line,x,ly);
+    ctx.fillStyle=textColor;
+    ctx.fillText(line,x,ly);
+  });
+  hasDrawn=true;
+}
+function updateVariations(){
+  var box=$("variations");box.innerHTML="";
+  headlineOptions($("promptInput").value,$("styleSelect").value).forEach(function(opt){
+    var b=document.createElement("button");
+    b.type="button";b.className="var-btn";b.textContent=opt;
+    b.addEventListener("click",function(){
+      $("headlineInput").value=opt;saveThumbState();drawThumbnail();
+    });
+    box.appendChild(b);
+  });
+}
+function saveThumbState(){
+  try{
+    localStorage.setItem("mm-prompt",$("promptInput").value);
+    localStorage.setItem("mm-headline",$("headlineInput").value);
+  }catch(e){}
+}
+function makeTemplate(){
+  currentImage=null;currentMode="template";
+  if(!$("headlineInput").value.trim()){
+    $("headlineInput").value=headlineOptions($("promptInput").value,$("styleSelect").value)[0];
+  }
+  updateVariations();drawThumbnail();saveThumbState();
+  setStatus("thumbStatus","⚡ Template thumbnail ready hai! Headline badlo ya seedha PNG download karo.","ok");
+}
+function enhancedPrompt(prompt,style){
+  return prompt+". One main subject, very large, on the right side of the frame, "+
+    (STYLE_PROMPT[style]||STYLE_PROMPT.shocked)+
+    ", bright contrasting vibrant background, clean empty space on the left side and bottom for big title text, "+
+    "sharp, ultra detailed, high CTR YouTube thumbnail style, dramatic lighting, "+
+    "no text, no words, no letters, no watermark, no logo";
+}
+$("generateBtn").addEventListener("click",function(){
+  var prompt=$("promptInput").value.trim();
+  if(!prompt){
+    setStatus("thumbStatus","Pehle ek simple prompt likho — jaise: AI se video banaya shocked boy","err");
+    $("promptInput").focus();return;
+  }
+  var style=$("styleSelect").value,size=formatSize();
+  if(!$("headlineInput").value.trim()){
+    $("headlineInput").value=headlineOptions(prompt,style)[0];
+  }
+  updateVariations();saveThumbState();
+  var btn=$("generateBtn");
+  btn.disabled=true;btn.textContent="⏳ AI image ban rahi hai... thoda wait karo";
+  $("fallbackBtn").classList.add("hidden");
+  setStatus("thumbStatus","⏳ AI image ban rahi hai. Free service hai, 30–60 second lag sakte hain. Page band mat karo.","");
+  var seed=Math.floor(Math.random()*1000000);
+  var url="https://image.pollinations.ai/prompt/"+
+    encodeURIComponent(enhancedPrompt(prompt,style))+
+    "?width="+size.w+"&height="+size.h+"&seed="+seed+"&nologo=true";
+  lastImageUrl=url;
+  var img=new Image();
+  var finished=false;
+  var timer=setTimeout(function(){
+    if(finished)return;finished=true;
+    btn.disabled=false;btn.textContent="✨ AI Thumbnail Banao";
+    $("fallbackBtn").classList.remove("hidden");
+    setStatus("thumbStatus","😕 AI image me bahut time lag raha hai. Ek baar phir try karo, ya neeche template se turant bana lo.","err");
+  },90000);
+  img.crossOrigin="anonymous";
+  img.onload=function(){
+    if(finished)return;finished=true;clearTimeout(timer);
+    currentImage=img;currentMode="ai";
+    btn.disabled=false;btn.textContent="✨ AI Thumbnail Banao";
+    $("openImageBtn").classList.remove("hidden");
+    drawThumbnail();
+    setStatus("thumbStatus","✅ Thumbnail ready hai! Headline/colour badal sakte ho, phir PNG download karo.","ok");
+  };
+  img.onerror=function(){
+    if(finished)return;finished=true;clearTimeout(timer);
+    btn.disabled=false;btn.textContent="✨ AI Thumbnail Banao";
+    $("fallbackBtn").classList.remove("hidden");
+    $("openImageBtn").classList.remove("hidden");
+    setStatus("thumbStatus","😕 AI image load nahi hui — free service busy ho sakti hai. Thodi der baad phir try karo, ya template se turant bana lo.","err");
+  };
+  img.src=url;
+});
+$("templateBtn").addEventListener("click",makeTemplate);
+$("fallbackBtn").addEventListener("click",function(){
+  $("fallbackBtn").classList.add("hidden");makeTemplate();
+});
+$("photoBtn").addEventListener("click",function(){$("photoUpload").click();});
+$("photoUpload").addEventListener("change",function(){
+  var file=this.files&&this.files[0];
+  if(!file)return;
+  var url=URL.createObjectURL(file);
+  var img=new Image();
+  img.onload=function(){
+    currentImage=img;currentMode="photo";
+    if(!$("headlineInput").value.trim()){
+      $("headlineInput").value=headlineOptions($("promptInput").value||"mera video",$("styleSelect").value)[0];
+    }
+    updateVariations();drawThumbnail();
+    setStatus("thumbStatus","📷 Tumhari photo lag gayi! Headline badlo aur PNG download karo.","ok");
+  };
+  img.onerror=function(){
+    setStatus("thumbStatus","Photo load nahi hui. Dusri photo try karo.","err");
+  };
+  img.src=url;
+});
+document.querySelectorAll(".example-chip").forEach(function(chip){
+  chip.addEventListener("click",function(){
+    $("promptInput").value=chip.textContent.trim();
+    $("headlineInput").value="";
+    updateVariations();saveThumbState();
+    setStatus("thumbStatus","Example set ho gaya. Ab “AI Thumbnail Banao” dabao ✨","");
+  });
+});
+$("headlineInput").addEventListener("input",function(){
+  saveThumbState();if(hasDrawn)drawThumbnail();
+});
+$("promptInput").addEventListener("input",function(){
+  saveThumbState();updateVariations();
+});
+$("styleSelect").addEventListener("change",function(){
+  updateVariations();if(currentMode==="template")drawThumbnail();
+});
+$("formatSelect").addEventListener("change",function(){drawThumbnail();});
+document.querySelectorAll(".color-btn").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    textColor=btn.getAttribute("data-color");
+    document.querySelectorAll(".color-btn").forEach(function(b){
+      b.setAttribute("aria-pressed",b===btn?"true":"false");
+    });
+    drawThumbnail();
+  });
+});
+$("downloadBtn").addEventListener("click",function(){
+  if(!hasDrawn)drawThumbnail();
+  function fail(){
+    $("openImageBtn").classList.remove("hidden");
+    setStatus("thumbStatus","😕 PNG download browser ne rok diya. Neeche wale button se AI image seedha khol ke download kar lo, ya template thumbnail bana ke download karo — wo hamesha chalega.","err");
+  }
+  try{
+    canvas.toBlob(function(blob){
+      if(!blob){fail();return;}
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(blob);
+      a.download="motionmind-thumbnail.png";
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+      setStatus("thumbStatus","⬇️ PNG download ho gaya! Upload ke time thumbnail me lagao.","ok");
+    },"image/png");
+  }catch(e){fail();}
+});
+$("openImageBtn").addEventListener("click",function(){
+  if(lastImageUrl)window.open(lastImageUrl,"_blank");
+  else setStatus("thumbStatus","Pehle AI thumbnail banao, phir ye button kaam karega.","err");
+});
+/* restore + first paint */
+try{
+  var savedPrompt=localStorage.getItem("mm-prompt");
+  var savedHeadline=localStorage.getItem("mm-headline");
+  if(savedPrompt)$("promptInput").value=savedPrompt;
+  if(savedHeadline)$("headlineInput").value=savedHeadline;
+}catch(e){}
+updateVariations();drawThumbnail();
+
+/* ================= TITLE PACK ================= */
+function hashtagSet(topic,platform){
+  var kw=keywords(topic);
+  var tags=[];
+  if(kw.length)tags.push("#"+kw.join(""));
+  kw.slice(0,4).forEach(function(w){tags.push("#"+w);});
+  var common=platform==="instagram"
+    ?["#reels","#reelsindia","#viralreels","#trendingreels","#hindireels","#explorepage","#creatorindia"]
+    :["#shorts","#youtubeshorts","#viral","#trending","#hindi","#creatorindia","#mustwatch"];
+  var topicTags=[];
+  var joined=kw.join(" ");
+  if(/ai|robot|tech/.test(joined))topicTags=["#aitools","#artificialintelligence","#techhindi","#aitips"];
+  else if(/horror|bhoot|ghost|raat|train/.test(joined))topicTags=["#horrorstory","#darawni","#hindihorror","#scary"];
+  else if(/game|gaming|free|fire|bgmi/.test(joined))topicTags=["#gaming","#freefire","#gamer","#gamingindia"];
+  else if(/paisa|money|ameer|business|earn/.test(joined))topicTags=["#paisakamana","#onlineearning","#businesshindi","#success"];
+  else if(/motivation|zindagi|success|mehnat/.test(joined))topicTags=["#motivation","#motivational","#hindimotivation","#successmindset"];
+  else topicTags=["#hindivideo","#newvideo","#dailyvlog","#india"];
+  var seen={},out=[];
+  tags.concat(topicTags).concat(common).forEach(function(t){
+    t=t.toLowerCase().replace(/[^#a-z0-9]/g,"");
+    if(t.length>2&&!seen[t]){seen[t]=1;out.push(t);}
+  });
+  return out.slice(0,15);
+}
+function makeTitles(topic,platform,lang,tone){
+  var t=titleCase(topic.trim());
+  var emoji={curiosity:"🤔",shocking:"😱",helpful:"✅",emotional:"❤️"}[tone]||"🔥";
+  if(lang==="english"){
+    return [
+      emoji+" "+t+" — Nobody Tells You This!",
+      "I Tried "+t+" for 7 Days… The Result Shocked Me",
+      "5 Mistakes Everyone Makes With "+t,
+      "Why "+t+" Is Going Viral Right Now?",
+      t+": The Complete Beginner Guide (2026)",
+      "Stop Doing "+t+" Wrong! Do This Instead",
+      "The Truth About "+t+" Nobody Shows You",
+      "How I Did "+t+" With Zero Experience",
+      t+" in 60 Seconds — Full Breakdown",
+      "Before You Start "+t+", Watch This First ⚠️"
+    ];
+  }
+  var list=[
+    emoji+" "+t+" — Ye Baat Koi Nahi Batata!",
+    "Maine "+t+" Try Kiya… Result Dekh Ke Shock Ho Gaya 😱",
+    t+" Me 5 Galtiyan Jo Sab Karte Hain",
+    t+" Itna Viral Kyu Ho Raha Hai? Sach Jano",
+    t+" Ka Complete Tarika — Beginner Ke Liye",
+    t+" Galat Tarike Se Mat Karo! Ye Karo ✅",
+    t+" Ka Asli Sach Jo Koi Nahi Dikhata",
+    "Bina Experience Ke "+t+" — Mera Result",
+    "60 Second Me "+t+" Samajh Jao",
+    t+" Shuru Karne Se Pehle Ye Dekh Lo ⚠️"
   ];
-  var BY = {};
-  TOOLS.forEach(function (t) { BY[t.id] = t; t.href = t.id === "projects" ? "#/projects" : "#/tool/" + t.id; });
+  if(platform==="instagram"){
+    list[4]="Save Kar Lo 📌 "+t+" Ka Asaan Tarika";
+    list[8]="End Tak Dekho 👀 "+t+" Ka Twist";
+  }
+  return list;
+}
+$("titlesBtn").addEventListener("click",function(){
+  var topic=$("topicInput").value.trim();
+  if(!topic){
+    setStatus("titlesStatus","Pehle video ka topic likho — jaise: AI se reel banana","err");
+    $("topicInput").focus();return;
+  }
+  var platform=$("platformSelect").value,lang=$("langSelect").value,tone=$("toneSelect").value;
+  var titles=makeTitles(topic,platform,lang,tone);
+  $("titlesOutput").textContent=titles.map(function(t,i){return (i+1)+". "+t;}).join("\n");
+  var tags=hashtagSet(topic,platform);
+  $("hashtagsOutput").textContent=tags.join(" ");
+  var kw=keywords(topic).join(" ")||topic.toLowerCase();
+  $("keywordsOutput").textContent=[
+    kw,kw+" hindi",kw+" kaise kare","best "+kw,kw+" tips",
+    kw+" tutorial",kw+" 2026",kw+" for beginners",kw+" viral",kw+" india"
+  ].join(", ");
+  var t=titleCase(topic);
+  if(lang==="english"){
+    $("descOutput").textContent=
+      titles[0]+"\n\nIn this video I show you "+topic+" step by step — what actually works, what to avoid, and the result at the end. Watch till the end for the best part 👀\n\n"+
+      "👉 Follow/subscribe for daily videos like this\n💬 Comment your question — I reply to everyone\n📌 Save this video so you don't lose it\n\n"+tags.join(" ");
+    $("pinnedOutput").textContent="What should I make next on "+topic+"? Comment below 👇 Best idea gets pinned 📌";
+  }else{
+    $("descOutput").textContent=
+      titles[0]+"\n\nIs video me maine "+topic+" ka poora tarika dikhaya hai — kya kaam karta hai, kya galti nahi karni, aur end me result. End tak dekho, sabse best part last me hai 👀\n\n"+
+      "👉 Roz aisi video ke liye follow/subscribe karo\n💬 Apna sawal comment karo — sabko reply milega\n📌 Video save kar lo, baad me kaam aayegi\n🔁 Dost ko share karo jise iski zarurat hai\n\n"+tags.join(" ");
+    $("pinnedOutput").textContent=t+" par agli video kis topic par banau? Comment me batao 👇 Sabse best idea pin karunga 📌";
+  }
+  setStatus("titlesStatus","✅ Pack ready hai! Jo pasand aaye copy karke paste kar do.","ok");
+});
 
-  var IDEA_T = ["5 mistakes beginners make with {k} (and how to fix them)", "I tried {k} for 7 days: honest results", "Beginner's guide to {k} in {n}", "The truth about {k} for {a}", "{k} step by step for {a}", "Myths about {k} that waste time", "Before and after: {k} in {n}", "Answering the top questions about {k}"];
-  var TITLE_STYLES = [
-    ["How-to", ["How to {k} in {n}: a simple step-by-step guide", "How to {k} for {a}, even if you are just starting"]],
-    ["List", ["5 {k} tips that help {a}", "7 common {k} mistakes and how to avoid them"]],
-    ["Question", ["Is {k} worth it for {a}?", "Can {a} really get better at {k} in one month?"]],
-    ["Curiosity", ["The {k} detail most people miss", "What happens when you try {k} for 7 days"]],
-    ["Honest review", ["Honest review: {k} after real testing", "I tested {k} so you do not have to"]]
+/* ================= ANALYZER ================= */
+var videoInfo=null;
+$("anaVideo").addEventListener("change",function(){
+  var file=this.files&&this.files[0];
+  if(!file)return;
+  var video=$("anaPreview");
+  var url=URL.createObjectURL(file);
+  video.src=url;video.classList.remove("hidden");
+  video.onloadedmetadata=function(){
+    var dur=Math.round(video.duration||0);
+    var mb=(file.size/1048576).toFixed(1);
+    var ratio=video.videoHeight?video.videoWidth/video.videoHeight:0;
+    var shape=ratio>1.4?"16:9 landscape (YouTube)":(ratio<0.8?"9:16 vertical (Reel/Shorts)":"lagbhag square");
+    videoInfo={duration:dur,width:video.videoWidth,height:video.videoHeight,sizeMB:mb,ratio:ratio};
+    if(dur&&!$("anaDuration").value.trim())$("anaDuration").value=dur;
+    try{video.currentTime=Math.min(1,Math.max(0,(video.duration||2)/2));}catch(e){}
+    setStatus("videoMeta","🎬 Video: "+dur+" second • "+video.videoWidth+"×"+video.videoHeight+" • "+mb+" MB • "+shape,"ok");
+  };
+  video.onerror=function(){
+    setStatus("videoMeta","Video file padh nahi paya. Duration haath se likh do.","err");
+  };
+});
+function barRow(label,score,max){
+  var pct=Math.round(score/max*100);
+  return '<div class="bar-row"><div class="bar-label"><span>'+label+'</span><span>'+score+'/'+max+'</span></div>'+
+    '<div class="bar"><div class="bar-fill" style="width:'+pct+'%"></div></div></div>';
+}
+$("analyzeBtn").addEventListener("click",function(){
+  var title=$("anaTitle").value.trim();
+  var hook=$("anaHook").value.trim();
+  var desc=$("anaDesc").value.trim();
+  var duration=parseInt($("anaDuration").value,10)||(videoInfo?videoInfo.duration:0);
+  var tips=[];
+
+  /* Title /25 */
+  var titleScore=0;
+  if(title.length>=25&&title.length<=75)titleScore+=10;
+  else if(title.length>0){titleScore+=5;tips.push("Title 25–75 akshar ka rakho. Bahut chhota title search me nahi aata, bahut lamba kat jata hai.");}
+  else tips.push("Title likho — bina title ke video search me aayegi hi nahi.");
+  if(/\d/.test(title))titleScore+=5;else tips.push("Title me number lagao (jaise: 5 Galtiyan, 7 Din) — number wale title par click zyada hota hai.");
+  if(/[?!]/.test(title)||/sach|secret|kyu|kaise|galti|shock|truth|why|how|mistake/i.test(title))titleScore+=6;
+  else tips.push("Title me curiosity lagao — sawal (?) ya ‘sach / galti / kyu’ jaisa shabd, taaki click karne ka man kare.");
+  if(title&&title===title.toUpperCase()&&title.length>12)tips.push("Poora title CAPITAL mat likho, spam lagta hai. Sirf 1–2 shabd bade rakho.");
+  else if(title)titleScore+=4;
+
+  /* Hook /25 */
+  var hookScore=0;
+  var hookWords=hook?hook.split(/\s+/).length:0;
+  if(hookWords>=4&&hookWords<=15)hookScore+=10;
+  else if(hookWords>15){hookScore+=5;tips.push("Hook chhota karo — pehli line 15 shabd se zyada hogi to log scroll kar denge.");}
+  else if(hookWords>0)hookScore+=5;
+  else tips.push("Pehli line (hook) likho — pehle 3 second me result ya shock dikhao, intro baad me.");
+  if(/ruko|stop|mat|sach|galti|shock|secret|dekho|wait|never|wrong/i.test(hook))hookScore+=9;
+  else if(hook)tips.push("Hook me ‘Ruko!’, ‘Ye galti mat karo’ ya result wali baat lagao — pehle 3 second hi sab kuch hai.");
+  if(/[?!]/.test(hook))hookScore+=6;
+  else if(hook)tips.push("Hook me sawal ya zor (!) lagao, seedhi line boring lagti hai.");
+
+  /* Description + hashtags /25 */
+  var descScore=0;
+  var tagCount=(desc.match(/#[a-z0-9_]+/gi)||[]).length;
+  if(desc.length>=120)descScore+=10;
+  else if(desc.length>=40){descScore+=6;tips.push("Description thoda bada karo (120+ akshar) — video kis baare me hai, ye search ko samajh aata hai.");}
+  else tips.push("Description likho — 2–3 line video ke baare me, phir hashtags. Khali description matlab search me peeche.");
+  if(tagCount>=3&&tagCount<=15)descScore+=9;
+  else if(tagCount>15){descScore+=4;tips.push("Hashtags bahut zyada hain ("+tagCount+"). 3–15 sahi rehte hain, zyada spam lagta hai.");}
+  else tips.push("3–15 hashtags lagao — topic wale + bade wale (#reels, #shorts) mix karke.");
+  if(/comment|follow|subscribe|save|share/i.test(desc))descScore+=6;
+  else tips.push("Description me ek kaam bolo: ‘comment karo / save karo / follow karo’ — bina bole log karte nahi.");
+
+  /* Format + duration /25 */
+  var formatScore=0;
+  if(duration>=15&&duration<=60)formatScore+=15;
+  else if(duration>60&&duration<=900)formatScore+=13;
+  else if(duration>0&&duration<15){formatScore+=7;tips.push("Video bahut chhoti hai ("+duration+"s). Reel/Shorts ke liye 20–45 second best rehta hai.");}
+  else if(duration>900){formatScore+=8;tips.push("Video bahut lambi hai. Beech me hook lagate raho warna watch time gir jayega.");}
+  else tips.push("Video ki duration likho ya file chuno, taaki format check ho sake.");
+  if(videoInfo){
+    if(videoInfo.height>=720)formatScore+=6;
+    else tips.push("Quality kam hai ("+videoInfo.width+"×"+videoInfo.height+"). Kam se kam 720p, ho sake to 1080p upload karo.");
+    if(videoInfo.ratio<0.8||videoInfo.ratio>1.4)formatScore+=4;
+    else tips.push("Size square jaisa hai. Reel ke liye 9:16 vertical, YouTube ke liye 16:9 best hai.");
+  }else if(duration>0){
+    formatScore+=6;
+    tips.push("Ek baar video file chun ke bhi check karo — quality aur size (9:16 / 16:9) pakka ho jayega.");
+  }
+
+  var total=Math.min(100,titleScore+hookScore+descScore+formatScore);
+  $("anaResult").classList.remove("hidden");
+  $("scoreNum").textContent=total;
+  $("scoreMsg").textContent=
+    total>=80?"🔥 Bahut badhiya! Upload ke liye ready hai.":
+    total>=60?"👍 Achha hai, neeche wale fix kar lo aur behtar hoga.":
+    total>=40?"⚠️ Theek-thaak hai, pehle neeche wale fix karo.":
+    "🛠️ Abhi kamzor hai — neeche wale fix karke phir upload karo.";
+  $("scoreBars").innerHTML=
+    barRow("📌 Title",titleScore,25)+
+    barRow("🎣 Hook (pehli line)",hookScore,25)+
+    barRow("📝 Description + Hashtags",descScore,25)+
+    barRow("🎬 Format + Duration",formatScore,25);
+  var list=$("anaTips");list.innerHTML="";
+  if(!tips.length)tips.push("Sab badhiya hai! Ab thumbnail bada aur saaf rakho, aur sahi time par upload karo. 💪");
+  tips.forEach(function(t){
+    var li=document.createElement("li");li.textContent=t;list.appendChild(li);
+  });
+  $("anaResult").scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+
+/* ================= KEYWORDS + HOOKS ================= */
+$("kwBtn").addEventListener("click",function(){
+  var topic=$("kwTopic").value.trim()||$("topicInput").value.trim();
+  if(!topic){$("kwOutput").textContent="Pehle topic likho — jaise: AI video banana";$("kwTopic").focus();return;}
+  var kw=keywords(topic).join(" ")||topic.toLowerCase();
+  var list=[
+    kw,kw+" hindi",kw+" kaise kare",kw+" kaise banaye","best "+kw,
+    kw+" tips and tricks",kw+" tutorial hindi",kw+" for beginners",
+    kw+" 2026",kw+" viral kaise kare",kw+" free",kw+" mobile se",
+    kw+" step by step",kw+" galtiyan",kw+" result",kw+" india",
+    kw+" shorts",kw+" reels",kw+" full guide",kw+" secret tips"
   ];
-  var CTA = { friendly: "If this helped, tell me in the comments what you want to see next.", serious: "Subscribe for more practical guides.", excited: "Hit subscribe and turn on notifications so you never miss the next one!", calm: "If you want more like this, you can subscribe and watch the next video." };
-  var DESC2 = "In this video I explain {k} for {a}.\n\nWhat you will learn:\n- The basics of {k}\n- Common mistakes to avoid\n- A simple plan you can follow\n\nTimestamps:\n00:00 Intro\n\n{cta}";
-  var HOOK_T = ["Most people get {k} wrong. Here is the fix.", "In the next {d}, you will learn {k} without the jargon.", "If you are {a} and want results with {k}, watch this first."];
-  var PARTS = [["Hook", 8, "Say the promise about {k} in one sentence."], ["Problem", 12, "Describe the problem {a} face with {k}."], ["Point 1", 20, "One practical step about {k}."], ["Point 2", 20, "A second step, with one example."], ["Point 3", 20, "A third step or a common mistake to avoid."], ["Proof or example", 10, "Show one real example you can verify."], ["Call to action", 10, "Ask one specific question or action."]];
-  var AUDIT = ["Titles say clearly what the video is about", "Thumbnails have readable text and one clear subject", "Descriptions have a summary and useful links", "Uploads follow a schedule you can keep", "Related videos are grouped in playlists", "End screens or cards point to another video"];
-  var STOP = { the: 1, and: 1, for: 1, with: 1, how: 1, what: 1, your: 1, you: 1, this: 1, that: 1, from: 1, are: 1, was: 1, not: 1, but: 1, can: 1, all: 1, into: 1, about: 1, best: 1, make: 1, using: 1 };
-  var COLOURS = { red: "#C0182B", blue: "#1D4E89", green: "#1E7A4C", black: "#111111", purple: "#5B2A86", orange: "#E8741E", yellow: "#F2C230", pink: "#D9467A", brown: "#6B4226", navy: "#14213D" };
-
-  var S = { data: load(), cat: "all", query: "", pending: null, depth: 0, back: false, motionOff: false, idea: null, hook: null, seo: "", tt: null, img: null, bgImg: null,
-    title: { topic: "", audience: "", tone: "friendly", lang: "English", fmt: "long", titles: [], description: "", hashtags: "", keywords: "" },
-    thumb: { head: "", sub: "", bg: "#801B3A", fg: "#FFF7FA", layout: "left", size: 96, shade: true, prompt: "" } };
-
-  /* ---------- storage (never throws) ---------- */
-  function sGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function sSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
-  function arr(a) { return Array.isArray(a) ? a : []; }
-  function load() {
-    try { var s = JSON.parse(sGet(KEY) || "null"); if (s && typeof s === "object") return { projects: arr(s.projects), topics: arr(s.topics), competitors: arr(s.competitors), tasks: arr(s.tasks) }; } catch (e) {}
-    return { projects: [], topics: [], competitors: [], tasks: [] };
-  }
-  function save() { var ok = sSet(KEY, JSON.stringify(S.data)); if (!ok) toast("Could not save: browser storage is unavailable or full.", true); return ok; }
-  function commit(fn) { var snap = JSON.stringify(S.data); fn(S.data); if (save()) return true; S.data = JSON.parse(snap); return false; }
-
-  /* ---------- DOM helpers: every child is a Node or text ---------- */
-  function $(id) { return document.getElementById(id); }
-  function h(tag, p) {
-    var n = document.createElement(tag), k, v;
-    p = p || {};
-    for (k in p) {
-      if (!Object.prototype.hasOwnProperty.call(p, k)) continue;
-      v = p[k];
-      if (v === undefined || v === null || v === false) continue;
-      if (k === "text") n.textContent = String(v);
-      else if (k === "class") n.className = String(v);
-      else if (k === "value") n.value = String(v);
-      else if (k === "checked") n.checked = !!v;
-      else if (k.indexOf("on") === 0 && typeof v === "function") n.addEventListener(k.slice(2), v);
-      else n.setAttribute(k, v === true ? "" : String(v));
-    }
-    var kids = Array.prototype.slice.call(arguments, 2);
-    while (kids.length) {
-      var c = kids.shift();
-      if (c === null || c === undefined || c === false) continue;
-      if (Array.isArray(c)) { kids = c.concat(kids); continue; }
-      n.appendChild(typeof c === "object" && c.nodeType ? c : document.createTextNode(String(c)));
-    }
-    return n;
-  }
-  function icon(id, cls) {
-    var s = document.createElementNS(SVG, "svg");
-    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true");
-    if (cls) s.setAttribute("class", cls);
-    var u = document.createElementNS(SVG, "use"); u.setAttribute("href", "#" + id); s.appendChild(u);
-    return s;
-  }
-  function tile(t) { return h("span", { class: "ico " + t.tone }, icon(t.icon)); }
-  function badge(st) { return h("span", { class: "badge " + (BADGE[st[0]] || ""), text: st[1] }); }
-  function field(text, c) { return h("div", { class: "field" }, h("label", { for: c.id, text: text }), c); }
-  function inp(id, p) { var o = { id: id, type: "text" }; Object.keys(p || {}).forEach(function (k) { o[k] = p[k]; }); return h("input", o); }
-  function ta(id, p) { var o = { id: id }; Object.keys(p || {}).forEach(function (k) { o[k] = p[k]; }); return h("textarea", o); }
-  function sel(id, list, val) {
-    var s = h("select", { id: id });
-    list.forEach(function (x) { var v = Array.isArray(x) ? x[0] : x, t = Array.isArray(x) ? x[1] : x; s.appendChild(h("option", { value: String(v), text: String(t) })); });
-    if (val != null) s.value = String(val);
-    return s;
-  }
-  function panel() { return h("section", { class: "card panel" }, Array.prototype.slice.call(arguments)); }
-  function note(id) { return h("div", { id: id, class: "notice", hidden: true }); }
-  function setNote(id, msg, kind) { var n = $(id); if (!n) return; n.textContent = msg; n.className = "notice" + (kind ? " " + kind : ""); n.hidden = !msg; }
-  function fillList(ol, items) { ol.replaceChildren.apply(ol, items.map(function (t) { return h("li", {}, h("span", { text: t })); })); }
-  function guide(steps) {
-    return h("details", { class: "guide", open: true }, h("summary", { text: "How to use this tool" }),
-      steps.map(function (s, i) { return h("div", { class: "step" }, h("strong", { text: "Step " + (i + 1) }), h("span", { text: s })); }));
-  }
-  function toast(msg, err) {
-    var t = $("toast"); if (!t) return;
-    t.textContent = msg; t.className = "toast show" + (err ? " err" : "");
-    clearTimeout(S.tt); S.tt = setTimeout(function () { t.classList.remove("show"); }, 2800);
-  }
-
-  /* ---------- AI (calls the MotionMind backend, never a key) ---------- */
-  function askAI(task, text) {
-    return fetch(API + "/ai", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ task: task, text: text })
-    }).then(function (r) {
-      return r.json().catch(function () { return { success: false, error: "The server sent an unexpected reply." }; });
-    }).catch(function () {
-      return { success: false, error: "Could not reach the AI server. The free server may be waking up. Wait 1 minute and try again." };
-    });
-  }
-  function askImage(prompt) {
-    return fetch(API + "/image", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt: prompt })
-    }).then(function (r) {
-      return r.json().catch(function () { return { success: false, error: "The server sent an unexpected reply." }; });
-    }).catch(function () {
-      return { success: false, error: "Could not reach the AI picture server. Wait 1 minute and try again." };
-    });
-  }
-  function imageFromData(mime, data) {
-    return new Promise(function (resolve, reject) {
-      var im = new Image();
-      im.onload = function () { resolve(im); };
-      im.onerror = function () { reject(new Error("bad image")); };
-      im.src = "data:" + mime + ";base64," + data;
-    });
-  }
-  function aiPanel(task, getText, label) {
-    var out = h("div", { class: "ai-out", hidden: true, "aria-live": "polite" });
-    var btn = h("button", { class: "btn", type: "button", text: label });
-    btn.addEventListener("click", function () {
-      var t = String(getText() || "").trim();
-      out.hidden = false;
-      if (!t) { out.className = "ai-out err"; out.textContent = "Type some text in the boxes above first."; return; }
-      btn.disabled = true; out.className = "ai-out"; out.textContent = "Working... The first try can take up to a minute.";
-      askAI(task, t).then(function (r) {
-        btn.disabled = false;
-        if (r && r.success && r.text) { out.className = "ai-out"; out.textContent = r.text; }
-        else { out.className = "ai-out err"; out.textContent = (r && r.error) || "Something went wrong. Try again."; }
-      });
-    });
-    return { btn: btn, out: out };
-  }
-
-  /* ---------- text helpers ---------- */
-  function fill(t, v) { return t.replace(/\{(\w+)\}/g, function (_, c) { return v[c] || ""; }); }
-  function clip(s, max) { if (s.length <= max) return s; var c = s.slice(0, max), i = c.lastIndexOf(" "); return (i > 20 ? c.slice(0, i) : c).trim(); }
-  function fmtT(s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
-  function langNote(l) { return l !== "English" ? " Template text is English only. Other languages need an AI service, which is not connected." : ""; }
-  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  function fmtDate(s) { try { return new Date(s).toLocaleDateString(); } catch (e) { return ""; } }
-  function str(v, n) { return typeof v === "string" ? v.slice(0, n) : ""; }
-  function strArr(a, n, len) { return arr(a).filter(function (x) { return typeof x === "string"; }).slice(0, n).map(function (x) { return x.slice(0, len); }); }
-  function hex(v, d) { return typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v) ? v : d; }
-  function ci(v, a, b, d) { var n = parseInt(v, 10); return isFinite(n) ? Math.min(b, Math.max(a, n)) : d; }
-  function wordsOf(t) { return String(t).toLowerCase().split(/[^a-z0-9\u00C0-\uFFFF]+/).filter(function (w) { return w.length > 2 && !STOP[w]; }); }
-  function copy(text, label) {
-    if (!text) { toast("Nothing to copy yet.", true); return; }
-    var ok = function () { toast(label + " copied."); }, bad = function () { toast("Copy is not available here. Select the text and copy it.", true); };
-    try { navigator.clipboard.writeText(text).then(ok, bad); } catch (e) { bad(); }
-  }
-  function download(name, blob) {
-    var u = URL.createObjectURL(blob), a = h("a", { href: u, download: name });
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1500);
-  }
-  function dlText(name, text, type) { download(name, new Blob([text], { type: type })); }
-
-  /* ---------- theme & motion ---------- */
-  function isLight() { return document.documentElement.getAttribute("data-theme") === "light"; }
-  function applyTheme(light) {
-    document.documentElement.setAttribute("data-theme", light ? "light" : "dark");
-    var lbl = $("themeLbl"), use = $("themeUse"), b = $("themeBtn");
-    if (lbl) lbl.textContent = light ? "Dark" : "Light";
-    if (use) use.setAttribute("href", light ? "#i-moon" : "#i-sun");
-    if (b) b.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
-    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", light ? "#FFF7EF" : "#12070C");
-  }
-  function toggleTheme() { var l = !isLight(); applyTheme(l); sSet(TK, l ? "light" : "dark"); if (route().view === "settings") render(); }
-  function applyMotion(off) { S.motionOff = off; document.documentElement.classList.toggle("no-motion", off); }
-  function toggleMotion() { var off = !S.motionOff; applyMotion(off); sSet(MK, off ? "1" : "0"); render(); }
-
-  /* ---------- routing ---------- */
-  function route() {
-    var p = location.hash.replace(/^#\/?/, "").split("/");
-    if (p[0] === "tool" && p[1] === "projects") return { view: "projects" };
-    if (p[0] === "tool" && BY[p[1]]) return { view: "tool", id: p[1] };
-    if (p[0] === "tools" || p[0] === "projects" || p[0] === "settings") return { view: p[0] };
-    return { view: "home" };
-  }
-  function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
-  function goBack() { if (S.depth > 0) { S.back = true; history.back(); } else go("#/"); }
-  function render() {
-    var r = route(), root = $("view");
-    if (!root) return;
-    root.replaceChildren();
-    var key = r.view === "tool" ? "tools" : r.view;
-    document.querySelectorAll("[data-nav]").forEach(function (el) {
-      if (el.getAttribute("data-nav") === key) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current");
-    });
-    if (r.view === "home") { document.title = "MotionMind AI — Creator Toolkit"; home(root); }
-    else if (r.view === "tools") { document.title = "All tools · MotionMind AI"; toolsPage(root); }
-    else if (r.view === "projects") { document.title = "Saved projects · MotionMind AI"; projectsPage(root); }
-    else if (r.view === "settings") { document.title = "Settings · MotionMind AI"; settingsPage(root); }
-    else { document.title = BY[r.id].name + " · MotionMind AI"; toolPage(root, r.id); }
-    window.scrollTo(0, 0);
-  }
-
-  /* ---------- shared cards ---------- */
-  function filterTools(q, cat) {
-    var t = String(q || "").trim().toLowerCase();
-    return TOOLS.filter(function (x) {
-      if (cat && cat !== "all" && x.cat !== cat) return false;
-      return !t || [x.name, x.short, x.desc, x.st[1]].join(" ").toLowerCase().indexOf(t) !== -1;
-    });
-  }
-  function grid(items, msg) {
-    if (!items.length) return h("div", { class: "empty" }, h("strong", { text: "No matching tools" }), h("p", { class: "small", text: msg }));
-    return h("div", { class: "tiles" }, items.map(function (t) {
-      return h("a", { class: "card tile", href: t.href }, tile(t), h("strong", { text: t.short }), badge(t.st));
-    }));
-  }
-  function sectHead(title, href, link) { return h("div", { class: "sect" }, h("h2", { text: title }), href ? h("a", { class: "more", href: href, text: link }) : null); }
-  function catChips(onPick) {
-    return h("div", { class: "chipbar", role: "group", "aria-label": "Filter by category" }, CATS.map(function (c) {
-      return h("button", { class: "fchip", type: "button", "aria-pressed": S.cat === c[0] ? "true" : "false", text: c[1], onclick: function () { S.cat = c[0]; onPick(); } });
-    }));
-  }
-
-  /* ---------- home ---------- */
-  function home(root) {
-    var q = h("input", { id: "homeSearch", type: "search", placeholder: "Search tools, e.g. thumbnail or tags", "aria-label": "Search tools", maxlength: "40", autocomplete: "off", value: S.query });
-    q.addEventListener("input", function () { S.query = q.value; paintHome(); });
-    root.append(
-      h("div", { class: "search" }, icon("i-search"), q),
-      h("div", { id: "homeBody" }));
-    paintHome();
-  }
-  function paintHome() {
-    var b = $("homeBody"); if (!b) return;
-    var q = S.query.trim();
-    if (q) { b.replaceChildren(sectHead("Results"), grid(filterTools(q, "all"), "Try words like thumbnail, tags or script.")); return; }
-    var open = S.data.tasks.filter(function (t) { return !t.done; }).length;
-    b.replaceChildren(
-      sectHead("Featured tools"),
-      h("div", { class: "featured" }, TOOLS.filter(function (t) { return t.featured; }).map(function (t) {
-        return h("a", { class: "card feat", href: t.href }, tile(t), h("span", { class: "feat-txt" }, h("strong", { text: t.name }), h("span", { class: "small", text: t.desc }), badge(t.st)));
-      })),
-      sectHead("Your dashboard"),
-      h("div", { class: "tiles" },
-        h("div", { class: "card panel" }, h("strong", { text: String(S.data.projects.length) }), h("div", { class: "small", text: "Saved projects" })),
-        h("div", { class: "card panel" }, h("strong", { text: String(open) }), h("div", { class: "small", text: "Open planning tasks" })),
-        h("div", { class: "card panel" }, h("strong", { text: String(S.data.competitors.length) }), h("div", { class: "small", text: "Competitor notes" }))),
-      sectHead("Recent projects", "#/projects", "View all"),
-      recent());
-  }
-  function recent() {
-    var l = S.data.projects.slice(0, 3);
-    if (!l.length) return h("div", { class: "empty" }, h("strong", { text: "No saved projects yet" }), h("p", { class: "small", text: "Create a thumbnail, idea list or script, then tap Save. It will appear here." }), h("a", { class: "btn sm", href: "#/tool/thumbs", text: "Design a thumbnail" }));
-    return h("div", { class: "list" }, l.map(function (p) {
-      return h("a", { href: "#/projects" }, h("strong", { text: p.name }), h("span", { class: "small", text: (TYPE[p.type] || "Project") + " · " + fmtDate(p.updated) }));
-    }));
-  }
-
-  /* ---------- all tools ---------- */
-  function toolsPage(root) {
-    var q = h("input", { id: "toolsSearch", type: "search", placeholder: "Search tools", "aria-label": "Search tools", maxlength: "40", autocomplete: "off", value: S.query });
-    var g = h("div", {});
-    var refresh = function () { g.replaceChildren(grid(filterTools(q.value, S.cat), "Try another word or pick All.")); };
-    q.addEventListener("input", function () { S.query = q.value; refresh(); });
-    root.append(h("div", { class: "page-head" }, h("h1", { text: "All tools" }), h("p", { text: "Pick a category or search. The labels show what works today." })),
-      h("div", { class: "search" }, icon("i-search"), q), catChips(refresh), g,
-      panel(h("strong", { text: "What the labels mean" }), h("ul", { class: "list" },
-        h("li", {}, h("span", { text: "Works now: runs in your browser with no outside data." }), badge(["ok", "Works now"])),
-        h("li", {}, h("span", { text: "Template: fixed patterns filled with your words. Not AI." }), badge(["tpl", "Template · not AI"])),
-        h("li", {}, h("span", { text: "Needs API: requires a connected YouTube or AI service. Not connected." }), badge(["api", "Needs API"])),
-        h("li", {}, h("span", { text: "Your entries: numbers and notes you type yourself." }), badge(["user", "Your entries"])))));
-    refresh();
-  }
-
-  /* ---------- saved projects ---------- */
-  function projectsPage(root) {
-    root.append(h("div", { class: "page-head" }, h("h1", { text: "Saved projects" }), h("p", { text: "Saved in this browser only. Not synced or backed up. Export a copy to keep it safe." })));
-    root.append(h("div", { class: "row" }, h("button", { class: "btn ghost sm", type: "button", onclick: exportAll }, icon("i-download"), "Export all (JSON)")));
-    if (!S.data.projects.length) {
-      root.append(h("div", { class: "empty mt" }, h("strong", { text: "No saved projects yet" }), h("p", { class: "small", text: "Use a Save button in any tool. Thumbnails, idea lists, scripts and titles can be saved here." }), h("a", { class: "btn sm", href: "#/tool/ideas", text: "Start with an idea" })));
-      return;
-    }
-    root.append(h("div", { class: "list mt" }, S.data.projects.map(function (p) {
-      return h("div", { class: "item" },
-        h("div", {}, h("strong", { text: p.name }), h("div", { class: "small", text: (TYPE[p.type] || "Project") + " · updated " + fmtDate(p.updated) })),
-        h("div", { class: "row tight" },
-          h("button", { class: "btn sm", type: "button", text: "Open", onclick: function () { openProject(p.id); } }),
-          h("button", { class: "btn ghost sm", type: "button", text: "Rename", onclick: function () { renameProject(p.id); } }),
-          h("button", { class: "btn ghost sm", type: "button", text: "Export", onclick: function () { exportOne(p.id); } }),
-          h("button", { class: "btn danger sm", type: "button", text: "Delete", onclick: function () { deleteProject(p.id); } })));
-    })));
-  }
-  function saveProject(type, def, payload) {
-    var name = String(window.prompt("Name this project:", def) || "").trim().slice(0, 60);
-    if (!name) { toast("Save cancelled.", true); return; }
-    var e = { id: uid(), type: type, name: name, data: payload, updated: new Date().toISOString() };
-    if (commit(function (d) { d.projects.unshift(e); d.projects = d.projects.slice(0, 50); })) toast("Saved to Saved Projects on this device.");
-  }
-  function openProject(id) {
-    var p = S.data.projects.find(function (x) { return x.id === id; });
-    if (!p || !p.data) { toast("Project not found.", true); return; }
-    var map = { thumb: "thumbs", idea: "ideas", script: "hooks", title: "titles" };
-    if (!map[p.type]) { toast("This project type cannot be opened.", true); return; }
-    S.pending = { tool: map[p.type], data: p.data };
-    go("#/tool/" + map[p.type]);
-    toast("Opened \u201C" + p.name + "\u201D.");
-  }
-  function renameProject(id) {
-    var p = S.data.projects.find(function (x) { return x.id === id; }); if (!p) return;
-    var n = String(window.prompt("New name:", p.name) || "").trim().slice(0, 60); if (!n) return;
-    if (commit(function () { p.name = n; p.updated = new Date().toISOString(); })) { render(); toast("Renamed."); }
-  }
-  function deleteProject(id) {
-    var p = S.data.projects.find(function (x) { return x.id === id; });
-    if (!p || !window.confirm("Delete \u201C" + p.name + "\u201D? This cannot be undone.")) return;
-    if (commit(function (d) { d.projects = d.projects.filter(function (x) { return x.id !== id; }); })) { render(); toast("Project deleted."); }
-  }
-  function exportOne(id) {
-    var p = S.data.projects.find(function (x) { return x.id === id; });
-    if (p) dlText("project-" + String(p.name).replace(/[^\w-]+/g, "-").slice(0, 40) + ".json", JSON.stringify(p, null, 2), "application/json");
-  }
-  function exportAll() { dlText("motionmind-data-" + Date.now() + ".json", JSON.stringify(S.data, null, 2), "application/json"); toast("Export downloaded."); }
-
-  /* ---------- settings ---------- */
-  function settingsPage(root) {
-    root.append(
-      h("div", { class: "page-head" }, h("h1", { text: "Settings" }), h("p", { text: "Preferences for this browser." })),
-      panel(h("h3", { text: "Appearance" }), h("p", { class: "muted", text: "Current theme: " + (isLight() ? "Light" : "Dark") + ". Saved on this device." }),
-        h("div", { class: "row" }, h("button", { class: "btn ghost sm", type: "button", onclick: toggleTheme, text: isLight() ? "Switch to dark mode" : "Switch to light mode" }))),
-      panel(h("h3", { text: "Motion" }), h("p", { class: "muted", text: "Animations are " + (S.motionOff ? "off" : "on") + ". Your phone's reduced-motion setting is respected by default." }),
-        h("div", { class: "row" }, h("button", { class: "btn ghost sm", type: "button", onclick: toggleMotion, text: S.motionOff ? "Turn animations on" : "Turn animations off" }))),
-      panel(h("h3", { text: "Your data" }), h("p", { class: "muted", text: "Projects, topics, competitor notes and tasks are stored only in this browser. Clearing browser data removes them." }),
-        h("div", { class: "row" },
-          h("button", { class: "btn ghost sm", type: "button", onclick: exportAll, text: "Export all data (JSON)" }),
-          h("button", { class: "btn danger sm", type: "button", onclick: clearAll, text: "Clear all saved data" }))),
-      panel(h("h3", { text: "Privacy and AI" }), h("p", { class: "muted", text: "Template tools run only in this browser. AI text buttons send only the text you type to the MotionMind AI server, which forwards it to a free AI service. AI picture buttons send only your picture description to Google's paid image service. Photos you upload to the thumbnail maker never leave your device. No account is used. Tools labelled Needs API are not connected to live YouTube data yet." })));
-  }
-  function clearAll() {
-    if (!window.confirm("Clear all saved projects, topics, competitor notes and tasks on this device? This cannot be undone.")) return;
-    S.idea = null; S.hook = null; S.seo = "";
-    if (commit(function (d) { d.projects = []; d.topics = []; d.competitors = []; d.tasks = []; })) { render(); toast("All saved data cleared on this device."); }
-  }
-
-  /* ---------- tool shell ---------- */
-  function toolPage(root, id) {
-    var t = BY[id];
-    root.append(h("div", { class: "tool-head" },
-      h("button", { class: "btn ghost sm back", type: "button", onclick: goBack }, icon("i-back"), "Back"),
-      h("div", { class: "tool-title" }, h("h1", { text: t.name }), badge(t.st))));
-    var body = h("div", {}); root.append(body);
-    if (S.pending && S.pending.tool === id) { var d = S.pending.data; S.pending = null; applyPending(id, d); }
-    var fn = R[id]; if (fn) fn(body);
-  }
-  function applyPending(id, d) {
-    if (!d || typeof d !== "object") return;
-    if (id === "ideas") S.idea = { niche: str(d.niche, 60), audience: str(d.audience, 60), keyword: str(d.keyword, 80), language: str(d.language, 20), ideas: strArr(d.ideas, 20, 200) };
-    if (id === "hooks") S.hook = { topic: str(d.topic, 100), audience: str(d.audience, 60), language: str(d.language, 20), hooks: strArr(d.hooks, 10, 300), lines: strArr(d.lines, 20, 400) };
-    if (id === "titles") S.title = { topic: str(d.topic, 100), audience: str(d.audience, 80), tone: str(d.tone, 20) || "friendly", lang: str(d.lang, 20) || "English", fmt: str(d.fmt, 10) || "long", titles: strArr(d.titles, 12, 100), description: str(d.description, 2000), hashtags: str(d.hashtags, 800), keywords: str(d.keywords, 1000) };
-    if (id === "thumbs") S.thumb = { head: str(d.head, 5000), sub: str(d.sub, 5000), bg: hex(d.bg, "#801B3A"), fg: hex(d.fg, "#FFF7FA"), layout: LAY.some(function (x) { return x[0] === d.layout; }) ? d.layout : "left", size: ci(d.size, 48, 140, 96), shade: d.shade !== false, prompt: str(d.prompt, 2000) };
-  }
-
-  /* 1. Video Idea Generator (template engine + AI) */
-  function ideas(body) {
-    var r = S.idea;
-    var n = inp("ideaNiche", { placeholder: "e.g. home cooking", maxlength: "60", value: r ? r.niche : "" });
-    var a = inp("ideaAud", { placeholder: "e.g. busy students", maxlength: "60", value: r ? r.audience : "" });
-    var k = inp("ideaKw", { placeholder: "e.g. meal prep", maxlength: "80", value: r ? r.keyword : "" });
-    var lang = sel("ideaLang", LANGS, r ? r.language : "English");
-    var fmt = sel("ideaFmt", FMTS);
-    var out = h("ol", { id: "ideaOut", class: "list" });
-    body.append(guide(["Type a niche (what your channel is about).", "Add your audience and keyword if you have them.", "Press Generate ideas for quick template ideas, or Get AI video ideas for AI ideas.", "Press Copy list or Save to projects to keep them."]));
-    body.append(panel(
-      h("p", { class: "muted", text: "Template ideas are built from fixed patterns filled with the words you type. They are not AI-generated." }),
-      h("div", { class: "grid2" }, field("Niche", n), field("Target audience", a), field("Topic or keyword (optional)", k), field("Language", lang), field("Format", fmt)),
-      h("div", { class: "row" }, h("button", { class: "btn", type: "button", text: "Generate ideas", onclick: genIdeas })),
-      note("ideaNote"), out,
-      h("div", { class: "row" },
-        h("button", { id: "ideaCopy", class: "btn ghost sm", type: "button", disabled: !r, text: "Copy list", onclick: function () { copy(S.idea ? S.idea.ideas.join("\n") : "", "Ideas"); } }),
-        h("button", { id: "ideaSave", class: "btn ghost sm", type: "button", disabled: !r, text: "Save to projects", onclick: function () { if (S.idea) saveProject("idea", (S.idea.keyword || S.idea.niche || "Video") + " ideas", S.idea); } }))));
-    if (r) fillList(out, r.ideas);
-    var ai = aiPanel("ideas", function () {
-      var nv = $("ideaNiche").value.trim(), kv = $("ideaKw").value.trim();
-      if (!nv && !kv) return "";
-      return "Niche: " + nv + "\nTarget audience: " + $("ideaAud").value.trim() + "\nTopic or keyword: " + kv + "\nFormat: " + $("ideaFmt").value + "\nLanguage for the answer: " + $("ideaLang").value;
-    }, "Get AI video ideas");
-    body.append(panel(h("h3", { text: "AI video ideas" }), h("p", { class: "muted", text: "Uses the niche, audience and keyword above. Free AI, so answers can take up to a minute." }),
-      h("div", { class: "row" }, ai.btn), ai.out));
-  }
-  function genIdeas() {
-    var n = $("ideaNiche").value.trim(), a = $("ideaAud").value.trim(), k = $("ideaKw").value.trim();
-    if (!n && !k) { setNote("ideaNote", "Type a niche or a keyword first.", "err"); return; }
-    var lang = $("ideaLang").value, v = { n: n || k, a: a || "beginners", k: k || n };
-    var items = IDEA_T.map(function (t) { return fill(t, v); });
-    S.idea = { niche: n, audience: a, keyword: k, language: lang, ideas: items };
-    fillList($("ideaOut"), items);
-    $("ideaCopy").disabled = false; $("ideaSave").disabled = false;
-    setNote("ideaNote", "Template suggestions made from your words. Not AI-generated." + langNote(lang), "");
-  }
-
-  /* 2. Trending Topics (honest API state + your tracker) */
-  function trends(body) {
-    var region = sel("trRegion", [["IN", "India"], ["US", "United States"], ["GB", "United Kingdom"], ["AU", "Australia"]], "IN");
-    var q = inp("trQuery", { placeholder: "Optional search words", maxlength: "80" });
-    var tn = inp("topicName", { placeholder: "e.g. AI tools for students", maxlength: "80" });
-    var ts = inp("topicSource", { placeholder: "e.g. Shorts feed, 21 Oct", maxlength: "80" });
-    body.append(
-      panel(h("div", { class: "row tight" }, h("h3", { text: "Live trend search" }), badge(["api", "Needs API"])),
-        h("p", { class: "muted", text: "Live trends need a YouTube Data API connection on the backend. It is not connected yet, so no trends can be shown." }),
-        h("div", { class: "grid2" }, field("Region", region), field("Search words", q)),
-        h("div", { class: "row" }, h("button", { class: "btn", type: "button", text: "Search trends", onclick: function () { setNote("trNote", "Live trend search is not connected. Nothing was searched.", "err"); } })),
-        note("trNote")),
-      panel(h("h3", { text: "Your topic tracker" }), h("p", { class: "muted", text: "Note topics you see yourself, with where and when you saw them. Stored only in this browser." }),
-        h("div", { class: "grid2" }, field("Topic", tn), field("Where and when you saw it", ts)),
-        h("div", { class: "row" }, h("button", { class: "btn", type: "button", text: "Add topic", onclick: addTopic })),
-        note("topicNote"), h("div", { id: "topicList", class: "list" })));
-    paintTopics();
-  }
-  function addTopic() {
-    var name = $("topicName").value.trim(), src = $("topicSource").value.trim();
-    if (!name) { setNote("topicNote", "Type a topic first.", "err"); return; }
-    if (!src) { setNote("topicNote", "Add where and when you saw it, so you can check it later.", "err"); return; }
-    if (S.data.topics.length >= 100) { setNote("topicNote", "Limit of 100 topics reached. Remove some first.", "err"); return; }
-    var e = { id: uid(), name: name.slice(0, 80), source: src.slice(0, 80), added: new Date().toISOString() };
-    if (commit(function (d) { d.topics.unshift(e); })) { $("topicName").value = ""; $("topicSource").value = ""; setNote("topicNote", "Added. Source: entered by you.", "ok"); paintTopics(); }
-  }
-  function paintTopics() {
-    var b = $("topicList"); if (!b) return;
-    if (!S.data.topics.length) { b.replaceChildren(h("div", { class: "empty" }, h("p", { class: "small", text: "No topics yet." }))); return; }
-    b.replaceChildren.apply(b, S.data.topics.map(function (t) {
-      return h("div", { class: "item" }, h("div", {}, h("strong", { text: t.name }), h("div", { class: "small", text: "Source: " + t.source + " · added " + fmtDate(t.added) })),
-        h("button", { class: "btn danger sm", type: "button", text: "Remove", onclick: function () { commit(function (d) { d.topics = d.topics.filter(function (x) { return x.id !== t.id; }); }); paintTopics(); } }));
-    }));
-  }
-
-  /* 3. Thumbnail Maker: prompt, manual text (no limit), photo upload, AI picture background, PNG download */
-  function parsePrompt(p) {
-    var out = { head: "", sub: "", bg: null, fg: null, layout: null };
-    var q = (String(p).match(/"[^"]+"|“[^”]+”/g) || []).map(function (s) { return s.slice(1, -1).trim(); });
-    if (q[0]) out.head = q[0];
-    if (q[1]) out.sub = q[1];
-    var lw = String(p).toLowerCase();
-    Object.keys(COLOURS).some(function (c) { if (lw.indexOf(c) >= 0) { out.bg = COLOURS[c]; return true; } return false; });
-    if (/yellow/.test(lw)) out.fg = "#111111";
-    if (/center|centre|middle/.test(lw)) out.layout = "center";
-    else if (/bottom|bar/.test(lw)) out.layout = "bar";
-    else if (/left/.test(lw)) out.layout = "left";
-    return out;
-  }
-  function wrap(ctx, text, max) {
-    var lines = [], cur = "";
-    String(text).split(/\s+/).filter(Boolean).forEach(function (w) {
-      var t = cur ? cur + " " + w : w;
-      if (!cur || ctx.measureText(t).width <= max) cur = t; else { lines.push(cur); cur = w; }
-    });
-    if (cur) lines.push(cur);
-    return lines;
-  }
-  function fitLayout(x, head, sub, maxW, maxH, startBig) {
-    var big = startBig, small, hl, sl, total;
-    for (;;) {
-      small = Math.round(big * 0.45);
-      x.font = "900 " + big + "px Arial, Helvetica, sans-serif";
-      hl = wrap(x, head || "Your headline", maxW);
-      x.font = "600 " + small + "px Arial, Helvetica, sans-serif";
-      sl = sub ? wrap(x, sub, maxW) : [];
-      total = hl.length * big * 1.1 + (sl.length ? big * 0.25 + sl.length * small * 1.25 : 0);
-      if (total <= maxH || big <= 24) break;
-      big -= 4;
-    }
-    return { big: big, small: small, hl: hl, sl: sl, total: total };
-  }
-  function drawThumb(c, t, photo, bgPic) {
-    var x = c.getContext("2d"), W = c.width, H = c.height;
-    x.save();
-    x.fillStyle = t.bg; x.fillRect(0, 0, W, H);
-    var src = photo || bgPic;
-    if (src) {
-      var s = Math.max(W / src.width, H / src.height), dw = src.width * s, dh = src.height * s;
-      x.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
-      if (t.shade) { x.fillStyle = "rgba(0,0,0,0.45)"; x.fillRect(0, 0, W, H); }
-    }
-    var center = t.layout === "center", bar = t.layout === "bar";
-    var pad = 70, maxW = (bar || center || !src) ? W - 2 * pad : W * 0.6 - pad;
-    var areaTop = 0, areaH = H;
-    if (bar) { areaTop = H * 0.5; areaH = H * 0.5; x.fillStyle = "rgba(0,0,0,0.55)"; x.fillRect(0, areaTop, W, areaH); }
-    var L = fitLayout(x, t.head, t.sub, maxW, areaH * 0.9, t.size);
-    var y = areaTop + (areaH - L.total) / 2, tx = center ? W / 2 : pad;
-    x.textAlign = center ? "center" : "left"; x.textBaseline = "top";
-    x.shadowColor = "rgba(0,0,0,0.5)"; x.shadowBlur = 18; x.shadowOffsetY = 4;
-    x.fillStyle = t.fg; x.font = "900 " + L.big + "px Arial, Helvetica, sans-serif";
-    L.hl.forEach(function (l) { x.fillText(l, tx, y); y += L.big * 1.1; });
-    if (L.sl.length) {
-      y += L.big * 0.25; x.font = "600 " + L.small + "px Arial, Helvetica, sans-serif";
-      L.sl.forEach(function (l) { x.fillText(l, tx, y); y += L.small * 1.25; });
-    }
-    x.restore();
-  }
-  function thumbs(body) {
-    var t = S.thumb;
-    var prompt = ta("thPrompt", { placeholder: 'e.g. red background, "I tried it for 30 days", "honest results" in bottom bar', value: t.prompt || "" });
-    var head = ta("thHead", { placeholder: "Type as many words as you like", value: t.head });
-    var sub = ta("thSub", { placeholder: "Optional smaller line", value: t.sub });
-    var lay = sel("thLayout", LAY, t.layout);
-    var size = h("input", { id: "thSize", type: "range", min: "48", max: "140", step: "2", value: String(t.size) });
-    var so = h("span", { class: "small" });
-    var bg = h("input", { id: "thBg", type: "color", value: t.bg });
-    var fg = h("input", { id: "thFg", type: "color", value: t.fg });
-    var shade = h("input", { id: "thShade", type: "checkbox", checked: t.shade !== false });
-    var file = h("input", { id: "thFile", type: "file", accept: "image/*" });
-    var picDesc = ta("thPicDesc", { maxlength: "1000", placeholder: "e.g. a calm mountain lake at sunset, warm orange light" });
-    var cv = h("canvas", { id: "thCanvas", width: "1280", height: "720", role: "img", "aria-label": "Thumbnail preview" });
-    var topicIn = inp("thTopic", { placeholder: "e.g. budget cooking for students", maxlength: "100" });
-    var ai = aiPanel("thumbnail", function () { return topicIn.value; }, "Get AI headline ideas");
-    var picBtn = h("button", { class: "btn", type: "button", text: "Make AI picture" });
-
-    body.append(guide([
-      "Option A: write a prompt. Put your headline in quotes, add a colour word like red or blue, and add center, left or bottom bar for layout. Press Build thumbnail from prompt.",
-      "Option B: skip the prompt and type your headline and sub-text in step 2. There is no character limit. Long text is made smaller to fit.",
-      "Step 3 (optional): upload your own photo, or make an AI picture background in step 4. Your photo stays on your phone.",
-      "Step 5: check the preview, then press Download PNG. Use Save design to keep it in projects."
-    ]));
-    body.append(panel(h("h3", { text: "1. Write a prompt (optional)" }),
-      h("p", { class: "muted", text: "This builds the layout from your words: quoted text, colour words and layout words." }),
-      field("Your prompt", prompt),
-      h("div", { class: "row" }, h("button", { class: "btn", type: "button", text: "Build thumbnail from prompt", onclick: applyPrompt })),
-      note("thNote")));
-    body.append(panel(h("h3", { text: "2. Type your text" }),
-      field("Headline (any length)", head),
-      field("Sub-text (optional, any length)", sub),
-      field("Layout", lay),
-      h("div", { class: "field" }, h("label", { for: "thSize", text: "Font size" }), size, so),
-      h("div", { class: "grid2" }, field("Background colour", bg), field("Text colour", fg)),
-      h("div", { class: "row" }, shade, h("span", { text: "Dark shade behind picture, for easier reading" }))));
-    body.append(panel(h("h3", { text: "3. Add your photo (optional)" }),
-      h("p", { class: "muted", text: "Use your own photo, or a photo of someone who has given you permission. The photo stays on this device. If you add a photo, it is shown instead of the AI picture." }),
-      file,
-      h("div", { class: "row" }, h("button", { class: "btn ghost sm", type: "button", text: "Remove photo", onclick: function () { S.img = null; file.value = ""; sync(); } }))));
-    body.append(panel(h("h3", { text: "4. Make an AI picture background (paid)" }),
-      h("p", { class: "muted", text: "Describe the picture. Google's paid image AI draws it, with no text in it. Your headline is added by this tool on top. Each picture costs a small amount, so use it only when you need it." }),
-      field("Describe the picture", picDesc),
-      h("div", { class: "row" }, picBtn, h("button", { class: "btn ghost sm", type: "button", text: "Remove AI picture", onclick: function () { S.bgImg = null; sync(); setNote("thAiNote", "AI picture removed.", "ok"); } })),
-      note("thAiNote")));
-    body.append(panel(h("h3", { text: "5. Preview and download" }),
-      h("div", { class: "thumb-grid" }, h("div", {}, cv), h("div", {}, h("p", { class: "small", text: "Preview is 16:9, the same size as a YouTube thumbnail. Download gives a 1280 × 720 PNG." }))),
-      h("div", { class: "row" },
-        h("button", { class: "btn", type: "button", text: "Download PNG", onclick: dlThumb }),
-        h("button", { class: "btn ghost", type: "button", text: "Save design to projects", onclick: function () {
-          if (!S.thumb.head.trim()) { toast("Add a headline before saving.", true); return; }
-          saveProject("thumb", S.thumb.head.slice(0, 40), Object.assign({}, S.thumb));
-        } })),
-      h("p", { class: "small mt", text: "Projects save the text and colours. Pictures are not saved, so upload or make them again after opening a project." })));
-    body.append(panel(h("h3", { text: "AI headline ideas" }),
-      h("p", { class: "muted", text: "AI gives text ideas only. Copy any idea into the headline box in step 2." }),
-      field("What is your video about?", topicIn),
-      h("div", { class: "row" }, ai.btn), ai.out));
-
-    function sync() {
-      S.thumb = {
-        head: head.value, sub: sub.value,
-        bg: hex(bg.value, "#801B3A"), fg: hex(fg.value, "#FFF7FA"),
-        layout: LAY.some(function (x) { return x[0] === lay.value; }) ? lay.value : "left",
-        size: ci(size.value, 48, 140, 96), shade: shade.checked, prompt: prompt.value
-      };
-      so.textContent = S.thumb.size + " px";
-      drawThumb(cv, S.thumb, S.img, S.bgImg);
-    }
-    function applyPrompt() {
-      var r = parsePrompt(prompt.value);
-      if (!r.head) { setNote("thNote", 'Put your headline in quotes, for example "I tried it for 30 days".', "err"); return; }
-      head.value = r.head;
-      if (r.sub) sub.value = r.sub;
-      if (r.bg) bg.value = r.bg;
-      if (r.fg) fg.value = r.fg;
-      if (r.layout) lay.value = r.layout;
-      sync();
-      setNote("thNote", "Thumbnail built from your prompt. You can still edit the text in step 2.", "ok");
-    }
-    picBtn.addEventListener("click", function () {
-      var p = picDesc.value.trim();
-      if (!p) { setNote("thAiNote", "Describe the picture first.", "err"); return; }
-      if (!window.confirm("This makes a paid AI picture. Continue?")) return;
-      picBtn.disabled = true;
-      setNote("thAiNote", "Making the AI picture. This can take up to 1 minute.", "ok");
-      askImage(p).then(function (r) {
-        if (r && r.success && r.data) {
-          return imageFromData(r.mimeType, r.data).then(function (im) {
-            S.bgImg = im;
-            setNote("thAiNote", S.img ? "AI picture ready. Your uploaded photo is shown on top, so remove the photo in step 3 to see the AI picture." : "AI picture added as background.", "ok");
-            sync();
-          });
-        }
-        setNote("thAiNote", (r && r.error) || "Could not make the picture. Try again.", "err");
-      }).catch(function () {
-        setNote("thAiNote", "Could not load the picture. Try again.", "err");
-      }).then(function () { picBtn.disabled = false; });
-    });
-    file.addEventListener("change", function () {
-      var f = file.files && file.files[0];
-      if (!f) return;
-      if (!/^image\//.test(f.type)) { setNote("thNote", "Please choose an image file.", "err"); return; }
-      var im = new Image();
-      im.onload = function () { S.img = im; setNote("thNote", "Photo added. It stays on this device only.", "ok"); sync(); };
-      im.onerror = function () { setNote("thNote", "Could not open that photo. Try another file.", "err"); };
-      im.src = URL.createObjectURL(f);
-    });
-    [head, sub, lay, size, bg, fg, shade].forEach(function (el) { el.addEventListener("input", sync); });
-    lay.addEventListener("change", sync);
-    sync();
-  }
-  function dlThumb() {
-    if (!S.thumb.head.trim()) { toast("Add a headline before downloading.", true); return; }
-    var c = $("thCanvas");
-    if (!c || !c.toBlob) { toast("Download is not supported in this browser.", true); return; }
-    c.toBlob(function (b) { if (!b) { toast("Could not create the PNG.", true); return; } download("thumbnail-" + Date.now() + ".png", b); toast("PNG downloaded."); }, "image/png");
-  }
-
-  /* 4. Video Analyzer (link check + AI feedback on your own text) */
-  function parseVid(s) {
-    var m = String(s).trim().match(/^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[&?#\/].*)?$/);
-    return m ? m[1] : null;
-  }
-  function analyzer(body) {
-    var u = inp("anUrl", { type: "url", placeholder: "https://www.youtube.com/watch?v=...", maxlength: "200" });
-    body.append(guide(["Paste a YouTube link and press Check link. This only checks the link format.", "For feedback, paste your own title, keyword, description and opening words.", "Press Get AI feedback and read the advice.", "Edit your text and try again before you upload."]));
-    body.append(panel(h("p", { class: "muted", text: "Paste a YouTube video link. It is checked on this device only. Nothing is fetched from YouTube." }),
-      field("YouTube video link", u),
-      h("div", { class: "row" }, h("button", { class: "btn", type: "button", text: "Check link", onclick: function () { checkVid(u.value); } })),
-      note("anNote"), h("div", { id: "anOut", hidden: true })));
-
-    var aTitle = inp("anTitle", { maxlength: "100", placeholder: "Your video title" });
-    var aKw = inp("anKw", { maxlength: "80", placeholder: "e.g. bike maintenance" });
-    var aDesc = ta("anDesc", { maxlength: "2000", placeholder: "Paste your video description" });
-    var aHook = ta("anHook", { maxlength: "600", placeholder: "The first 2 or 3 sentences of your video" });
-    var ai = aiPanel("analyze", function () {
-      var t = aTitle.value.trim(), d = aDesc.value.trim(), hk = aHook.value.trim();
-      if (!t && !d && !hk) return "";
-      return "Title: " + t + "\nMain keyword: " + aKw.value.trim() + "\nDescription: " + d + "\nOpening words: " + hk;
-    }, "Get AI feedback");
-    body.append(panel(h("h3", { text: "AI feedback on your text" }),
-      h("p", { class: "muted", text: "Paste your own title, description and opening words. AI checks the hook, title clarity, keyword use and gives improvements. It cannot see the video itself, your views or your retention." }),
-      field("Title", aTitle), field("Main keyword", aKw), field("Description", aDesc), field("Opening words (hook)", aHook),
-      h("div", { class: "row" }, ai.btn), ai.out));
-  }
-  function checkVid(v) {
-    var id = parseVid(v), out = $("anOut");
-    if (!id) { setNote("anNote", "That does not look like a YouTube video link. Use youtube.com/watch, youtube.com/shorts or youtu.be.", "err"); out.hidden = true; return; }
-    setNote("anNote", "Valid link. Video ID: " + id + ". Nothing has been fetched, because the YouTube API is not connected.", "ok");
-    out.replaceChildren(h("h3", { class: "mt", text: "What this tool can and cannot show" }),
-      h("ul", { class: "list" },
-        h("li", {}, h("div", {}, h("strong", { text: "Public video details" }), h("div", { class: "small", text: "Title, channel, date, views and duration. Needs a YouTube Data API." })), badge(["api", "Needs API"])),
-        h("li", {}, h("div", {}, h("strong", { text: "Retention and traffic sources" }), h("div", { class: "small", text: "Only the channel owner can see these, through YouTube Analytics sign-in." })), badge(["api", "Owner only"])),
-        h("li", {}, h("div", {}, h("strong", { text: "Judging footage or pacing" }), h("div", { class: "small", text: "Not done by this tool. No scores are shown." })))));
-    out.hidden = false;
-  }
-
-  /* 5. SEO Keywords & Tags */
-  function seoParse(raw) {
-    var seen = {}, out = [], dup = 0;
-    String(raw).split(/[,\n]/).forEach(function (p) {
-      var t = p.replace(/\s+/g, " ").trim().slice(0, 100); if (!t) return;
-      var k = t.toLowerCase(); if (seen[k]) { dup++; return; } seen[k] = true; out.push(t);
-    });
-    return { list: out.slice(0, 200), dup: dup };
-  }
-  function seo(body) {
-    var t = ta("seoIn", { maxlength: "1500", placeholder: "e.g. bike ride, mountain roads, sunset cinematic", value: S.seo });
-    body.append(guide(["Type your keywords, separated by commas or new lines.", "Press Clean up to remove duplicates. Use Sort A–Z if you like.", "Tags with a yellow border are longer than 30 characters. Shorten them.", "Press Copy tags and paste them into your upload page."]));
-    body.append(panel(h("p", { class: "muted", text: "Enter keywords separated by commas or new lines. Duplicates are removed. Tags over 30 characters are flagged. Search volume is not shown, because no keyword data is connected." }),
-      field("Your keywords and tags", t),
-      h("div", { class: "row" },
-        h("button", { class: "btn sm", type: "button", text: "Clean up", onclick: function () { t.value = seoParse(t.value).list.join(", "); seoPaint(); } }),
-        h("button", { class: "btn ghost sm", type: "button", text: "Sort A–Z", onclick: function () { t.value = seoParse(t.value).list.sort(function (a, b) { return a.localeCompare(b); }).join(", "); seoPaint(); } }),
-        h("button", { class: "btn ghost sm", type: "button", text: "Copy tags", onclick: function () { copy(seoParse(t.value).list.join(", "), "Tags"); } }),
-        h("button", { class: "btn danger sm", type: "button", text: "Clear", onclick: function () { t.value = ""; seoPaint(); } })),
-      h("div", { id: "seoChips", class: "chips", "aria-live": "polite" }), h("p", { id: "seoStats", class: "small mt" })));
-    t.addEventListener("input", seoPaint);
-    seoPaint();
-  }
-  function seoPaint() {
-    var t = $("seoIn"), box = $("seoChips"), st = $("seoStats");
-    if (!t || !box || !st) return;
-    S.seo = t.value.slice(0, 1500);
-    var r = seoParse(t.value);
-    box.replaceChildren.apply(box, r.list.map(function (x, i) {
-      return h("span", { class: "chip" + (x.length > 30 ? " warn" : ""), title: x.length > 30 ? "Long tag: consider shortening" : null },
-        h("span", { text: x }),
-        h("button", { type: "button", text: "×", "aria-label": "Remove " + x, onclick: function () { t.value = r.list.filter(function (_, j) { return j !== i; }).join(", "); seoPaint(); } }));
-    }));
-    st.textContent = r.list.length + " unique · about " + r.list.join(",").length + " characters" + (r.dup ? " · " + r.dup + " duplicate(s) removed" : "") + ".";
-  }
-
-  /* 6. Title, Description, Hashtags and Keywords (template, from topic and audience) */
-  function makeTags(topic, aud, fmt) {
-    var tags = [];
-    var push = function (s) {
-      s = String(s).toLowerCase().replace(/[^a-z0-9\u00C0-\uFFFF]/g, "");
-      if (s && tags.indexOf("#" + s) < 0 && tags.length < 15) tags.push("#" + s);
-    };
-    push(String(topic).replace(/\s+/g, ""));
-    wordsOf(topic).slice(0, 8).forEach(push);
-    wordsOf(aud).slice(0, 2).forEach(push);
-    push("youtube");
-    push(fmt === "shorts" ? "shorts" : "video");
-    return tags.join(" ");
-  }
-  function makeKeys(topic, aud) {
-    var list = [];
-    var add = function (s) { s = String(s).trim(); if (s && list.indexOf(s) < 0 && list.length < 20) list.push(s); };
-    var w = wordsOf(topic);
-    add(String(topic).toLowerCase());
-    w.forEach(add);
-    for (var i = 0; i < w.length - 1; i++) add(w[i] + " " + w[i + 1]);
-    if (aud) add(String(aud).toLowerCase());
-    wordsOf(aud).forEach(add);
-    return list.join(", ");
-  }
-  function titles(body) {
-    var d = S.title;
-    var topic = inp("tiTopic", { maxlength: "100", placeholder: "e.g. budget cooking", value: d.topic });
-    var aud = inp("tiAud", { maxlength: "80", placeholder: "e.g. students", value: d.audience });
-    var tone = sel("tiTone", TONES, d.tone || "friendly");
-    var lang = sel("tiLang", LANGS, d.lang || "English");
-    var fmt = sel("tiFmt", FMTS, d.fmt || "long");
-    body.append(guide([
-      "Type your topic in one or two words, for example: budget cooking.",
-      "Add your audience, for example: students. Pick a tone and format.",
-      "Press Generate. You get titles, a description, hashtags and keywords.",
-      "Press Copy on each part, or Save all to projects to keep them."
-    ]));
-    body.append(panel(h("p", { class: "muted", text: "Built from your topic and audience using fixed patterns. Not AI-generated. Edit before you publish." }),
-      h("div", { class: "grid2" }, field("Topic", topic), field("Audience", aud), field("Tone", tone), field("Language", lang), field("Format", fmt)),
-      h("div", { class: "row" }, h("button", { class: "btn", type: "button", text: "Generate title, description, hashtags & keywords", onclick: genTitles })),
-      note("tiNote")));
-    body.append(h("div", { id: "tiResults" }));
-    paintTitles();
-  }
-  function resultPanel(title, btnLabel, copyText, content) {
-    return panel(h("h3", { text: title }), content,
-      h("div", { class: "row" }, h("button", { class: "btn ghost sm", type: "button", text: btnLabel, onclick: function () { copy(copyText, title); } })));
-  }
-  function paintTitles() {
-    var box = $("tiResults"); if (!box) return;
-    var d = S.title;
-    if (!d.titles || !d.titles.length) { box.replaceChildren(); return; }
-    box.replaceChildren(
-      resultPanel("1. Titles", "Copy all titles", d.titles.join("\n"),
-        h("ol", { class: "list" }, d.titles.map(function (t) {
-          return h("li", {}, h("span", { text: t }), h("button", { class: "btn ghost sm", type: "button", text: "Copy", onclick: function () { copy(t, "Title"); } }));
-        }))),
-      resultPanel("2. Description", "Copy description", d.description, h("div", { class: "ai-out" }, d.description)),
-      resultPanel("3. Hashtags", "Copy hashtags", d.hashtags, h("div", { class: "ai-out" }, d.hashtags)),
-      resultPanel("4. Keywords", "Copy keywords", d.keywords, h("div", { class: "ai-out" }, d.keywords)),
-      h("div", { class: "row" }, h("button", { class: "btn sm", type: "button", text: "Save all to projects", onclick: function () {
-        saveProject("title", (d.topic || "Titles").slice(0, 40), JSON.parse(JSON.stringify(S.title)));
-      } })));
-  }
-  function genTitles() {
-    var topic = $("tiTopic").value.trim();
-    if (!topic) { setNote("tiNote", "Type a topic first.", "err"); return; }
-    var aud = $("tiAud").value.trim() || "beginners", tone = $("tiTone").value, lang = $("tiLang").value, fmt = $("tiFmt").value;
-    var v = { k: topic.toLowerCase(), n: topic, a: aud };
-    var list = TITLE_STYLES.map(function (st) { return st[1][0]; })
-      .concat([TITLE_STYLES[0][1][1], TITLE_STYLES[1][1][1]])
-      .map(function (tp) {
-        var t = clip(fill(tp, v), 100);
-        if (tone === "excited" && t.length <= 98) t += "!";
-        return t;
-      });
-    S.title = {
-      topic: topic, audience: aud, tone: tone, lang: lang, fmt: fmt,
-      titles: list,
-      description: fill(DESC2, { k: topic.toLowerCase(), a: aud, cta: CTA[tone] }).slice(0, 2000),
-      hashtags: makeTags(topic, aud, fmt),
-      keywords: makeKeys(topic, aud)
-    };
-    paintTitles();
-    setNote("tiNote", "Made from your topic and audience. Edit before you publish. Not AI-generated." + langNote(lang), "ok");
-  }
-
-  /* 7. Channel Audit (link check + your checklist) */
-  function audit(body) {
-    var u = inp("auUrl", { maxlength: "120", placeholder: "@yourchannel" });
-    var nm = inp("auName", { maxlength: "80", placeholder: "Your channel name" });
-    var fq = sel("auFreq", FREQ);
-    var checks = AUDIT.map(function (text, i) {
-      var cb = h("input", { id: "au" + i, type: "checkbox" });
-      cb.addEventListener("change", score);
-      return h("label", { for: "au" + i }, cb, h("span", { text: text }));
-    });
-    body.append(panel(h("p", { class: "muted", text: "Enter a channel link or @handle. It is checked on this device only. Public channel data needs a YouTube Data API. Analytics need owner sign-in." }),
-      field("Channel link or @handle", u),
-      h("div", { class: "row" }, h("button", { class: "btn", type: "button", text: "Check link", onclick: function () { checkChan(u.value); } })),
-      note("auNote"),
-      h("div", { id: "auOut", hidden: true },
-        h("ul", { class: "list mt" },
-          h("li", {}, h("div", {}, h("strong", { text: "Public channel data" }), h("div", { class: "small", text: "Name, subscribers, video count and recent uploads." })), badge(["api", "Needs API"])),
-          h("li", {}, h("div", {}, h("strong", { text: "Channel analytics" }), h("div", { class: "small", text: "Retention, click-through and traffic. Owner sign-in only." })), badge(["api", "Owner only"]))),
-        h("div", { class: "grid2" }, field("Channel name (your note)", nm), field("Upload frequency", fq)),
-        h("h3", { class: "mt", text: "Your checklist" }), h("div", { class: "checklist" }, checks),
-        h("p", { id: "auScore", class: "small mt" }))));
-    score();
-  }
-  function checkChan(v) {
-    v = String(v).trim();
-    var ok = /^@[\w.-]{3,30}$/.test(v) || /^(?:https?:\/\/)?(?:www\.|m\.)?youtube\.com\/(?:@[\w.-]{3,30}|channel\/UC[\w-]{22}|c\/[\w.-]+|user\/[\w.-]+)\/?(?:[?#].*)?$/.test(v);
-    if (!ok) { setNote("auNote", "Enter a link like youtube.com/@yourchannel or @yourchannel.", "err"); $("auOut").hidden = true; return; }
-    setNote("auNote", "Valid channel link. Public channel data is not connected, so none is shown.", "ok");
-    $("auOut").hidden = false;
-  }
-  function score() {
-    var boxes = document.querySelectorAll(".checklist input[type=checkbox]"), el = $("auScore");
-    var n = Array.prototype.filter.call(boxes, function (b) { return b.checked; }).length;
-    if (el) el.textContent = n + " of " + boxes.length + " items ticked. This is your own check, not a score.";
-  }
-
-  /* 8. Competitor Research (your entries) */
-  function compete(body) {
-    var nm = inp("cpName", { maxlength: "80" }), lk = inp("cpLink", { maxlength: "120", placeholder: "@channel (optional)" });
-    var sb = inp("cpSubs", { maxlength: "20" }), tp = inp("cpTopic", { maxlength: "80" });
-    var fq = sel("cpFreq", FREQ), nt = ta("cpNotes", { maxlength: "300" });
-    body.append(
-      panel(h("p", { class: "muted", text: "Track competitors you research yourself. Every number is what you typed. Nothing is fetched from YouTube." }),
-        h("div", { class: "grid2" }, field("Competitor name", nm), field("Channel link or @handle (optional)", lk), field("Subscribers (your note)", sb), field("Main topic", tp), field("Upload frequency", fq)),
-        field("Notes", nt),
-        h("div", { class: "row" }, h("button", { class: "btn", type: "button", text: "Add competitor", onclick: function () { addComp(nm, lk, sb, tp, fq, nt); } })),
-        note("cpNote")),
-      panel(h("h3", { text: "Your competitor list" }), h("div", { id: "cpList", class: "list" })));
-    paintComp();
-  }
-  function addComp(nm, lk, sb, tp, fq, nt) {
-    var name = nm.value.trim();
-    if (!name) { setNote("cpNote", "Enter a competitor name.", "err"); return; }
-    var link = lk.value.trim(), chan = "";
-    if (link) {
-      var m = link.match(/^(?:https?:\/\/)?(?:www\.|m\.)?youtube\.com\/(@[\w.-]{3,30})\/?(?:[?#].*)?$/) || link.match(/^(@[\w.-]{3,30})$/);
-      if (!m) { setNote("cpNote", "That channel link does not look valid. Use youtube.com/@name or @name, or leave it empty.", "err"); return; }
-      chan = m[1];
-    }
-    if (S.data.competitors.length >= 30) { setNote("cpNote", "Limit of 30 entries reached. Remove one first.", "err"); return; }
-    var e = { id: uid(), name: name.slice(0, 80), channel: chan, subs: sb.value.trim().slice(0, 20), topic: tp.value.trim().slice(0, 80), freq: fq.value, notes: nt.value.trim().slice(0, 300), added: new Date().toISOString() };
-    if (commit(function (d) { d.competitors.unshift(e); })) { [nm, lk, sb, tp, nt].forEach(function (x) { x.value = ""; }); setNote("cpNote", "Added. Source: entered by you.", "ok"); paintComp(); }
-  }
-  function paintComp() {
-    var b = $("cpList"); if (!b) return;
-    if (!S.data.competitors.length) { b.replaceChildren(h("div", { class: "empty" }, h("p", { class: "small", text: "No competitors added yet." }))); return; }
-    b.replaceChildren.apply(b, S.data.competitors.map(function (c) {
-      return h("div", { class: "item" }, h("div", {}, h("strong", { text: c.name }), h("div", { class: "small", text: "Source: entered by you" }),
-          c.channel ? h("div", { class: "small", text: c.channel }) : null,
-          h("div", { class: "small", text: "Subscribers (your note): " + (c.subs || "not entered") + " · Topic: " + (c.topic || "not entered") + " · Uploads: " + (c.freq || "not entered") }),
-          c.notes ? h("div", { class: "small", text: "Notes: " + c.notes }) : null),
-        h("button", { class: "btn danger sm", type: "button", text: "Remove", onclick: function () {
-          if (!window.confirm("Remove this entry?")) return;
-          commit(function (d) { d.competitors = d.competitors.filter(function (x) { return x.id !== c.id; }); }); paintComp();
-        } }));
-    }));
-  }
-
-  /* 9. Hook & Script Lab (template) */
-  function hooks(body) {
-    var r = S.hook;
-    var topic = inp("hkTopic", { maxlength: "100", placeholder: "e.g. fixing a flat bike tyre", value: r ? r.topic : "" });
-    var aud = inp("hkAud", { maxlength: "60", placeholder: "e.g. weekend riders", value: r ? r.audience : "" });
-    var lang = sel("hkLang", LANGS, r ? r.language : "English");
-    var dur = sel("hkDur", DURS.map(function (x) { return [String(x[0]), x[1]]; }), "60");
-    var hk = h("ol", { id: "hkHooks", class: "list" }), sc = h("ol", { id: "hkScript", class: "list" });
-    body.append(guide(["Type your video topic and who it is for.", "Choose a language and target length, then press Generate hooks & outline.", "Pick one hook from the list. Read the timed outline below it.", "Press Copy outline, or Save to projects to keep it."]));
-    body.append(panel(h("p", { class: "muted", text: "Hooks and the outline use fixed patterns filled with your words. Edit the results before you record. Not AI-generated." }),
-      h("div", { class: "grid2" }, field("Video topic", topic), field("Audience", aud), field("Language", lang), field("Target duration", dur)),
-      h("div", { class: "row" }, h("button", { class: "btn", type: "button", text: "Generate hooks & outline", onclick: genHooks })),
-      note("hkNote"), h("h3", { class: "mt", text: "Hook options" }), hk, h("h3", { class: "mt", text: "Script outline (timed)" }), sc,
-      h("div", { class: "row" },
-        h("button", { id: "hkCopy", class: "btn ghost sm", type: "button", disabled: !r, text: "Copy outline", onclick: function () { copy(S.hook ? S.hook.lines.join("\n") : "", "Outline"); } }),
-        h("button", { id: "hkSave", class: "btn ghost sm", type: "button", disabled: !r, text: "Save to projects", onclick: function () { if (S.hook) saveProject("script", (S.hook.topic || "Video") + " script", S.hook); } }))));
-    if (r) { fillList(hk, r.hooks); fillList(sc, r.lines); }
-  }
-  function genHooks() {
-    var t = $("hkTopic").value.trim();
-    if (!t) { setNote("hkNote", "Type a video topic first.", "err"); return; }
-    var a = $("hkAud").value.trim() || "viewers", lang = $("hkLang").value, secs = ci($("hkDur").value, 15, 3600, 60);
-    var d = secs <= 60 ? "under a minute" : Math.round(secs / 60) + " minutes", v = { k: t, a: a, d: d };
-    var hooksOut = HOOK_T.map(function (x) { return fill(x, v); }), acc = 0;
-    var lines = PARTS.map(function (p) { var s = Math.round(secs * acc / 100); acc += p[1]; var e = Math.round(secs * acc / 100); return fmtT(s) + "–" + fmtT(e) + "  " + p[0] + ": " + fill(p[2], v); });
-    S.hook = { topic: t, audience: a, language: lang, hooks: hooksOut, lines: lines };
-    fillList($("hkHooks"), hooksOut); fillList($("hkScript"), lines);
-    $("hkSave").disabled = false; $("hkCopy").disabled = false;
-    setNote("hkNote", "Template hooks and outline built from your words. Not AI-generated." + langNote(lang), "");
-  }
-
-  /* 10. Creator Growth Planner (tasks, saved on device) */
-  function growth(body) {
-    var nt = inp("tkText", { maxlength: "140", placeholder: "e.g. Script next Shorts idea", "aria-label": "New task" });
-    var box = h("ul", { id: "tkList", class: "list" });
-    body.append(panel(h("p", { class: "muted", text: "Create planning tasks, tick them off, and delete the ones you no longer need. Progress counts only your own ticks." }),
-      field("New task", nt),
-      h("div", { class: "row" }, h("button", { class: "btn", type: "button", text: "Add task", onclick: function () { addTask(nt); } })),
-      note("tkNote"), h("p", { id: "tkStats", class: "small mt" }), box));
-    paintTasks();
-  }
-  function addTask(nt) {
-    var text = nt.value.trim();
-    if (!text) { setNote("tkNote", "Type a task first.", "err"); return; }
-    if (S.data.tasks.length >= 200) { setNote("tkNote", "Limit of 200 tasks reached. Delete some first.", "err"); return; }
-    var e = { id: uid(), text: text.slice(0, 140), done: false, created: new Date().toISOString() };
-    if (commit(function (d) { d.tasks.unshift(e); })) { nt.value = ""; setNote("tkNote", "Task added.", "ok"); paintTasks(); }
-  }
-  function paintTasks() {
-    var box = $("tkList"), st = $("tkStats"); if (!box || !st) return;
-    var done = S.data.tasks.filter(function (t) { return t.done; }).length;
-    st.textContent = done + " of " + S.data.tasks.length + " tasks done.";
-    if (!S.data.tasks.length) { box.replaceChildren(h("li", {}, h("span", { class: "small", text: "No tasks yet. Add your first one above." }))); return; }
-    box.replaceChildren.apply(box, S.data.tasks.map(function (t) {
-      var cb = h("input", { type: "checkbox", checked: t.done, "aria-label": "Mark done: " + t.text });
-      cb.addEventListener("change", function () { commit(function (d) { var x = d.tasks.find(function (y) { return y.id === t.id; }); if (x) x.done = cb.checked; }); paintTasks(); });
-      return h("li", { class: "task" + (t.done ? " done" : "") }, h("label", {}, cb, h("span", { text: t.text })),
-        h("button", { class: "btn danger sm", type: "button", text: "Delete", onclick: function () { commit(function (d) { d.tasks = d.tasks.filter(function (y) { return y.id !== t.id; }); }); paintTasks(); } }));
-    }));
-  }
-
-  var R = { ideas: ideas, trends: trends, thumbs: thumbs, analyzer: analyzer, seo: seo, titles: titles, audit: audit, compete: compete, hooks: hooks, growth: growth };
-
-  /* ---------- wiring & start ---------- */
-  function bind() {
-    var tb = $("themeBtn"); if (tb) tb.addEventListener("click", toggleTheme);
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && route().view === "tool") goBack(); });
-    window.addEventListener("hashchange", function () {
-      if (S.back) { S.back = false; S.depth = Math.max(0, S.depth - 1); } else { S.depth += 1; }
-      render();
-    });
-  }
-  applyTheme(sGet(TK) !== "dark");
-  var sm = sGet(MK);
-  var reduce = false;
-  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-  applyMotion(sm === "1" || (sm !== "0" && reduce));
-  bind();
-  render();
-})();
+  $("kwOutput").textContent=list.join(", ");
+});
+$("hookBtn").addEventListener("click",function(){
+  var topic=$("hookTopic").value.trim()||$("topicInput").value.trim();
+  if(!topic){$("hookOutput").textContent="Pehle topic likho — jaise: AI se paisa kamana";$("hookTopic").focus();return;}
+  var t=topic;
+  var hooks=[
+    "Ruko! "+t+" me ye galti mat karna 😱",
+    "Maine "+t+" try kiya… result dekh ke shock ho gaya!",
+    "Koi nahi batayega "+t+" ka ye sach 🤫",
+    "Agar tum bhi "+t+" kar rahe ho, to ye 10 second tumhare liye hai",
+    t+" ka sabse asaan tarika — end tak dekho 👀",
+    "3 din me "+t+" ka result badal gaya, kaise?",
+    "Ye video save kar lo, "+t+" me roz kaam aayegi 📌",
+    t+" shuru karne se pehle ye jaan lo, warna time barbaad hoga ⚠️",
+    "Sab galat kar rahe hain "+t+" — sahi tarika ye hai ✅",
+    "Last wala point sabse khatarnak hai… "+t+" ke baare me 🔥"
+  ];
+  $("hookOutput").textContent=hooks.map(function(h,i){return (i+1)+". "+h;}).join("\n");
+});
 </script>
 </body>
 </html>
