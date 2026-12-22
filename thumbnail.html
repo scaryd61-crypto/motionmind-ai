@@ -373,56 +373,78 @@ function freeAIText(prompt,system,timeoutMs){
   lastAiTextAt=Date.now();
   try{localStorage.setItem("mm-last-ai-text",String(lastAiTextAt));}catch(e){}
   /* POST /openai path use karo — GET path par server-side model alias
-     bug hai (400 "Invalid model or alias"), POST anonymous chal raha hai. */
-  var controller=(typeof AbortController!=="undefined")?new AbortController():null;
-  var timer=controller?setTimeout(function(){controller.abort();},timeoutMs||60000):null;
-  return fetch("https://text.pollinations.ai/openai",{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({
-      model:"openai-fast",
-      messages:[
-        {role:"system",content:String(system||"You are a helpful assistant.").slice(0,2000)},
-        {role:"user",content:String(prompt).slice(0,12000)}
-      ]
-    }),
-    signal:controller?controller.signal:undefined
-  })
-    .then(function(res){
-      if(timer)clearTimeout(timer);
-      if(!res.ok){
-        var err=new Error("http-"+res.status);
-        err.code="http";err.status=res.status;
-        try{
-          var ra=res.headers.get("Retry-After");
-          if(ra){
-            err.retryAfter=ra;
-            var secs=parseInt(ra,10);
-            if(!isNaN(secs)&&secs>0)err.waitSeconds=secs;
-            else{
-              var when=Date.parse(ra);
-              if(!isNaN(when))err.waitSeconds=Math.max(1,Math.ceil((when-Date.now())/1000));
+     bug hai (400 "Invalid model or alias"), POST anonymous chal raha hai.
+     Service FLAKY hai: kabhi 200, kabhi wahi 400 alias error, kabhi
+     connection band. Isliye 402/429 (limit) chhod kar baaki errors par
+     kul 3 attempts tak auto-retry (4s, phir 10s ruk kar). Limit wale
+     error par retry nahi — wait seconds user ko dikhaya jata hai.
+     Timeout par bhi retry nahi, warna user ko 3 minute rukna padega;
+     template/local result pehle hi screen par hota hai. */
+  function attempt(n){
+    var controller=(typeof AbortController!=="undefined")?new AbortController():null;
+    var timer=controller?setTimeout(function(){controller.abort();},timeoutMs||60000):null;
+    return fetch("https://text.pollinations.ai/openai",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"openai-fast",
+        messages:[
+          {role:"system",content:String(system||"You are a helpful assistant.").slice(0,2000)},
+          {role:"user",content:String(prompt).slice(0,12000)}
+        ]
+      }),
+      signal:controller?controller.signal:undefined
+    })
+      .then(function(res){
+        if(timer)clearTimeout(timer);
+        if(!res.ok){
+          var err=new Error("http-"+res.status);
+          err.code="http";err.status=res.status;
+          try{
+            var ra=res.headers.get("Retry-After");
+            if(ra){
+              err.retryAfter=ra;
+              var secs=parseInt(ra,10);
+              if(!isNaN(secs)&&secs>0)err.waitSeconds=secs;
+              else{
+                var when=Date.parse(ra);
+                if(!isNaN(when))err.waitSeconds=Math.max(1,Math.ceil((when-Date.now())/1000));
+              }
             }
-          }
-        }catch(e){}
+          }catch(e){}
+          throw err;
+        }
+        return res.json();
+      })
+      .then(function(data){
+        var text="";
+        try{text=data.choices[0].message.content||"";}catch(e){}
+        text=String(text).trim();
+        if(!text){var e2=new Error("empty");e2.code="empty";throw e2;}
+        return text;
+      })
+      .catch(function(err){
+        if(timer)clearTimeout(timer);
+        if(err&&err.name==="AbortError"){err.code="timeout";}
+        var isLimit=err&&(err.status===402||err.status===429);
+        var isTimeout=err&&err.code==="timeout";
+        if(!isLimit&&!isTimeout&&n<3){
+          var delay=(n===1)?4000:10000;
+          return new Promise(function(resolve){setTimeout(resolve,delay);})
+            .then(function(){return attempt(n+1);});
+        }
         throw err;
-      }
-      return res.json();
-    })
-    .then(function(data){
-      aiTextBusy=false;
-      var text="";
-      try{text=data.choices[0].message.content||"";}catch(e){}
-      text=String(text).trim();
-      if(!text){var e2=new Error("empty");e2.code="empty";throw e2;}
-      return text;
-    })
-    .catch(function(err){
-      if(timer)clearTimeout(timer);
-      aiTextBusy=false;
-      if(err&&err.name==="AbortError"){err.code="timeout";}
-      throw err;
-    });
+      });
+  }
+  /* Busy flag poori retry chain tak held rehta hai; cooldown timestamp
+     pehle attempt ke start par hi set ho chuka hai (upar). */
+  return attempt(1).then(function(text){
+    aiTextBusy=false;
+    return text;
+  },function(err){
+    aiTextBusy=false;
+    throw err;
+  });
 }
 function aiFailMessage(err,readyText){
   if(err&&err.code==="cooldown"){
