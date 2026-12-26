@@ -284,7 +284,7 @@ canvas{display:block}
     <input id="nameInput" maxlength="12" placeholder="APNA NAAM LIKHO">
     <div style="font-size:12px;color:#8fa3c8;font-weight:700">Naam bike ki number plate par aayega 🏷️</div>
     <button class="bigBtn" id="startBtn">▶ RACE SHURU KARO</button>
-    <button id="leaderBtnMenu">🏆 LEADERBOARD<small id="leaderTopLine">Top score loading…</small></button>
+    <button id="leaderBtnMenu">🏆 LEADERBOARD<small id="leaderTopLine">🏆 Abhi koi naam nahi — pehla naam tumhara ho sakta hai!</small></button>
     <div class="rules">
       <div><b>✂️</b>Close cut<br>+50 / +100 / +200</div>
       <div><b>🔥</b>Combo<br>x2 x3 x4 x5</div>
@@ -329,7 +329,7 @@ canvas{display:block}
     <div style="font-size:42px;text-align:center">🏆</div>
     <h1>LEADERBOARD</h1>
     <div id="leaderSub">Aaj ke Top Riders</div>
-    <div id="leaderNote">Online board setup baki hai — abhi sirf is phone ka demo board hai.</div>
+    <div id="leaderNote">Online board setup baki hai — abhi sirf is phone par save hue real scores dikhenge.</div>
     <div class="leaderTabs hidden" id="leaderTabs">
       <button id="tabToday" class="on">📅 Aaj ka</button>
       <button id="tabAll">🏆 All-time</button>
@@ -1131,7 +1131,7 @@ function escHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
    Backend: Google Apps Script + Google Sheet (free, card nahi chahiye).
    Setup steps: SETUP-HINGLISH.md — deploy ke baad jo Web App URL mile,
    use neeche LEADERBOARD_URL me paste kar do. Bas, board online ho jayega.
-   URL khaali hai to game sirf is phone ka local demo board dikhata hai. */
+   URL khaali hai to game sirf is phone par save hue real scores dikhata hai — koi fake naam nahi. */
 const LEADERBOARD_URL=''; /* <-- Apps Script Web App URL yahan paste karo (https://script.google.com/macros/s/.../exec) */
 const ONLINE_BOARD=()=>/^https:\/\/script\.google\.com\//.test(LEADERBOARD_URL);
 let leaderTab='today';           /* 'today' | 'allTime' */
@@ -1139,17 +1139,18 @@ let onlineCache=null;            /* {date,today:[],allTime:[]} server se */
 let onlineFetchPromise=null;
 let lastRunScore=null;           /* is run ka score, board-save par submit ke liye */
 
-/* Offline demo rivals — SIRF tab dikhte hain jab online board setup nahi hai
-   ya server se connect nahi ho paya, aur tab board par saaf "demo" likha aata hai.
-   Online board live hote hi ye naam kabhi nahi dikhte. */
-const RIVALS=[['RAJA BHAI','Lucknow',914],['CUT KING','Delhi',887],['SPEED RANI','Jaipur',861],['HIGHWAY DON','Indore',834],['TRAFFIC TIGER','Mumbai',809],['BIKE WALA BHAI','Patna',782],['NO BRAKE NIKKI','Surat',756],['CITY RIDER','Pune',728],['DHABA KING','Bhopal',701],['ROAD STAR','Agra',674],['FULL RACE FAIZ','Kanpur',646],['SIGNAL TODU','Nagpur',618],['GALI KE SHER','Meerut',590],['NIGHT RIDER','Hyderabad',562],['CHAI WALA RACER','Varanasi',534]];
+/* Koi seeded/fake naam nahi — board par sirf real submitted/local scores. */
 function capScore(n){n=Math.round(Number(n));return isFinite(n)?Math.max(0,Math.min(1000,n)):0} /* anti-cheat basic client cap; server bhi 0-1000 hi leta hai */
 function cleanBoardText(t,max){return String(t||'').replace(/[<>"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,max)}
-function leaderboardData(){ /* local demo board (offline) */
-  const rng=mulberry(info.seed*31+7);
-  const rivals=RIVALS.map((r,i)=>({name:r[0],city:r[1],score:Math.max(300,r[2]+Math.round((rng()-.5)*22)),mine:false,day:info.day}));
-  const mine=(store.get('boardEntries',[])||[]).map(e=>({...e,score:capScore(e.score),mine:true}));
-  return rivals.concat(mine).sort((a,b)=>b.score-a.score).slice(0,20);
+function leaderboardData(){ /* sirf is phone par save hue real scores */
+  const best={};
+  (store.get('boardEntries',[])||[]).forEach(e=>{
+    const row={name:cleanBoardText(e&&e.name,14),city:cleanBoardText(e&&e.city,24),score:capScore(e&&e.score),mine:true,day:e&&e.day};
+    if(!row.name||row.score<=0)return;
+    const k=(row.name+'|'+row.city).toLowerCase();
+    if(!best[k]||row.score>best[k].score)best[k]=row;
+  });
+  return Object.values(best).sort((a,b)=>b.score-a.score).slice(0,20);
 }
 function isMineRow(e){
   const nm=(store.get('name','')||'').trim().toLowerCase(),ct=(store.get('city','')||'').trim().toLowerCase();
@@ -1162,7 +1163,7 @@ function leaderRowsHtml(rows){
 function leaderTopText(){
   const rows=(ONLINE_BOARD()&&onlineCache&&onlineCache.today.length)?onlineCache.today:leaderboardData();
   const top=rows[0];
-  return top?('🥇 Top: '+top.name+' ('+(top.city||'')+') — '+capScore(top.score)+'/1000'):'';
+  return top?('🥇 Top: '+top.name+' ('+(top.city||'')+') — '+capScore(top.score)+'/1000'):'🏆 Abhi koi naam nahi — pehla naam tumhara ho sakta hai!';
 }
 function refreshLeaderButtons(){
   const t=leaderTopText();
@@ -1223,10 +1224,10 @@ function setLeaderStatus(txt){
 function renderLocalDemoBoard(note){
   $('leaderTabs').classList.add('hidden');
   const rows=leaderboardData();
-  $('leaderSub').textContent='Day '+info.day+' • '+info.theme.icon+' '+info.theme.name+' • Top '+rows.length;
+  $('leaderSub').textContent='Day '+info.day+' • '+info.theme.icon+' '+info.theme.name+(rows.length?' • Top '+rows.length:'');
   $('leaderNote').textContent=note;
   $('leaderList').innerHTML=leaderRowsHtml(rows);
-  setLeaderStatus('');
+  setLeaderStatus(rows.length?'':'Abhi koi naam nahi — pehla naam tumhara ho sakta hai! 🏆');
   refreshLeaderButtons();
 }
 function renderOnlineBoard(){
@@ -1237,12 +1238,12 @@ function renderOnlineBoard(){
   $('leaderSub').textContent=leaderTab==='today'?'📅 Aaj ke Top Riders':'🏆 All-time Top Riders';
   $('leaderNote').textContent='🌐 Online board — sab players ke real scores'+(onlineCache.date?' • '+onlineCache.date+' (IST)':'');
   $('leaderList').innerHTML=leaderRowsHtml(rows);
-  setLeaderStatus(rows.length?'':'Abhi board khaali hai — pehle rider tum bano! 🏍️ Race khatam karke naam + city likho, score yahan aa jayega.');
+  setLeaderStatus(rows.length?'':'Abhi koi naam nahi — pehla naam tumhara ho sakta hai! 🏆');
   refreshLeaderButtons();
 }
 function renderLeaderboard(){
   if(!ONLINE_BOARD()){
-    renderLocalDemoBoard('Online board setup baki hai — abhi sirf is phone ka demo board hai (demo naam + tumhare scores).');
+    renderLocalDemoBoard('Online board setup baki hai — abhi sirf is phone par save hue tumhare real scores dikhenge. Koi demo/fake naam nahi hai.');
     return;
   }
   $('leaderTabs').classList.remove('hidden');
@@ -1257,7 +1258,7 @@ function renderLeaderboard(){
     .then(()=>{if(!$('leaderScreen').classList.contains('hidden'))renderOnlineBoard()})
     .catch(()=>{
       if($('leaderScreen').classList.contains('hidden'))return;
-      renderLocalDemoBoard('⚠️ Online board se connect nahi ho paya (net check karo) — abhi is phone ka demo board dikh raha hai.');
+      renderLocalDemoBoard('⚠️ Online board se connect nahi ho paya (net check karo) — abhi sirf is phone par save hue tumhare real scores dikh rahe hain.');
     });
 }
 function openLeaderboard(){$('leaderScreen').classList.remove('hidden');renderLeaderboard()}
