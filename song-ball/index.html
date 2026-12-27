@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Song Ball Maker 🎵</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#0b0b14;color:#fff}
+  .wrap{max-width:480px;margin:0 auto;padding:14px 14px 40px}
+  h1{font-size:26px;margin:6px 0 2px;text-align:center}
+  .sub{text-align:center;color:#b9b9d6;font-size:14px;margin-bottom:14px}
+  .stage{position:relative;width:100%;aspect-ratio:9/16;max-height:72vh;margin:0 auto;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+  canvas{width:100%;height:100%;display:block}
+  .card{background:#17172a;border:1px solid #2a2a4a;border-radius:16px;padding:14px;margin-top:14px}
+  .card h2{font-size:16px;margin:0 0 10px}
+  label{display:block;font-size:13px;color:#c9c9e6;margin:12px 0 5px}
+  input[type=file]{width:100%;padding:12px;background:#101022;border:2px dashed #4a4a8a;border-radius:12px;color:#fff;font-size:15px}
+  input[type=text]{width:100%;padding:11px;border-radius:10px;border:1px solid #3a3a66;background:#101022;color:#fff;font-size:16px}
+  input[type=range]{width:100%;accent-color:#ff4ecd;height:32px}
+  select{width:100%;padding:11px;border-radius:10px;border:1px solid #3a3a66;background:#101022;color:#fff;font-size:16px}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  button{border:0;border-radius:14px;padding:15px 10px;font-size:17px;font-weight:800;cursor:pointer;color:#fff;background:#2a2a4a;width:100%}
+  button:active{transform:scale(.98)}
+  .big{background:linear-gradient(90deg,#ff4ecd,#7b5cff,#00d4ff);font-size:19px}
+  .rec{background:linear-gradient(90deg,#ff3355,#ff7a18)}
+  .ghost{background:#23233f}
+  .seg{display:flex;background:#101022;border-radius:12px;padding:4px;gap:4px}
+  .seg button{padding:10px 4px;font-size:13px;border-radius:9px;background:transparent;color:#b9b9d6}
+  .seg button.on{background:linear-gradient(90deg,#ff4ecd,#7b5cff);color:#fff}
+  #status{font-size:14px;color:#9fe8b1;min-height:20px;margin-top:10px;text-align:center}
+  .note{font-size:13px;color:#b9b9d6;line-height:1.55}
+  .val{color:#ffd166;font-weight:700}
+  video{width:100%;border-radius:14px;margin-top:12px;display:none}
+  a.dl{display:none;text-align:center;background:#12b76a;color:#fff;font-weight:800;text-decoration:none;padding:15px;border-radius:14px;margin-top:10px;font-size:17px}
+  #testout{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Song Ball Maker 🎵</h1>
+  <div class="sub">Apna gaana upload karo → ball usi dhun par chalegi, har note par rang phatega!</div>
+  <div id="chromeNote" style="display:none;background:#3a2a00;border:2px solid #ffb020;color:#ffe9b0;border-radius:14px;padding:13px;font-size:15px;font-weight:700;text-align:center;margin-bottom:12px">⚠️ WhatsApp ke andar ye sahi nahi khulta.<br>Upar ⋮ menu se <u>“Open in Chrome”</u> dabao, phir smooth chalega.</div>
+  <div id="errBox" style="display:none;background:#3a0d16;border:2px solid #ff4d6d;color:#ffd7de;border-radius:14px;padding:13px;font-size:15px;font-weight:700;text-align:center;margin-bottom:12px"></div>
+
+  <div class="stage"><canvas id="cv" width="450" height="800"></canvas></div>
+  <div id="status">Pehle Demo chalao ya apna gaana upload karo 👇</div>
+
+  <div class="card">
+    <button class="big" id="playBtn">▶️ Chalao</button>
+    <div class="row" style="margin-top:10px">
+      <button class="ghost" id="demoBtn">🎹 Demo Dhun</button>
+      <button class="ghost" id="stopBtn">⏹️ Roko</button>
+    </div>
+    <button class="rec" id="recBtn" style="margin-top:10px">🔴 Video Banao (Record + Download)</button>
+    <video id="preview" controls playsinline></video>
+    <a class="dl" id="dlLink" download="song-ball.webm">⬇️ Video Download Karo</a>
+  </div>
+
+  <div class="card">
+    <h2>🎧 Apna Gaana Upload Karo</h2>
+    <input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.ogg">
+    <div class="note" style="margin-top:8px">MP3 / WAV / M4A chalega. Gaana phone me hi rehta hai, kahin upload nahi hota.</div>
+
+    <label>Awaz kaisi ho?</label>
+    <div class="seg" id="modeSeg">
+      <button data-mode="ball" class="on">⚪ Sirf Ball Notes</button>
+      <button data-mode="both">🎵 Dono Saath</button>
+      <button data-mode="orig">🎤 Sirf Asli Gaana</button>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Shuru kahan se? <span class="val" id="startVal">0s</span></label>
+        <input type="range" id="startAt" min="0" max="60" step="1" value="0">
+      </div>
+      <div>
+        <label>Kitna lamba?</label>
+        <select id="durSel">
+          <option value="15">15 second</option>
+          <option value="30" selected>30 second</option>
+          <option value="60">60 second</option>
+        </select>
+      </div>
+    </div>
+
+    <label>Note pakadne ki taakat (Sensitivity) <span class="val" id="sensVal">50</span></label>
+    <input type="range" id="sens" min="0" max="100" step="1" value="50">
+    <div class="note">Notes kam aa rahe hain to badhao, zyada galat notes aa rahe hain to ghatao.</div>
+
+    <label>Ball ki speed <span class="val" id="speedVal">1.0x</span></label>
+    <input type="range" id="speed" min="0.6" max="1.4" step="0.05" value="1">
+  </div>
+
+  <div class="card">
+    <h2>🎨 Look Badlo</h2>
+    <label>Upar wala text</label>
+    <input type="text" id="titleText" value="Guess the song 🎵" maxlength="40">
+    <label>Rang theme</label>
+    <select id="themeSel">
+      <option value="rainbow" selected>🌈 Rainbow Trail</option>
+      <option value="neon">💜 Neon Night</option>
+      <option value="sunset">🌅 Sunset</option>
+      <option value="mint">🍬 Candy Mint</option>
+    </select>
+    <div class="note" style="margin-top:12px">⚠️ <b>Sach baat:</b> Ye tool gaane ki <b>dhun (melody)</b> pakadta hai. Piano, flute, ya saaf ek-sur wali dhun par sabse best result milega. Poore gaane me gaayak + drum + bass sab saath hota hai, wahan dhun andaaze se banti hai — phir bhi ball gaane ke saath sync chalegi. Best hisse ke liye gaane ka sirf music wala part (intro/interlude) chuno.</div>
+  </div>
+  <div id="testout"></div>
+</div>
+
+<script>
+'use strict';
+if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this;};
+}
+window.addEventListener('error',e=>{const b=document.getElementById('errBox');if(b){b.style.display='block';b.textContent='😕 Kuch gadbad ho gayi. Page refresh karo, ya Chrome me kholo. ('+(e.message||'error')+')';}});
+if(/WhatsApp|FBAN|FBAV|Instagram/i.test(navigator.userAgent))document.getElementById('chromeNote').style.display='block';
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx2=cv.getContext('2d');
+const W=450,H=800;
+const NOTE_NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const midiName=m=>NOTE_NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1);
+const midiFreq=m=>440*Math.pow(2,(m-69)/12);
+
+let actx=null,master=null,recDest=null;
+let audioBuffer=null,fileName='';
+let notes=[],totalDur=0,path=[];
+let mode='ball',theme='rainbow';
+let playing=false,playStartPerf=0,playSpeed=1,rafId=0,srcNode=null,toneNodes=[];
+let particles=[],trail=[],burstIdx=0,lastNoteName='',lastNoteAt=-9;
+let recorder=null,recChunks=[],recording=false,lastDrawMs=0;
+
+const THEMES={
+  rainbow:{bg:['#05050d','#101024'],hue:t=>(t*140)%360,trailSat:95},
+  neon:{bg:['#0a0418','#1b0636'],hue:t=>260+((t*60)%120),trailSat:100},
+  sunset:{bg:['#160a12','#2b0f1e'],hue:t=>(350+t*70)%360,trailSat:95},
+  mint:{bg:['#04140f','#0a2a22'],hue:t=>120+((t*80)%160),trailSat:85}
+};
+
+/* ---------- Demo dhun (original) ---------- */
+function demoNotes(){
+  // Original khush dhun: C major pentatonic-ish, khud banayi hui
+  const seq=[72,76,79,76,81,79,76,74,72,74,76,74,72,0,69,72,74,76,79,84,79,76,79,76,74,72,74,69,72,0];
+  const durs=[.32,.32,.32,.32,.48,.32,.32,.32,.32,.32,.48,.32,.64,.32,.32,.32,.32,.32,.32,.48,.32,.32,.32,.32,.32,.32,.32,.32,.8,.4];
+  let t=0.15;const out=[];
+  seq.forEach((m,i)=>{ if(m)out.push({t,dur:durs[i],midi:m,vel:.9}); t+=durs[i]; });
+  return {notes:out,total:t+0.6};
+}
+
+/* ---------- FFT ---------- */
+function fft(re,im){
+  const n=re.length;
+  for(let i=1,j=0;i<n;i++){
+    let bit=n>>1;
+    for(;j&bit;bit>>=1)j^=bit;
+    j^=bit;
+    if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]];}
+  }
+  for(let len=2;len<=n;len<<=1){
+    const ang=-2*Math.PI/len,wr=Math.cos(ang),wi=Math.sin(ang);
+    for(let i=0;i<n;i+=len){
+      let cwr=1,cwi=0;
+      for(let k=0;k<len/2;k++){
+        const ur=re[i+k],ui=im[i+k];
+        const vr=re[i+k+len/2]*cwr-im[i+k+len/2]*cwi;
+        const vi=re[i+k+len/2]*cwi+im[i+k+len/2]*cwr;
+        re[i+k]=ur+vr;im[i+k]=ui+vi;
+        re[i+k+len/2]=ur-vr;im[i+k+len/2]=ui-vi;
+        const nwr=cwr*wr-cwi*wi;cwi=cwr*wi+cwi*wr;cwr=nwr;
+      }
+    }
+  }
+}
+
+/* ---------- Gaana analysis: onset + pitch ---------- */
+async function analyze(buffer,startSec,durSec,sens,onProgress){
+  const sr=buffer.sampleRate;
+  const start=Math.floor(startSec*sr);
+  const len=Math.min(Math.floor(durSec*sr),buffer.length-start);
+  if(len<sr*0.5)return{notes:[],total:0};
+  const mono=new Float32Array(len);
+  for(let c=0;c<buffer.numberOfChannels;c++){
+    const d=buffer.getChannelData(c);
+    for(let i=0;i<len;i++)mono[i]+=d[start+i]/buffer.numberOfChannels;
+  }
+  const FS=2048,HOP=512;
+  const win=new Float32Array(FS);
+  for(let i=0;i<FS;i++)win[i]=0.5-0.5*Math.cos(2*Math.PI*i/(FS-1));
+  const frames=[];let prevMag=null;
+  const re=new Float64Array(FS),im=new Float64Array(FS);
+  const minBin=Math.max(2,Math.floor(65*FS/sr)),maxBin=Math.min(FS/2-1,Math.ceil(1500*FS/sr));
+  let frameNo=0;
+  for(let off=0;off+FS<=len;off+=HOP){
+    if(++frameNo%160===0){if(onProgress)onProgress(Math.round(off/len*100));await new Promise(r=>setTimeout(r,0));}
+    let rms=0;
+    for(let i=0;i<FS;i++){const v=mono[off+i];rms+=v*v;re[i]=v*win[i];im[i]=0;}
+    rms=Math.sqrt(rms/FS);
+    fft(re,im);
+    const mag=new Float32Array(FS/2);
+    for(let i=0;i<FS/2;i++)mag[i]=Math.hypot(re[i],im[i]);
+    let flux=0;
+    if(prevMag){for(let i=minBin;i<maxBin;i++){const d=mag[i]-prevMag[i];if(d>0)flux+=d;}}
+    prevMag=mag;
+    // sabse tez frequency = dhun ka sur (harmonic check ke saath)
+    let peakBin=-1,peakMag=0,sum=0;
+    for(let i=minBin;i<maxBin;i++){sum+=mag[i];if(mag[i]>peakMag){peakMag=mag[i];peakBin=i;}}
+    const mean=sum/(maxBin-minBin);
+    let midi=null;
+    if(peakBin>0&&peakMag>mean*4&&rms>0.012){
+      let b=peakBin;
+      // agar aadhi frequency par bhi zor hai to wahi asli sur hai
+      while(b/2>=minBin&&mag[Math.round(b/2)]>peakMag*0.55)b=Math.round(b/2);
+      // parabolic interpolation: bin ke beech ki asli frequency
+      let frac=0;
+      if(b>0&&b<mag.length-1){
+        const al=mag[b-1],be=mag[b],ga=mag[b+1],den=al-2*be+ga;
+        if(den!==0)frac=Math.max(-0.5,Math.min(0.5,0.5*(al-ga)/den));
+      }
+      const freq=(b+frac)*sr/FS;
+      midi=Math.round(69+12*Math.log2(freq/440));
+      if(midi<45||midi>96)midi=null;
+    }
+    frames.push({t:off/sr,rms,flux,midi});
+  }
+  if(!frames.length)return{notes:[],total:0};
+  const fluxes=frames.map(f=>f.flux).sort((a,b)=>a-b);
+  const medFlux=fluxes[Math.floor(fluxes.length/2)]||0;
+  const maxRms=Math.max(...frames.map(f=>f.rms),0.001);
+  const k=2.4-(sens/100)*1.7; // sensitivity zyada = threshold kam
+  const gate=maxRms*0.06;
+  const out=[];let cur=null,stableMidi=null,stableCount=0,lastOnsetT=-9;
+  const closeCur=t=>{if(cur&&t-cur.t>=0.09)out.push(cur);cur=null;};
+  for(let i=0;i<frames.length;i++){
+    const f=frames[i];
+    const isOnset=f.flux>Math.max(medFlux*k,0.001)&&f.rms>gate&&i>2&&f.flux>frames[i-1].flux*1.12&&f.t-lastOnsetT>0.14;
+    if(isOnset)lastOnsetT=f.t;
+    if(f.midi!==null&&f.midi===stableMidi)stableCount++;
+    else{stableMidi=f.midi;stableCount=1;}
+    const pitchChanged=cur&&f.midi!==null&&Math.abs(f.midi-cur.midi)>=1&&stableCount>=2&&f.rms>gate&&f.t-cur.t>0.09;
+    if(f.midi!==null&&f.rms>gate&&(isOnset||pitchChanged||!cur)){
+      if(cur&&f.midi===cur.midi&&f.t-(cur.t+cur.dur)<0.09&&!(isOnset&&f.t-cur.t>0.28&&f.flux>medFlux*k*2.4)){
+        cur.dur=f.t-cur.t+HOP/sr;
+      }else{
+        closeCur(f.t);
+        cur={t:f.t,dur:HOP/sr,midi:f.midi,vel:Math.min(1,f.rms/maxRms*1.6)};
+      }
+    }else if(cur){
+      if(f.rms>gate&&f.midi!==null&&Math.abs(f.midi-cur.midi)<=0)cur.dur=f.t-cur.t+HOP/sr;
+      else if(f.rms<=gate)closeCur(f.t);
+      else cur.dur=f.t-cur.t+HOP/sr;
+    }
+  }
+  closeCur(frames[frames.length-1].t+0.2);
+  // ek hi sur ke tukde jodo, bahut chhote hatao
+  const merged=[];
+  for(const n of out){
+    const last=merged[merged.length-1];
+    if(last&&last.midi===n.midi&&n.t-(last.t+last.dur)<0.1)last.dur=n.t+n.dur-last.t;
+    else merged.push({...n});
+  }
+  return{notes:merged.filter(n=>n.dur>=0.09).slice(0,500),total:len/sr};
+}
+
+/* ---------- Path banao ---------- */
+let pathCache=null;
+function buildPath(){
+  path=[{x:0,y:0}];
+  let ang=-Math.PI/2,x=0,y=0,prevMidi=notes.length?notes[0].midi:72;
+  notes.forEach((n,i)=>{
+    const delta=n.midi-prevMidi;prevMidi=n.midi;
+    // sur upar = dahine mud, sur neeche = baayein mud; seedha sur bhi halka ghumav
+    ang+=Math.max(-1.15,Math.min(1.15,delta*0.22))+(i%2?0.34:-0.34);
+    // zyada ulta na ghume, upar ki taraf rakho
+    ang=Math.max(-Math.PI*0.92,Math.min(-Math.PI*0.08,ang));
+    const segLen=95+Math.min(190,n.dur*230);
+    x+=Math.cos(ang)*segLen;y+=Math.sin(ang)*segLen;
+    path.push({x,y});
+    n.x=x;n.y=y;
+  });
+  pathCache=new Path2D();
+  path.forEach((p,i)=>i?pathCache.lineTo(p.x,p.y):pathCache.moveTo(p.x,p.y));
+}
+function ballPosAt(t){
+  if(!notes.length)return{x:0,y:0,seg:0};
+  if(t<=notes[0].t){
+    const p=path[0],q=path[1]||p,f=Math.max(0,t/Math.max(notes[0].t,0.01));
+    return{x:p.x+(q.x-p.x)*f*0.0,y:p.y,seg:0};
+  }
+  for(let i=0;i<notes.length;i++){
+    const n=notes[i],next=notes[i+1];
+    const segEnd=next?next.t:n.t+n.dur+0.5;
+    if(t<segEnd){
+      const p=path[i],q=path[i+1];
+      const f=Math.max(0,Math.min(1,(t-n.t)/Math.max(segEnd-n.t,0.05)));
+      const e=f*f*(3-2*f);
+      return{x:p.x+(q.x-p.x)*e,y:p.y+(q.y-p.y)*e,seg:i};
+    }
+  }
+  const last=path[path.length-1];
+  return{x:last.x,y:last.y,seg:notes.length-1};
+}
+
+/* ---------- Drawing ---------- */
+function burst(x,y,hue,vel){
+  const count=Math.round(8+vel*13);
+  for(let i=0;i<count;i++){
+    const a=Math.random()*Math.PI*2,sp=1.2+Math.random()*4.2;
+    particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1,life:1,hue:hue+Math.random()*50-25,r:2+Math.random()*4.5});
+  }
+}
+function draw(t){
+  const th=THEMES[theme];
+  const g=ctx2.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,th.bg[1]);g.addColorStop(1,th.bg[0]);
+  ctx2.fillStyle=g;ctx2.fillRect(0,0,W,H);
+  const bp=ballPosAt(t);
+  const camX=bp.x,camY=bp.y-120;
+  const sx=x=>x-camX+W/2,sy=y=>y-camY+H/2;
+  // peeche halke dots
+  ctx2.fillStyle='rgba(255,255,255,0.07)';
+  const gs=90,ox=(((-camX)%gs)+gs)%gs,oy=(((-camY)%gs)+gs)%gs;
+  for(let x=ox;x<W;x+=gs)for(let y=oy;y<H;y+=gs){ctx2.beginPath();ctx2.arc(x,y,2,0,7);ctx2.fill();}
+  // rasta
+  if(path.length>1&&pathCache){
+    ctx2.save();ctx2.translate(W/2-camX,H/2-camY);
+    ctx2.lineJoin='round';ctx2.lineCap='round';
+    ctx2.strokeStyle='#3c3c4c';ctx2.lineWidth=34;ctx2.stroke(pathCache);
+    ctx2.strokeStyle='#565670';ctx2.lineWidth=26;ctx2.stroke(pathCache);
+    ctx2.strokeStyle='rgba(255,255,255,0.20)';ctx2.lineWidth=3;ctx2.setLineDash([2,16]);ctx2.stroke(pathCache);
+    ctx2.setLineDash([]);ctx2.restore();
+    // aane wale note points
+    notes.forEach((n,i)=>{
+      const X=sx(n.x),Y=sy(n.y);
+      if(X<-40||X>W+40||Y<-40||Y>H+40)return;
+      const hue=th.hue(i*0.35);
+      const done=i<burstIdx;
+      ctx2.beginPath();ctx2.arc(X,Y,done?6:9,0,7);
+      ctx2.fillStyle=`hsl(${hue} ${th.trailSat}% ${done?45:62}%)`;
+      ctx2.fill();
+      ctx2.lineWidth=2.5;ctx2.strokeStyle='rgba(255,255,255,0.85)';ctx2.stroke();
+    });
+  }
+  // rainbow trail
+  for(let i=1;i<trail.length;i++){
+    const a=trail[i-1],b=trail[i],f=i/trail.length;
+    ctx2.beginPath();ctx2.moveTo(sx(a.x),sy(a.y));ctx2.lineTo(sx(b.x),sy(b.y));
+    ctx2.strokeStyle=`hsla(${th.hue(b.t)} ${th.trailSat}% 62% / ${f*0.9})`;
+    ctx2.lineWidth=3+f*11;ctx2.lineCap='round';ctx2.stroke();
+  }
+  // particles
+  particles=particles.filter(p=>p.life>0);
+  for(const p of particles){
+    p.x+=p.vx;p.y+=p.vy;p.vy+=0.09;p.life-=0.022;
+    ctx2.beginPath();ctx2.arc(sx(p.x),sy(p.y),p.r*p.life,0,7);
+    ctx2.fillStyle=`hsla(${p.hue} 100% 66% / ${Math.max(p.life,0)})`;
+    ctx2.fill();
+  }
+  // ball
+  const BX=sx(bp.x),BY=sy(bp.y);
+  const rg=ctx2.createRadialGradient(BX-6,BY-8,2,BX,BY,24);
+  rg.addColorStop(0,'#ffffff');rg.addColorStop(0.65,'#f2f2ff');rg.addColorStop(1,'#b9b9e8');
+  ctx2.beginPath();ctx2.arc(BX,BY,21,0,7);
+  ctx2.fillStyle='rgba(255,255,255,0.16)';ctx2.beginPath();ctx2.arc(BX,BY,34,0,7);ctx2.fill();
+  ctx2.beginPath();ctx2.arc(BX,BY,21,0,7);ctx2.fillStyle=rg;ctx2.fill();
+  // upar text
+  ctx2.textAlign='center';
+  ctx2.font='900 37px system-ui,sans-serif';
+  ctx2.fillStyle='rgba(0,0,0,0.45)';
+  const title=$('titleText').value||'Guess the song 🎵';
+  ctx2.fillText(title,W/2+2,84+2);
+  ctx2.fillStyle='#fff';ctx2.fillText(title,W/2,84);
+  // note naam
+  if(lastNoteName&&t-lastNoteAt<0.7){
+    ctx2.font='900 34px system-ui,sans-serif';
+    ctx2.fillStyle=`hsl(${th.hue(t)} 100% 72%)`;
+    ctx2.fillText('♪ '+lastNoteName,W/2,140);
+  }
+  // progress
+  if(totalDur>0){
+    ctx2.fillStyle='rgba(255,255,255,0.18)';
+    ctx2.beginPath();ctx2.roundRect(36,H-44,W-72,9,5);ctx2.fill();
+    ctx2.fillStyle=`hsl(${th.hue(t)} 100% 62%)`;
+    ctx2.beginPath();ctx2.roundRect(36,H-44,(W-72)*Math.min(1,t/totalDur),9,5);ctx2.fill();
+  }
+}
+
+/* ---------- Awaz ---------- */
+function ensureCtx(){
+  if(!actx){
+    actx=new (window.AudioContext||window.webkitAudioContext)();
+    master=actx.createGain();master.gain.value=0.9;
+    master.connect(actx.destination);
+    recDest=actx.createMediaStreamDestination();
+    master.connect(recDest);
+  }
+  if(actx.state==='suspended')actx.resume();
+}
+function playTone(midi,when,dur,vel){
+  const f=midiFreq(midi);
+  const g=actx.createGain();
+  const peak=0.16+vel*0.30;
+  g.gain.setValueAtTime(0,when);
+  g.gain.linearRampToValueAtTime(peak,when+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0008,when+Math.max(0.35,dur*1.15));
+  const o1=actx.createOscillator();o1.type='triangle';o1.frequency.value=f;
+  const o2=actx.createOscillator();o2.type='sine';o2.frequency.value=f*2;
+  const g2=actx.createGain();g2.gain.value=0.35;
+  const o3=actx.createOscillator();o3.type='sine';o3.frequency.value=f*3;
+  const g3=actx.createGain();g3.gain.value=0.10;
+  o1.connect(g);o2.connect(g2);g2.connect(g);o3.connect(g3);g3.connect(g);
+  g.connect(master);
+  const stop=when+Math.max(0.4,dur*1.2)+0.1;
+  o1.start(when);o2.start(when);o3.start(when);
+  o1.stop(stop);o2.stop(stop);o3.stop(stop);
+  toneNodes.push(o1,o2,o3);
+}
+
+/* ---------- Play / Stop / Record ---------- */
+function setStatus(s){$('status').textContent=s;}
+function stopAll(finished){
+  playing=false;cancelAnimationFrame(rafId);
+  if(srcNode){try{srcNode.stop();}catch(e){}srcNode=null;}
+  toneNodes.forEach(n=>{try{n.stop();}catch(e){}});toneNodes=[];
+  if(recording&&recorder&&recorder.state!=='inactive')recorder.stop();
+  recording=false;
+  $('playBtn').textContent='▶️ Chalao';
+  if(finished)setStatus('Ho gaya! 🎉 Video banane ke liye 🔴 wala button dabao.');
+}
+function play(record){
+  if(!notes.length){setStatus('Pehle Demo dhun ya apna gaana load karo 👇');return;}
+  ensureCtx();stopAll(false);
+  playSpeed=parseFloat($('speed').value);
+  particles=[];trail=[];burstIdx=0;lastNoteName='';
+  const t0=actx.currentTime+0.12;
+  if(mode!=='orig')notes.forEach(n=>playTone(n.midi,t0+n.t/playSpeed,n.dur/playSpeed,n.vel));
+  if(audioBuffer&&mode!=='ball'){
+    srcNode=actx.createBufferSource();srcNode.buffer=audioBuffer;srcNode.playbackRate.value=playSpeed;
+    const g=actx.createGain();g.gain.value=(mode==='both'?0.22:0.85);
+    srcNode.connect(g);g.connect(master);
+    srcNode.start(t0,parseFloat($('startAt').value),totalDur+0.3);
+  }
+  if(record)startRecorder();
+  playing=true;playStartPerf=performance.now()+120;
+  $('playBtn').textContent='⏸️ Chal raha hai…';
+  setStatus((record?'🔴 Recording ho rahi hai… ':'🎵 Chal raha hai… ')+notes.length+' notes');
+  const loop=()=>{
+    if(!playing)return;
+    const nowMs=performance.now();
+    if(nowMs-lastDrawMs<16){rafId=requestAnimationFrame(loop);return;}
+    lastDrawMs=nowMs;
+    const t=(performance.now()-playStartPerf)/1000*playSpeed;
+    while(burstIdx<notes.length&&notes[burstIdx].t<=t){
+      const n=notes[burstIdx];
+      burst(n.x,n.y,THEMES[theme].hue(n.t),n.vel);
+      lastNoteName=midiName(n.midi);lastNoteAt=n.t;burstIdx++;
+    }
+    const bp=ballPosAt(Math.max(0,t));
+    trail.push({x:bp.x,y:bp.y,t:Math.max(0,t)});
+    if(trail.length>26)trail.shift();
+    draw(Math.max(0,t));
+    if(t>=totalDur+0.4){stopAll(true);draw(totalDur);return;}
+    rafId=requestAnimationFrame(loop);
+  };
+  rafId=requestAnimationFrame(loop);
+}
+function startRecorder(){
+  try{
+    const stream=new MediaStream([
+      ...cv.captureStream(30).getVideoTracks(),
+      ...recDest.stream.getAudioTracks()
+    ]);
+    const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']
+      .find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
+    recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6000000}:undefined);
+    recChunks=[];
+    recorder.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data);};
+    recorder.onstop=()=>{
+      const blob=new Blob(recChunks,{type:'video/webm'});
+      const url=URL.createObjectURL(blob);
+      const v=$('preview');v.src=url;v.style.display='block';
+      const a=$('dlLink');a.href=url;a.style.display='block';
+      setStatus('Video ready hai! 🎬 Neeche se download karo ('+(blob.size/1048576).toFixed(1)+' MB)');
+    };
+    recorder.start(250);recording=true;
+  }catch(e){setStatus('Is browser me recording nahi ho payi: '+e.message);}
+}
+
+/* ---------- Load / controls ---------- */
+function loadNotes(res,label){
+  notes=res.notes;totalDur=res.total;buildPath();
+  particles=[];trail=[];burstIdx=0;draw(0);
+  setStatus(label+' — '+notes.length+' notes mile 🎵 Ab ▶️ Chalao dabao');
+}
+function reanalyze(){
+  if(!audioBuffer)return;
+  setStatus('Dhun pakad raha hu… 🔍');
+  setTimeout(async()=>{
+    const res=await analyze(audioBuffer,parseFloat($('startAt').value),parseFloat($('durSel').value),parseFloat($('sens').value),pc=>setStatus('Dhun pakad raha hu… '+pc+'% 🔍'));
+    if(!res.notes.length){setStatus('Notes nahi mile 😕 Sensitivity badhao ya gaane ka music wala hissa chuno.');notes=[];draw(0);return;}
+    loadNotes(res,'"'+fileName+'" ready');
+  },30);
+}
+$('file').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  fileName=f.name;ensureCtx();setStatus('Gaana load ho raha hai… ⏳');
+  try{
+    audioBuffer=await actx.decodeAudioData(await f.arrayBuffer());
+    const s=$('startAt');s.max=Math.max(0,Math.floor(audioBuffer.duration-5));s.value=0;$('startVal').textContent='0s';
+    reanalyze();
+  }catch(err){setStatus('Ye file khul nahi payi 😕 MP3/WAV/M4A try karo.');const b=$('errBox');b.style.display='block';b.textContent='😕 Ye gaana khul nahi paya. Dusra MP3/WAV/M4A try karo, ya Chrome me kholo.';}
+});
+$('demoBtn').onclick=()=>{audioBuffer=null;fileName='';loadNotes(demoNotes(),'Demo dhun ready');play(false);};
+$('playBtn').onclick=()=>playing?stopAll(false):play(false);
+$('stopBtn').onclick=()=>stopAll(false);
+$('recBtn').onclick=()=>play(true);
+$('modeSeg').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  mode=b.dataset.mode;
+  [...$('modeSeg').children].forEach(x=>x.classList.toggle('on',x===b));
+});
+let deb=null;const debRe=()=>{clearTimeout(deb);deb=setTimeout(reanalyze,350);};
+$('startAt').addEventListener('input',e=>{$('startVal').textContent=e.target.value+'s';debRe();});
+$('durSel').addEventListener('change',reanalyze);
+$('sens').addEventListener('input',e=>{$('sensVal').textContent=e.target.value;debRe();});
+$('speed').addEventListener('input',e=>{$('speedVal').textContent=parseFloat(e.target.value).toFixed(2).replace(/0$/,'')+'x';});
+$('themeSel').addEventListener('change',e=>{theme=e.target.value;if(!playing)draw(0);});
+$('titleText').addEventListener('input',()=>{if(!playing)draw(0);});
+
+/* ---------- Shuruaat ---------- */
+loadNotes(demoNotes(),'Demo dhun ready');
+setStatus('Demo dhun ready hai — ▶️ Chalao dabao, ya apna gaana upload karo 👇');
+
+/* ---------- Test mode (?test=1) ---------- */
+if(new URLSearchParams(location.search).has('test')){
+  (async()=>{
+    const sr=44100,mel=[60,64,67,72,67,64,65,69];
+    const off=new OfflineAudioContext(1,sr*4,sr);
+    mel.forEach((m,i)=>{
+      const o=off.createOscillator(),g=off.createGain();
+      o.type='triangle';o.frequency.value=midiFreq(m);
+      g.gain.setValueAtTime(0.0001,i*0.45);
+      g.gain.linearRampToValueAtTime(0.6,i*0.45+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001,i*0.45+0.42);
+      o.connect(g);g.connect(off.destination);o.start(i*0.45);o.stop(i*0.45+0.45);
+    });
+    const buf=await off.startRendering();
+    const res=await analyze(buf,0,4,50);
+    const got=res.notes.map(n=>n.midi);
+    const ok=mel.filter(m=>got.includes(m)).length;
+    $('testout').textContent=JSON.stringify({expected:mel,got,times:res.notes.map(n=>+n.t.toFixed(2)),matched:ok,total:res.notes.length});
+    document.title='TEST matched='+ok+'/'+mel.length+' notes='+res.notes.length;
+  })();
+}
+if(new URLSearchParams(location.search).has('play')){
+  setTimeout(()=>play(false),300);
+}
+</script>
+</body>
+</html>
