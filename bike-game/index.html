@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>80 Lakh Wali Bike — Traffic Cut Challenge</title>
-<meta name="game-version" content="3D-REBUILD-2026-12-28-v2">
+<meta name="game-version" content="3D-VISUAL-2026-12-28-v3">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#0b0e1a;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;color:#fff}
@@ -260,7 +260,14 @@ canvas{display:block}
 #levelResultLine{margin-top:10px;background:#151310;color:#ffd98a;border-radius:12px;padding:10px 13px;font-size:16px;font-weight:900}
 #levelsBtnResult{width:100%;margin-top:10px;padding:14px;border-radius:14px;border:2px solid #151310;background:transparent;color:#151310;font-size:16px;font-weight:900;cursor:pointer}
 </style>
-</head>
+<style>/* V3 HUD compact */
+#memoStack{top:58px!important;left:10px!important;right:auto!important;transform:none!important;width:166px!important}
+.memo-slip{padding:6px 8px 11px!important}.memo-slip h3{font-size:11px!important}.memo-slip .mrow{font-size:9px!important;line-height:1.3!important}
+.memo-slip .mpart{font-size:11px!important}.memo-slip .mtotal{font-size:11px!important}.memo-stamp{font-size:10px!important;bottom:10px!important}
+#damageWrap{display:block!important;left:10px;bottom:calc(252px + env(safe-area-inset-bottom));width:104px;background:rgba(8,8,12,.72);border-radius:12px;padding:6px 9px}
+#minimap{width:86px;height:122px}#speedo{width:92px;height:92px;bottom:calc(238px + env(safe-area-inset-bottom))}#speedo b{font-size:30px}
+#combo{top:150px;font-size:17px}#camBtn{font-size:14px!important;padding:7px 12px}
+</style></head>
 <body>
 <div id="game"></div>
 <div id="vignette"></div><div id="speedBlur"></div>
@@ -533,7 +540,7 @@ renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
 $('game').appendChild(renderer.domElement);
 scene=new THREE.Scene();scene.background=new THREE.Color(theme.sky);
 scene.fog=new THREE.Fog(theme.fog,48,195);
@@ -934,7 +941,7 @@ function buildBike(name){
 let bike=buildBike(store.get('name','')||'RIDER');scene.add(bike);
 
 /* ---------- traffic vehicles ---------- */
-const CAR_COLORS=[0xe53935,0x1e88e5,0xfdd835,0xffffff,0xff7043,0x8e24aa,0x26a69a,0x5d4037,0x90a4ae,0xec407a];
+const CAR_COLORS=[0x8a2f2b,0x2e4a62,0xb8a24a,0xd8dde2,0x9a5a44,0x4a3f5c,0x2f5f5a,0x5d4a3a,0x77828e,0x6e3a4a];
 function vehicleLights(g,w,y,zF,zR){[-1,1].forEach(s=>{
   if(qualityMode!=='smooth')g.add(box(.34,.16,.07,EM(0xfff6d8,theme.night?3:1.4),s*(w/2-.32),y,zF));
   g.add(box(.38,.18,.07,EM(0xff1744,3),s*(w/2-.32),y,zR))});
@@ -1245,7 +1252,7 @@ function showMemo(item,oldBill){
     memoTimer=setTimeout(()=>{if(gen!==memoGen)return;slip.classList.add('fly');
       const chip=$('billChip');chip.classList.remove('pulse');void chip.offsetWidth;chip.classList.add('pulse');
       animateBillCount(oldBill,item.total);
-      memoTimer=setTimeout(()=>{if(gen===memoGen){slip.remove();if(memoSlip===slip)memoSlip=null}},540)},2500);
+      memoTimer=setTimeout(()=>{if(gen===memoGen){slip.remove();if(memoSlip===slip)memoSlip=null}},540)},1650);
   };
   if(memoSlip&&memoSlip.isConnected){
     // Nayi takkar: purana bill turant Bill counter me ud jaye, phir naya print ho. Ek time par sirf 1 slip.
@@ -1695,26 +1702,29 @@ function animate(){
     wantPos.set(Math.sin(menuAngle)*5.4,1.65+Math.sin(t*.6)*.2,Math.cos(menuAngle)*5.4);
     wantLook.set(0,.88,0);wantFov=50;
     camPos.lerp(wantPos,Math.min(1,dt*3));camLook.lerp(wantLook,Math.min(1,dt*4));
-  }else if(camMode===0){ /* chase low */
+  }else if(camMode===0){ /* V3 chase: centred rear, elevated, whole bike+rider always in frame */
     const sf2=S.speed/252;
-    wantPos.set(S.px*.66-2.05-S.steer*.45+shx,2.25+shy,6.5-sf2*.5);
-    wantLook.set(S.px*.95+S.steer*.6,1.05,-22);
-    wantFov=62+sf2*11;
-    camPos.lerp(wantPos,Math.min(1,dt*5));camLook.lerp(wantLook,Math.min(1,dt*6.5));
-  }else if(camMode===1){ /* close cinematic: side-low, bike bada dikhe */
-    const sf2=S.speed/252,side=Math.sin(t*.22)>0?1:-1;
-    wantPos.set(S.px+side*3.1+shx,1.25+shy,2.6-sf2*.6);
-    wantLook.set(S.px+S.steer*.5,.95,-6);
-    wantFov=55+sf2*8;
-    camPos.lerp(wantPos,Math.min(1,dt*4));camLook.lerp(wantLook,Math.min(1,dt*6));
+    wantPos.set(S.px*.78-S.steer*.35+shx*.5,3.05+shy*.5,8.6+sf2*.7);
+    wantLook.set(S.px*.92+S.steer*.8,.95,-16);
+    wantFov=58+sf2*4;
+    camPos.lerp(wantPos,Math.min(1,dt*4.2));camLook.lerp(wantLook,Math.min(1,dt*5.5));
+  }else if(camMode===1){ /* V3 close chase: fixed slight offset, never swings through bike */
+    const sf2=S.speed/252;
+    wantPos.set(S.px*.88+.85-S.steer*.3+shx*.5,2.15+shy*.5,5.6+sf2*.4);
+    wantLook.set(S.px+S.steer*.7,.95,-10);
+    wantFov=56+sf2*4;
+    camPos.lerp(wantPos,Math.min(1,dt*4.2));camLook.lerp(wantLook,Math.min(1,dt*5.5));
   }else{ /* first-person rider / helmet view */
     const sf2=S.speed/252;
     wantPos.set(S.px-S.steer*.12+shx*.4,1.86+shy*.4,.82);
     wantLook.set(S.px+S.steer*2.2,1.02,-26);
-    wantFov=68+sf2*12;
+    wantFov=64+sf2*5;
     camPos.lerp(wantPos,Math.min(1,dt*14));camLook.lerp(wantLook,Math.min(1,dt*10));
   }
   if(bike.userData.rider)bike.userData.rider.visible=!(camMode===2&&S.mode!=='menu');
+  if(S.mode!=='menu'&&camMode!==2){camPos.z=Math.max(camPos.z,camMode===0?7.4:4.8);camPos.y=Math.max(camPos.y,camMode===0?2.6:1.85);
+    const _dx=camPos.x-S.px,_dz=camPos.z,_d=Math.hypot(_dx,_dz),_min=camMode===0?7.6:5.0;
+    if(_d<_min){const _k=_min/Math.max(_d,.001);camPos.x=S.px+_dx*_k;camPos.z=_dz*_k}}
   camera.position.copy(camPos);camera.lookAt(camLook);
   if(S.mode!=='menu')camera.rotation.z+=-S.steer*.03;
   if(Math.abs(camera.fov-wantFov)>.05){camera.fov+=(wantFov-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix()}
@@ -2048,7 +2058,7 @@ if(new URLSearchParams(location.search).has('levelselect'))setTimeout(openLevels
 <script>
 /* ===== 3D REBUILD v2 (28 Dec 2026): reference-style green superbike + modern city =====
    Procedural Three.js geometry only — no flat images for bike/vehicles/environment. */
-window.__GAME_VERSION='3D-REBUILD-2026-12-28-v2';
+window.__GAME_VERSION='3D-VISUAL-2026-12-28-v3';
 (()=>{try{
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 const greenPaint=new THREE.MeshPhysicalMaterial({color:0x00a83a,roughness:.26,metalness:.22,clearcoat:1,clearcoatRoughness:.14,envMapIntensity:.85});
@@ -2286,7 +2296,7 @@ spawnTraffic(); /* rebuild current traffic with detail pass */
 
 /* version badge + cockpit/blob follow */
 const badge=document.createElement('div');
-badge.textContent='3D v2 • GREEN SUPERBIKE';
+badge.textContent='3D v3 • CHASE CAM FIX';
 badge.style.cssText='position:fixed;left:10px;bottom:10px;z-index:9;pointer-events:none;'+
  'font:800 10px system-ui;color:#b6ffcb;background:rgba(4,26,14,.62);border:1px solid rgba(0,230,118,.55);'+
  'border-radius:99px;padding:4px 9px;letter-spacing:.6px';
@@ -2320,5 +2330,33 @@ const _camP=new URLSearchParams(location.search).get('cam');if(_camP!==null)setT
 console.log('[bike-game]',window.__GAME_VERSION,'visual rebuild active');
 }catch(e){console.error('[bike-game] 3D rebuild failed',e)}})();
 </script>
-</body>
+<script>/* V3 semi-realistic pass: muted materials, rider posture, street detail */
+window.__GAME_VERSION='3D-VISUAL-2026-12-28-v3';
+(()=>{try{
+renderer.toneMappingExposure=1.06;
+scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&o.material.isMeshStandardMaterial){
+  const c=o.material.color,hsl={};c.getHSL(hsl);
+  if(hsl.s>.45&&hsl.l>.18){c.setHSL(hsl.h,Math.max(.28,hsl.s*.62),hsl.l*.94)}
+  if(o.material.roughness!==undefined)o.material.roughness=Math.max(o.material.roughness,.34);
+}});
+const rider=bike.userData.rider;if(rider){rider.rotation.x=.06;rider.position.y=-.02;rider.position.z=.03}
+const body=bike.userData.body;
+/* extra bike detail: brake discs, fork guards, swingarm, seat cowl stripe, exhaust tip */
+[-1,1].forEach(sd=>{
+  body.add(box(.025,.5,.09,M(0x1a2029,.4,.6),sd*.16,.62,-1.02));
+  body.add(box(.03,.09,.78,M(0x232a35,.45,.65),sd*.17,.42,.58));
+  const stripe=box(.02,.05,.5,M(0xd7dde6,.3,.7),sd*.2,1.02,.62);stripe.rotation.x=.18;body.add(stripe);
+});
+const tip=cyl(.075,.09,.16,M(0xb9c4cf,.18,1),.3,.48,.98);tip.rotation.x=Math.PI/2.25;body.add(tip);
+/* streetlights glow heads + road edge reflectors (pooled recycle via signs array) */
+for(let i=0;i<16;i++){[-1,1].forEach(side=>{
+  const g=new THREE.Group();
+  g.add(cyl(.05,.07,5.6,M(0x3a434f,.55,.6),0,2.8,0));
+  const arm=box(1.5,.07,.07,M(0x3a434f,.55,.6),-side*.7,5.55,0);g.add(arm);
+  g.add(box(.5,.09,.22,EM(0xfff2cc,1.6),-side*1.35,5.5,0));
+  g.position.x=side*7.4;scene.add(g);signs.push({g,off:i*19+(side>0?9:0)});
+});}
+console.log('[bike-game]',window.__GAME_VERSION,'chase cam + semi-realistic pass active');
+}catch(e){console.error('[bike-game] V3 pass failed',e)}})();
+</script></body>
 </html>
