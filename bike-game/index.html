@@ -113,7 +113,7 @@ canvas{display:block}
 #progressBar{background:#ffd200}
 #progressTxt{display:none}
 #distTxt{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:11;font-weight:900;font-size:15px;text-shadow:0 2px 8px #000;background:rgba(8,8,12,.55);padding:4px 12px;border-radius:99px}
-#speedo{right:16px;bottom:calc(238px + env(safe-area-inset-bottom))}
+#speedo{right:14px;bottom:calc(232px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 38%,#232c42,#0a0f1e 72%);border:2px solid rgba(0,255,140,.65);border-radius:50%;width:104px;height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 28px rgba(0,0,0,.65),inset 0 0 24px rgba(0,230,118,.18)}
 #speedo b{font-size:34px}
 #damageWrap{display:none}
 #combo{top:170px}
@@ -239,6 +239,25 @@ canvas{display:block}
 #pedalBtns{right:10px;gap:10px}#brakeBtn{width:82px;height:82px}#raceBtn{width:96px;height:104px}
 .qBtn{flex:1;padding:11px 4px;border-radius:13px;border:1.5px solid rgba(255,255,255,.3);background:#1c2742;color:#cfe3ff;font-size:14px;font-weight:900;cursor:pointer}
 .qBtn.on{background:#00c853;color:#04150a;border-color:#69f0ae}
+/* ===== LEVELS ===== */
+#modeRow{display:flex;gap:8px;margin-top:12px}
+.modeBtn{flex:1;padding:14px 6px;border-radius:16px;border:2px solid rgba(255,210,0,.55);background:#1c2742;color:#ffd98a;font-size:16px;font-weight:900;cursor:pointer}
+.modeBtn.on{background:#ffd200;color:#231300;border-color:#ffd200}
+.modeBtn small{display:block;font-size:11.5px;font-weight:800;margin-top:2px;opacity:.85}
+#levelScreen{z-index:27;background:radial-gradient(ellipse at 50% 18%,rgba(0,120,60,.5),rgba(4,6,16,.94) 76%)}
+#levelScreen .card{max-height:94vh}
+#levelGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.levelCard{border:2px solid rgba(0,255,140,.45);background:linear-gradient(180deg,#1a2440,#10182c);color:#fff;border-radius:18px;padding:13px 10px;cursor:pointer;text-align:center;font-family:inherit}
+.levelCard b{font-size:21px;display:block}
+.levelCard .lvName{font-size:13px;font-weight:900;color:#8dffc4;line-height:1.3;min-height:34px}
+.levelCard .lvMeta{font-size:11.5px;font-weight:800;color:#cfe3ff;line-height:1.45}
+.levelCard .lvStars{font-size:17px;letter-spacing:2px;color:#ffd200;min-height:22px}
+.levelCard.sel{border-color:#ffd200;background:linear-gradient(180deg,#3a2b00,#1c1402);box-shadow:0 0 0 2px rgba(255,210,0,.35)}
+.levelCard.locked{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
+#levelSummary{font-size:14px;font-weight:900;color:#ffd98a;margin-top:6px}
+#nextLevelBtn{background:linear-gradient(180deg,#ffd200,#ff9100);color:#231300;box-shadow:0 6px 0 #9a5b00,0 14px 28px rgba(0,0,0,.35)}
+#levelResultLine{margin-top:10px;background:#151310;color:#ffd98a;border-radius:12px;padding:10px 13px;font-size:16px;font-weight:900}
+#levelsBtnResult{width:100%;margin-top:10px;padding:14px;border-radius:14px;border:2px solid #151310;background:transparent;color:#151310;font-size:16px;font-weight:900;cursor:pointer}
 </style>
 </head>
 <body>
@@ -280,7 +299,7 @@ canvas{display:block}
     <h1>80 LAKH WALI BIKE</h1>
     <h2>🚦 TRAFFIC CUT CHALLENGE 🚦</h2>
     <div class="priceTag">🏍️ Superbike keemat: ₹80,00,000</div>
-    <p>Full traffic ke beech se <b>1 KM</b> nikaalna hai!<br>
+    <p>12 levels me <b>600 m se 2 KM</b> tak traffic cut karo!<br>
     Kam jagah me <b style="color:#b6ff00">CUT</b> maaro = extra points 🔥<br>
     Thokar lagi to <b style="color:#ff6b6b">repair bill katega</b> 💸</p>
     <input id="nameInput" maxlength="12" placeholder="APNA NAAM LIKHO">
@@ -292,7 +311,11 @@ canvas{display:block}
       <button class="qBtn" data-q="high">✨ High</button>
     </div>
     <div style="font-size:11.5px;color:#8fa3c8;font-weight:700;margin-top:5px">Lag ho to Smooth rakho — game khud bhi quality adjust karta hai</div>
-    <button class="bigBtn" id="startBtn">▶ RACE SHURU KARO</button>
+    <div id="modeRow">
+      <button class="modeBtn on" id="levelsModeBtn">🏁 LEVELS<small id="levelsModeSub">Level 1 • 600 m</small></button>
+      <button class="modeBtn" id="dailyModeBtn">📅 DAILY CHALLENGE<small id="dailyModeSub">Roz naya traffic</small></button>
+    </div>
+    <button class="bigBtn" id="startBtn">▶ LEVEL 1 SHURU KARO</button>
     <button id="leaderBtnMenu">🏆 LEADERBOARD<small id="leaderTopLine">🏆 Abhi koi naam nahi — pehla naam tumhara ho sakta hai!</small></button>
     <div class="rules">
       <div><b>✂️</b>Close cut<br>+50 / +100 / +200</div>
@@ -310,6 +333,7 @@ canvas{display:block}
     <h1 id="resultTitle">Pahunch gaye, bas!</h1>
     <div id="resultTime"></div>
     <div id="riderLine">Rider: RIDER</div>
+    <div id="levelResultLine" class="hidden"></div>
     <div><span id="finalScore">0</span><span id="scoreSide">/ 1000</span></div>
     <p id="resultLine" style="margin-top:2px"></p>
     <div id="breakdown"></div>
@@ -327,9 +351,22 @@ canvas{display:block}
       <small>Yeh naam + city leaderboard, bill aur bike ki plate par dikhega. Poora naam ya phone number mat likho.</small>
     </div>
     <button id="leaderBtnResult">🏆 LEADERBOARD DEKHO<small id="leaderTopLineResult"></small></button>
+    <button class="bigBtn hidden" id="nextLevelBtn">▶ NEXT LEVEL</button>
     <button class="bigBtn" id="againBtn">Try again</button>
+    <button id="levelsBtnResult">🏁 LEVELS CHUNO</button>
     <button id="shareBtn">Share score</button>
     <div id="bestTxt" style="margin-top:12px;font-weight:700"></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="levelScreen">
+  <div class="card">
+    <div style="font-size:42px">🏁</div>
+    <h1>LEVELS</h1>
+    <div id="levelSummary"></div>
+    <p style="margin-top:6px">Level finish karo, agla level khulega.<br>Target score par ⭐⭐, usse upar ⭐⭐⭐!</p>
+    <div id="levelGrid"></div>
+    <button class="bigBtn" id="levelCloseBtn">← Wapas</button>
   </div>
 </div>
 
@@ -373,8 +410,24 @@ const THEMES=[
  {name:'Highway Sunset',icon:'🌇',sky:0x2a1a4a,fog:0x4a2a5a,sun:0xff9a3c,sunI:2.2,amb:.75,road:0x22252e,density:.96,rain:false,night:false},
  {name:'Raat Neon City',icon:'🌃',sky:0x05081a,fog:0x0a1030,sun:0x8fb7ff,sunI:.55,amb:.5,road:0x161a21,density:1,rain:false,night:true},
  {name:'Baarish Traffic',icon:'🌧️',sky:0x243447,fog:0x33475e,sun:0xcfe4ff,sunI:1.1,amb:.8,road:0x1b1f26,density:.92,rain:true,night:false},
- {name:'Subah Ka Traffic',icon:'🌅',sky:0x87b5d9,fog:0xb8cfe0,sun:0xffe3b3,sunI:2.5,amb:.95,road:0x272b33,density:.98,rain:false,night:false}
+ {name:'Dhundh Traffic',icon:'🌫️',sky:0x9fb4c4,fog:0xb8c8d4,sun:0xffffff,sunI:1.15,amb:.85,road:0x232830,density:.94,rain:false,night:false,foggy:true}
 ];
+/* LEVELS: distance, traffic density, traffic speed, bike top speed, target score, par time, theme index */
+const LEVELS=[
+ {name:'Pehli Ride',dist:600,density:.78,trafficKmh:34,topSpeed:190,target:450,par:28,theme:0},
+ {name:'Subah Ki Bheed',dist:750,density:.86,trafficKmh:36,topSpeed:205,target:500,par:34,theme:0},
+ {name:'Sunset Highway',dist:900,density:.92,trafficKmh:38,topSpeed:220,target:550,par:40,theme:1},
+ {name:'Neon Raat',dist:1000,density:.98,trafficKmh:40,topSpeed:235,target:600,par:45,theme:2},
+ {name:'Baarish Wala Cut',dist:1100,density:1.0,trafficKmh:42,topSpeed:240,target:625,par:48,theme:3},
+ {name:'Dhundh Me Race',dist:1200,density:1.04,trafficKmh:44,topSpeed:245,target:650,par:52,theme:4},
+ {name:'Shaam Ka Jam',dist:1300,density:1.08,trafficKmh:46,topSpeed:252,target:675,par:56,theme:1},
+ {name:'Midnight Traffic',dist:1400,density:1.12,trafficKmh:48,topSpeed:258,target:700,par:60,theme:2},
+ {name:'Toofani Baarish',dist:1550,density:1.16,trafficKmh:50,topSpeed:264,target:725,par:66,theme:3},
+ {name:'Andhi Dhundh',dist:1700,density:1.2,trafficKmh:52,topSpeed:270,target:750,par:72,theme:4},
+ {name:'Neon Toofaan',dist:1850,density:1.25,trafficKmh:54,topSpeed:276,target:775,par:78,theme:2},
+ {name:'Final 2 KM',dist:2000,density:1.3,trafficKmh:56,topSpeed:282,target:800,par:84,theme:3}
+];
+function starsFor(score,target,finished){if(!finished)return 0;return score>=target+150?3:score>=target?2:1}
 function dailyInfo(d){const rng=mulberry(dateSeed(d));const theme=THEMES[Math.floor(rng()*THEMES.length)];return{day:dayNumber(d),theme,seed:dateSeed(d)}}
 /* gapM = side gap in metres, speedKmh at pass */
 function cutPoints(gapM,speedKmh){
@@ -395,7 +448,7 @@ function finalScore(o){ // {finished,points,timeSec,damage}
   let s=0;
   if(o.finished)s+=250;
   s+=Math.min(450,o.points/3);
-  if(o.finished)s+=Math.max(0,Math.min(150,(45-o.timeSec)*7.5));
+  if(o.finished)s+=Math.max(0,Math.min(150,((o.parTime||45)-o.timeSec)*7.5));
   s+=Math.max(0,(100-o.damage))*1.5;
   return Math.round(Math.min(1000,s));
 }
@@ -407,12 +460,12 @@ const LINES={
   slow:['Arre bhai, ye superbike hai, cycle nahi! 🐢','Traffic ne tumhe overtake kar liya 😂'],
   wreck:['💥 Bike band! 80 lakh ka kabada ho gaya!','Mechanic bola — naya engine lagega bhai 😭']
 };
-window.__logic={cutPoints,comboMult,damageBill,damagePct,finalScore,earnings,dailyInfo,fmtRs};
+window.__logic={cutPoints,comboMult,damageBill,damagePct,finalScore,earnings,dailyInfo,fmtRs,LEVELS,THEMES,starsFor};
 </script>
 <script>
 /* ================= GAME ================= */
 const $=id=>document.getElementById(id);
-const info=dailyInfo(new Date()),theme=info.theme;
+const info=dailyInfo(new Date());let theme=info.theme;
 const store={get(k,d){try{const v=localStorage.getItem('trafficcut-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('trafficcut-'+k,JSON.stringify(v))}catch(e){}}};
 let best=store.get('best',0),streak=store.get('streak',0),lastDay=store.get('lastDay',''),muted=store.get('muted',false);
 const todayStr=new Date().toDateString();
@@ -439,6 +492,16 @@ function crashSound(big){if(!AC||muted)return;const s=AC.createBufferSource();s.
 function horn(){if(!AC||muted)return;[392,494].forEach(fr=>{const o=AC.createOscillator();o.type='square';o.frequency.value=fr;const g=AC.createGain();g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.35);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.36)})}
 function winSound(){if(!AC||muted)return;[523,659,784,1047].forEach((fr,i)=>{const o=AC.createOscillator();o.type='triangle';o.frequency.value=fr;const g=AC.createGain();const t=AC.currentTime+i*.13;g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.42)})}
 
+function brakeSound(){if(!AC||muted)return;const s=AC.createBufferSource();s.buffer=noiseBuf(.4);
+  const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=9;f.frequency.setValueAtTime(2400,AC.currentTime);
+  f.frequency.exponentialRampToValueAtTime(1500,AC.currentTime+.38);
+  const g=AC.createGain();g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.4);
+  s.connect(f);f.connect(g);g.connect(AC.destination);s.start()}
+function clickSound(){initAudio();if(!AC||muted)return;const o=AC.createOscillator();o.type='triangle';
+  o.frequency.setValueAtTime(880,AC.currentTime);o.frequency.exponentialRampToValueAtTime(520,AC.currentTime+.07);
+  const g=AC.createGain();g.gain.setValueAtTime(.14,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.09);
+  o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.1)}
+document.addEventListener('click',e=>{if(e.target.closest('button'))clickSound()},true);
 function printerSound(){if(!AC||muted)return;const t0=AC.currentTime;
   for(let i=0;i<14;i++){const s=AC.createBufferSource();s.buffer=noiseBuf(.03);
     const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=2200;
@@ -475,7 +538,7 @@ scene=new THREE.Scene();scene.background=new THREE.Color(theme.sky);
 scene.fog=new THREE.Fog(theme.fog,42,148);
 camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,330);
 camera.position.set(0,3.1,8);
-scene.add(new THREE.HemisphereLight(theme.night?0x93b8ff:0xdff2ff,0x2c3326,theme.amb));
+const hemiLight=new THREE.HemisphereLight(theme.night?0x93b8ff:0xdff2ff,0x2c3326,theme.amb);scene.add(hemiLight);
 const sun=new THREE.DirectionalLight(theme.sun,theme.sunI);
 sun.position.set(-28,42,-40);sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-0.0004;sun.shadow.normalBias=.03;
@@ -512,7 +575,7 @@ const ROAD_W=8.7,LANES=[-2.9,0,2.9]; /* exactly 3 gaadi chaudi road */
   g.fillStyle=gr;g.fillRect(0,0,16,256);
   const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
   const dome=new THREE.Mesh(new THREE.SphereGeometry(420,24,14),new THREE.MeshBasicMaterial({map:tex,side:THREE.BackSide,fog:false}));
-  dome.position.z=-160;scene.add(dome)})();
+  dome.position.z=-160;scene.add(dome);window.__skyDome=dome})();
 function asphaltTex(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
   g.fillStyle='#23262e';g.fillRect(0,0,256,256);
   for(let i=0;i<5200;i++){const v=18+Math.random()*46;g.fillStyle=`rgb(${v},${v+3},${v+9})`;g.fillRect(Math.random()*256,Math.random()*256,1.6,1.6)}
@@ -689,12 +752,13 @@ const distBoards=[];
 [250,500,750].forEach(m=>{const g=new THREE.Group();
   g.add(cyl(.07,.07,3,M(0x39424f,.5,.5),0,1.5,0));
   const b=new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.5),new THREE.MeshBasicMaterial({map:textTex([m+' m'],'#0d2f66','#ffffff',340,150,96),side:THREE.DoubleSide}));
-  b.position.y=3.4;g.add(b);g.position.x=ROAD_W/2+2.2;scene.add(g);distBoards.push({g,m})});
+  b.position.y=3.4;g.add(b);g.position.x=ROAD_W/2+2.2;scene.add(g);distBoards.push({g,m,b})});
 /* rain */
 let rain=null;
-if(theme.rain){const N=420,pos=new Float32Array(N*3);for(let i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*60;pos[i*3+1]=Math.random()*26;pos[i*3+2]=-Math.random()*90+8}
+function ensureRain(){if(rain)return rain;const N=420,pos=new Float32Array(N*3);for(let i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*60;pos[i*3+1]=Math.random()*26;pos[i*3+2]=-Math.random()*90+8}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  rain=new THREE.Points(geo,new THREE.PointsMaterial({color:0xaad4ff,size:.14,transparent:true,opacity:.75}));scene.add(rain)}
+  rain=new THREE.Points(geo,new THREE.PointsMaterial({color:0xaad4ff,size:.14,transparent:true,opacity:.75}));scene.add(rain);return rain}
+if(theme.rain)ensureRain();
 /* sparks */
 const SPARKS=80,sparkPos=new Float32Array(SPARKS*3),sparkVel=[];
 for(let i=0;i<SPARKS;i++){sparkPos[i*3+1]=-50;sparkVel.push({x:0,y:0,z:0,life:0})}
@@ -911,6 +975,33 @@ function buildVehicle(type,color){
     [-1,1].forEach(sd=>{g.add(box(.34,.18,.1,paint,sd*(w/2+.12),1.3,-.95));
       g.add(box(.08,.12,l*.62,M(0xd7dde6,.35,.7),sd*(w/2+.02),.48,.25))});
     wheels=carWheels(g,w,l,.42);vehicleLights(g,w,.82,-l/2-.02,l/2+.02);
+  }else if(type==='auto'){w=1.45;l=2.7;h=1.85; /* auto rickshaw */
+    const paint=new THREE.MeshStandardMaterial({color:0x1b8a3c,roughness:.42,metalness:.25,envMapIntensity:.55});
+    g.add(box(w,.72,l,paint,0,.68,.12));
+    g.add(box(w-.08,.62,.1,new THREE.MeshStandardMaterial({color:0x16222f,roughness:.15,metalness:.4,envMapIntensity:.7}),0,1.32,-l/2+.28));
+    const canopy=new THREE.Mesh(new THREE.CylinderGeometry(w*.52,w*.52,l*.72,14,1,false,0,Math.PI),M(0x1a1d24,.8,.05));
+    canopy.rotation.z=Math.PI/2;canopy.rotation.y=Math.PI/2;canopy.position.set(0,1.32,.3);g.add(canopy);
+    g.add(box(w-.1,.34,.08,M(0xffd200,.5,.15),0,.98,-l/2+.06));
+    g.add(box(.34,.22,.5,M(0x1a1d24,.7),0,.52,-l/2+.1));
+    const aw=[];const fw2=cyl(.27,.27,.16,M(0x14161a,.85),0,.27,-l/2+.32);fw2.rotation.z=Math.PI/2;g.add(fw2);aw.push(fw2);
+    [-1,1].forEach(sd=>{const rw2=cyl(.3,.3,.18,M(0x14161a,.85),sd*(w/2-.1),.3,l/2-.5);rw2.rotation.z=Math.PI/2;g.add(rw2);aw.push(rw2)});
+    wheels=aw;vehicleLights(g,w,.72,-l/2-.02,l/2+.02);
+  }else if(type==='motorcycle'){w=.78;l=2.15;h=1.5; /* traffic motorcycle + rider */
+    const paint=new THREE.MeshStandardMaterial({color,roughness:.35,metalness:.4,envMapIntensity:.6});
+    const mw=[];[-1,1].forEach(sz=>{const wh=new THREE.Mesh(new THREE.TorusGeometry(.3,.09,10,22),M(0x14161a,.88));
+      wh.rotation.y=Math.PI/2;wh.position.set(0,.32,sz*.78);g.add(wh);mw.push(wh)});
+    g.add(box(.34,.34,1.15,paint,0,.72,-.08));
+    g.add(box(.3,.16,.55,M(0x14161a,.75),0,.95,.42));
+    g.add(box(.36,.3,.42,paint,0,.92,-.62));
+    const bar2=cyl(.025,.025,.62,M(0x222831,.4,.7),0,1.06,-.72);bar2.rotation.z=Math.PI/2;g.add(bar2);
+    const torso2=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.4,5,12),M(0x37474f,.6,.1));
+    torso2.position.set(0,1.32,.18);torso2.rotation.x=.42;g.add(torso2);
+    const helm=new THREE.Mesh(new THREE.SphereGeometry(.21,16,12),new THREE.MeshPhysicalMaterial({color:0xf5f7fa,roughness:.15,metalness:.5,clearcoat:.8,envMapIntensity:1.2}));
+    helm.position.set(0,1.68,-.12);g.add(helm);
+    g.add(box(.3,.07,.05,EM(0x16222f,1),0,1.68,-.32));
+    [-1,1].forEach(sd=>{g.add(box(.13,.5,.15,M(0x263238,.65),sd*.24,.72,.28));
+      const arm=box(.11,.5,.12,M(0x37474f,.6),sd*.3,1.18,-.34);arm.rotation.x=-.7;g.add(arm)});
+    wheels=mw;vehicleLights(g,w,.74,-l/2-.02,l/2+.02);
   }else{ /* van — badi gaadi */w=2.22;l=5.7;h=2.42;
     const paint=new THREE.MeshStandardMaterial({color,roughness:.4,metalness:.3,envMapIntensity:.55});
     g.add(box(w,1.85,l,paint,0,1.28,0));
@@ -931,16 +1022,16 @@ function buildVehicle(type,color){
 </script>
 <script>
 /* ---------- state ---------- */
-const TRACK=1000;
+let TRACK=1000,MAX_SPEED=252,PAR_TIME=45,TARGET_SCORE=0;
 const S={mode:'menu',name:'',px:0,steer:0,steerIn:0,speed:0,dist:0,time:0,points:0,bill:0,damage:0,
   cuts:0,combo:0,bestCombo:0,lastCutT:-99,topSpeed:0,race:false,brake:false,shake:0,slowmo:0,finished:false,count:0,memos:[],billShown:0};
-let vehicles=[];
+let vehicles=[];let runDensity=1,runSeed=info.seed,runChangers=0;
 const CENTERS=[-2.9,0,2.9]; /* 3 lanes */
-const TRAFFIC_V=40/3.6; /* poora traffic ek flow me ~40 km/h */
+let TRAFFIC_V=40/3.6; /* traffic flow speed, level ke hisaab se badalta hai */
 let trafficRows=[];
 function spawnTraffic(){
   vehicles.forEach(v=>scene.remove(v.g));vehicles=[];trafficRows=[];
-  const rng=mulberry(info.seed*7+13);
+  const rng=mulberry((typeof runSeed==='number'?runSeed:info.seed)*7+13);
   function addVehicle(type,x,sPos,gapX,row){
     const color=CAR_COLORS[Math.floor(rng()*CAR_COLORS.length)];
     const g=buildVehicle(type,color);
@@ -955,18 +1046,18 @@ function spawnTraffic(){
   while(sPos<TRACK-45){
     const gapX=CENTERS[gapIdx];
     const occupied=[0,1,2].filter(c=>c!==gapIdx);
-    const breathing=(row%5===4); /* har 5vi row me sirf 1 gaadi, saans lene ki jagah */
+    const breatheEvery=runDensity<.9?4:runDensity<1.06?5:7;const breathing=(row%breatheEvery===breatheEvery-1); /* saans lene ki jagah */
     let longest=0;
     occupied.forEach((c,i)=>{
       if(breathing&&i===1)return;
       let type;
       const r=rng();
-      if(i===0&&r<.18)type=rng()<.5?'truck':'bus';
-      else if(r<.58)type='car';else if(r<.82)type='suv';else type='van';
+      if(i===0&&r<.14+runDensity*.06)type=rng()<.5?'truck':'bus';
+      else if(r<.46)type='car';else if(r<.62)type='suv';else if(r<.76)type='auto';else if(r<.88)type='motorcycle';else type='van';
       const v=addVehicle(type,CENTERS[c]+(rng()-.5)*.2,sPos+(rng()-.5)*1.6,gapX,row);
       longest=Math.max(longest,v.l);
     });
-    /* gap lane bilkul khaali — sirf car / badi gaadiyaan, koi traffic bike nahi */
+    /* gap lane bilkul khaali — cars, bus, truck, auto, motorcycle sab traffic me hain */
     /* gap corridor ki chaudaai (bike ke liye asli khuli jagah) */
     const rowVehicles=vehicles.filter(v=>v.row===row);
     let left=-ROAD_W/2,right=ROAD_W/2;
@@ -978,9 +1069,13 @@ function spawnTraffic(){
     const step=[-1,0,1,0,-1,1][Math.floor(rng()*6)];
     gapIdx=Math.max(0,Math.min(2,gapIdx+step));
     /* lambi gaadi (truck/bus) ke baad zyada space */
-    sPos+=longest>7?29+rng()*3:23+rng()*3.5;
+    sPos+=(longest>7?29+rng()*3:23+rng()*3.5)/runDensity;
     row++;
   }
+/* aage ke levels me kuch gaadiyaan indicator dekar lane badalti hain */
+  if(runChangers>0){let assigned=0;for(const v of vehicles){if(assigned>=runChangers)break;
+    if(v.s>220&&v.s<TRACK-160&&v.type!=='truck'&&v.type!=='bus'&&Math.abs(v.gapX-v.x)>1){
+      v.changer=true;v.changeTo=v.gapX;v.changeDir=Math.sign(v.gapX-v.x);assigned++}}}
 }
 /* density + no-steer simulation (testable, asli spawn data par) */
 function trafficStats(){
@@ -1344,8 +1439,11 @@ function showBoardName(){
   refreshLeaderButtons();
 }
 $('boardSaveBtn').onclick=()=>{
-  const nm=($('boardNameInput').value.trim()||'RIDER').toUpperCase().slice(0,14);
-  const city=$('boardCityInput').value.trim().slice(0,24);
+  const nm=cleanBoardText($('boardNameInput').value,14).toUpperCase();
+  const city=cleanBoardText($('boardCityInput').value,24);
+  if(nm.length<2){$('boardSubmitNote').textContent='⚠️ Naam kam se kam 2 akshar ka likho.';$('boardNameInput').focus();return}
+  if(city.length<2){$('boardSubmitNote').textContent='⚠️ City ka naam bhi likho (kam se kam 2 akshar).';$('boardCityInput').focus();return}
+  if(/\d{7,}/.test(nm+city)){$('boardSubmitNote').textContent='⚠️ Phone number mat likho — sirf naam aur city.';return}
   store.set('name',nm);store.set('city',city);S.name=nm;$('nameInput').value=nm;
   if(plateMesh){plateMesh.material.map.dispose();plateMesh.material.map=plateTexture(nm);plateMesh.material.needsUpdate=true}
   updateBoardEntryIdentity();showBoardName();
@@ -1366,19 +1464,20 @@ $('boardSaveBtn').onclick=()=>{
 function endRun(finished,wrecked){
   if(S.mode==='done')return;S.mode='done';S.finished=finished;
   if(engGain)engGain.gain.value=0;
-  const score=finalScore({finished,points:S.points,timeSec:S.time,damage:S.damage});
+  const score=finalScore({finished,points:S.points,timeSec:S.time,damage:S.damage,parTime:PAR_TIME});
   const earn=earnings({points:S.points,finished,bill:S.bill});
   if(score>best){best=score;store.set('best',best)}
+  const lvResult=(typeof recordLevelResult==='function')?recordLevelResult(score,finished):null;
   const line=wrecked?LINES.wreck[Math.floor(Math.random()*LINES.wreck.length)]
     :S.damage>45?LINES.damaged[Math.floor(Math.random()*LINES.damaged.length)]
     :finished&&S.time>38?LINES.slow[Math.floor(Math.random()*LINES.slow.length)]
     :LINES.finish[Math.floor(Math.random()*LINES.finish.length)];
   $('resultTitle').textContent=wrecked?'Bike band ho gayi!':finished?(score>=750?'Cut maar diya, ustad!':'Pahunch gaye, bas!'):'Thoda reh gaya!';
-  $('resultTime').textContent=finished?('1 KM poora kiya '+S.time.toFixed(1)+' seconds mein.'):('Sirf '+Math.min(TRACK,Math.floor(S.dist))+' m gaye, '+S.time.toFixed(1)+' seconds mein.');
+  $('resultTime').textContent=finished?((TRACK>=1000?(TRACK/1000)+' KM':TRACK+' m')+' poora kiya '+S.time.toFixed(1)+' seconds mein.'):('Sirf '+Math.min(TRACK,Math.floor(S.dist))+' m gaye, '+S.time.toFixed(1)+' seconds mein.');
   $('finalScore').textContent=score;
   $('resultLine').textContent=line;
   const bFinish=finished?250:0,bCut=Math.round(Math.min(450,S.points/3)),
-    bTime=finished?Math.round(Math.max(0,Math.min(150,(45-S.time)*7.5))):0,
+    bTime=finished?Math.round(Math.max(0,Math.min(150,(PAR_TIME-S.time)*7.5))):0,
     bClean=Math.round(Math.max(0,100-S.damage)*1.5);
   const bars=[['🏁 Finish',bFinish,250],['✂️ Cut points ('+S.cuts+' cuts)',bCut,450],['⏱️ Time',bTime,150],['🛡️ Saaf chalana',bClean,150]];
   $('breakdown').innerHTML=bars.map(b=>`<div class="breakRow"><span>${b[0]}</span><span class="breakBar"><i style="width:${Math.round(b[1]/b[2]*100)}%"></i></span><span class="breakPts">${b[1]}/${b[2]}</span></div>`).join('');
@@ -1395,7 +1494,7 @@ function endRun(finished,wrecked){
     ? S.memos.map(m=>`<div class="row memoItem"><span>${m.part}</span><span>${fmtRs(m.amount)}</span></div>`).join('')
     : `<div class="row memoItem"><span>Koi nuksan nahi — saaf chalaya!</span><span>₹0</span></div>`;
   $('receipt').innerHTML=
-    `<div class="row"><span><b>Rider: ${escHtml(riderName())}${riderCity()?' • '+escHtml(riderCity()):''}</b></span><span>Day ${info.day}</span></div><div class="dash"></div>`+
+    `<div class="row"><span><b>Rider: ${escHtml(riderName())}${riderCity()?' • '+escHtml(riderCity()):''}</b></span><span>${typeof runLabel==='function'?runLabel():'Day '+info.day}</span></div><div class="dash"></div>`+
     memoRows+
     `<div class="dash"></div>`+
     `<div class="row total"><span>Total</span><span style="color:#d32f2f">${S.bill>=100000?'₹'+(S.bill/100000).toFixed(1)+' lakh':fmtRs(S.bill)}</span></div>`+
@@ -1406,9 +1505,9 @@ function endRun(finished,wrecked){
     `<div class="row"><span>🏆 Net kamai</span><span>${fmtRs(earn)}</span></div>`+
     `<div class="row"><span>📏 ${Math.min(TRACK,Math.floor(S.dist))} m • ⏱️ ${S.time.toFixed(1)}s • 🚀 ${Math.round(S.topSpeed)} km/h</span><span>🔥 ${streak} din</span></div>`+
     ``;
-  $('bestTxt').innerHTML='Day '+info.day+' • '+info.theme.icon+' '+info.theme.name+' • 🔥 Streak '+streak+' din';
+  $('bestTxt').innerHTML=(typeof runLabel==='function'?runLabel():'Day '+info.day)+' • '+theme.icon+' '+theme.name+' • 🔥 Streak '+streak+' din';
 S.billShown=S.bill;
-  S._share=`🏍️ 80 Lakh Wali Bike — Traffic Cut Challenge Day ${info.day}\nRider: ${riderName()}${riderCity()?' • '+riderCity():''}\nScore: ${score}/1000 ⭐ Points: ${S.points} ✂️ Cuts: ${S.cuts}\nRepair bill: ${fmtRs(S.bill)} (${S.memos.length} memo) 💸 Kamai: ${fmtRs(earn)}\nTum kitna laoge? Aaj 1000 laa ke dikhao! 🔥`;
+  S._share=`🏍️ 80 Lakh Wali Bike — Traffic Cut Challenge ${typeof runLabel==='function'?runLabel():'Day '+info.day}\nRider: ${riderName()}${riderCity()?' • '+riderCity():''}\nScore: ${score}/1000 ⭐ Points: ${S.points} ✂️ Cuts: ${S.cuts}\nRepair bill: ${fmtRs(S.bill)} (${S.memos.length} memo) 💸 Kamai: ${fmtRs(earn)}\nTum kitna laoge? Aaj 1000 laa ke dikhao! 🔥`;
   setTimeout(()=>{$('resultScreen').classList.remove('hidden');if(finished&&!wrecked)winSound()},wrecked?900:500);
   updateHUD();
 }
@@ -1417,7 +1516,7 @@ $('shareBtn').onclick=async()=>{const t=S._share||'';
   else{try{await navigator.clipboard.writeText(t);$('shareBtn').textContent='✅ Copy ho gaya!'}catch(e){$('shareBtn').textContent='📲 Score Share Karo'}}};
 function startRace(){
   initAudio();if(AC&&AC.state==='suspended')AC.resume();
-  const name=($('nameInput').value.trim()||'RIDER').toUpperCase().slice(0,12);
+  const name=(cleanBoardText($('nameInput').value,12)||'RIDER').toUpperCase();
   store.set('name',name);
   $('startScreen').classList.add('hidden');$('resultScreen').classList.add('hidden');$('leaderScreen').classList.add('hidden');
   reset(name);
@@ -1431,7 +1530,7 @@ $('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')startRace()});
 const clock=new THREE.Clock();
 let menuAngle=0,hornCool=0,camMode=0;
 const camPos=new THREE.Vector3(4.8,1.7,4.8),camLook=new THREE.Vector3(0,.9,0);
-const CAM_NAMES=['🎥 Chase','🎥 Upar Se','🎥 Side Style'];
+const CAM_NAMES=['🎥 Chase Camera','🎥 Cinematic Close','🎥 Rider View (First Person)'];
 $('camBtn').onclick=()=>{camMode=(camMode+1)%3;popup(CAM_NAMES[camMode],'Camera badal gaya','#00e5ff')};
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='c')$('camBtn').onclick()});
 $('restartBtn').onclick=()=>{if(S.mode!=='menu')startRace()};
@@ -1482,10 +1581,10 @@ function animate(){
   if(S.mode==='run'){
     S.time+=dt;
     /* speed */
-    if(S.race)S.speed+= (S.speed<120?30:S.speed<210?21:13)*dt;
+    if(S.race)S.speed+= (S.speed<120?30:S.speed<210?21:13)*(MAX_SPEED/252)*dt;
     else S.speed-=13*dt;
-    if(S.brake)S.speed-=125*dt;
-    S.speed=Math.max(0,Math.min(252,S.speed));
+    if(S.brake){S.speed-=125*dt;if(S.speed>65&&(!S._brakeSndT||S.time-S._brakeSndT>.55)){S._brakeSndT=S.time;brakeSound()}}
+    S.speed=Math.max(0,Math.min(MAX_SPEED,S.speed));
     S.topSpeed=Math.max(S.topSpeed,S.speed);
     const ms=S.speed/3.6;
     S.dist+=ms*dt;
@@ -1544,9 +1643,13 @@ function animate(){
   /* bike transform */
   const body=bike.userData.body;
   bike.position.set(S.px,0,0);
-  body.rotation.z=-S.steer*(.18+Math.min(.4,S.speed/700));
+  body.rotation.z=-S.steer*(.2+Math.min(.42,S.speed/650));
   body.rotation.y=-S.steer*.22;
-  body.position.y=Math.sin(t*31)*.006*(S.speed/200);
+  const bump=Math.sin(S.dist*1.7)*.012+Math.sin(S.dist*4.3)*.006;
+  body.position.y=bump*Math.min(1,S.speed/120)+Math.sin(t*31)*.004*(S.speed/200);
+  const pitchT=S.brake&&S.speed>20?-.055:S.race&&S.speed>20?.03:0;
+  body.rotation.x+=((pitchT+bump*.35)-body.rotation.x)*Math.min(1,dt*6);
+  bike.userData.fw.rotation.y=S.steer*.32;
   const spin=S.speed/3.6*dt/.35;
   bike.userData.fw.rotation.x-=spin;bike.userData.rw.rotation.x-=spin;
   /* environment recycle */
@@ -1597,18 +1700,20 @@ function animate(){
     wantLook.set(S.px*.92+S.steer*.6,1.0,-20);
     wantFov=62+sf2*11;
     camPos.lerp(wantPos,Math.min(1,dt*5));camLook.lerp(wantLook,Math.min(1,dt*6.5));
-  }else if(camMode===1){ /* chase high */
+  }else if(camMode===1){ /* close cinematic: side-low, bike bada dikhe */
+    const sf2=S.speed/252,side=Math.sin(t*.22)>0?1:-1;
+    wantPos.set(S.px+side*3.1+shx,1.25+shy,2.6-sf2*.6);
+    wantLook.set(S.px+S.steer*.5,.95,-6);
+    wantFov=55+sf2*8;
+    camPos.lerp(wantPos,Math.min(1,dt*4));camLook.lerp(wantLook,Math.min(1,dt*6));
+  }else{ /* first-person rider / helmet view */
     const sf2=S.speed/252;
-    wantPos.set(S.px*.78-S.steer*.5+shx,3.7+shy,9.6);
-    wantLook.set(S.px*.95,0.7,-24);
-    wantFov=57+sf2*9;
-    camPos.lerp(wantPos,Math.min(1,dt*5));camLook.lerp(wantLook,Math.min(1,dt*6.5));
-  }else{ /* side-front cinematic */
-    wantPos.set(S.px+3.9+shx,1.45+shy,-4.6);
-    wantLook.set(S.px,.85,-1.2);
-    wantFov=52;
-    camPos.lerp(wantPos,Math.min(1,dt*6));camLook.lerp(wantLook,Math.min(1,dt*7));
+    wantPos.set(S.px-S.steer*.12+shx*.4,1.82+shy*.4,-.28);
+    wantLook.set(S.px+S.steer*2.2,1.15,-26);
+    wantFov=68+sf2*12;
+    camPos.lerp(wantPos,Math.min(1,dt*14));camLook.lerp(wantLook,Math.min(1,dt*10));
   }
+  if(bike.userData.rider)bike.userData.rider.visible=!(camMode===2&&S.mode!=='menu');
   camera.position.copy(camPos);camera.lookAt(camLook);
   if(S.mode!=='menu')camera.rotation.z+=-S.steer*.03;
   if(Math.abs(camera.fov-wantFov)>.05){camera.fov+=(wantFov-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix()}
@@ -1731,12 +1836,15 @@ function initGraphicsUpgrade(){
 }
 let smokeEmitT=0,frameEMA=16.7,slowT=0,fastT=0;
 function applyQuality(){
+  /* Smooth: halka pixel ratio, kam effects, shadow har 3rd frame. Balanced: beech. High: sab effects, shadow har frame. */
   renderer.setPixelRatio(targetPixelRatio());renderer.setSize(innerWidth,innerHeight);
+  renderer.shadowMap.enabled=adaptStep<3;
   const fx=qualityMode!=='smooth'||adaptStep===0;
   godRays.forEach(r=>{r.hide=!(fx&&qualityMode!=='smooth');if(r.hide)r.g.visible=false});
-  hazeSprites.forEach((m,i)=>{m.visible=adaptStep<2&&i<(qualityMode==='smooth'?1:3)});
-  blurStreaks.forEach(m=>{m.visible=adaptStep<3});
+  hazeSprites.forEach((m,i)=>{m.visible=adaptStep<2&&i<(qualityMode==='smooth'?1:qualityMode==='balanced'?2:3)});
+  blurStreaks.forEach(m=>{m.visible=qualityMode!=='smooth'&&adaptStep<2});
   speedLines.visible=adaptStep<3;
+  if(typeof flare!=='undefined')flare.visible=qualityMode!=='smooth'||adaptStep===0;
   document.querySelectorAll('.qBtn').forEach(b=>b.classList.toggle('on',b.dataset.q===qualityMode));
 }
 function setQualityMode(m){qualityMode=m;adaptStep=0;slowT=fastT=0;store.set('quality',m);applyQuality()}
@@ -1790,7 +1898,7 @@ function updateGraphics(dt,t){
 spawnTraffic();initGraphicsUpgrade();applyQuality();updateHUD();refreshLeaderButtons();showBoardName();animate();
 if(ONLINE_BOARD())fetchOnlineLeaderboard().catch(()=>{});
 $('loading').style.display='none';
-window.__game={S,showBoardName,leaderboardData,renderLeaderboard,openLeaderboard,ONLINE_BOARD,fetchOnlineLeaderboard,submitOnlineScore,capScore,get onlineCache(){return onlineCache},vehicles:()=>vehicles,trafficRows:()=>trafficRows,startRace,endRun,onCut,onHit,showMemo,damagePart,trafficStats,simulateNoSteer,simulateGapRider,spawnTraffic,setCam:m=>camMode=m,scene,renderer,quality:()=>({mode:qualityMode,adaptStep,pixelRatio:renderer.getPixelRatio(),frameEMA:+frameEMA.toFixed(1),shadow:renderer.shadowMap.type,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles}),setQualityMode};
+window.__game={S,LEVELS,starsFor,showBoardName,leaderboardData,renderLeaderboard,openLeaderboard,ONLINE_BOARD,fetchOnlineLeaderboard,submitOnlineScore,capScore,get onlineCache(){return onlineCache},vehicles:()=>vehicles,trafficRows:()=>trafficRows,startRace,endRun,onCut,onHit,showMemo,damagePart,trafficStats,simulateNoSteer,simulateGapRider,spawnTraffic,setCam:m=>camMode=m,scene,renderer,quality:()=>({mode:qualityMode,adaptStep,pixelRatio:renderer.getPixelRatio(),frameEMA:+frameEMA.toFixed(1),shadow:renderer.shadowMap.type,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles}),setQualityMode};
 if(new URLSearchParams(location.search).has('autotest')){
   const res={stats:trafficStats(),noSteer:simulateNoSteer(),gapRider:simulateGapRider(),
     logic:{cut:cutPoints(.2,180),bill:damageBill(true,.8),score:finalScore({finished:true,points:900,timeSec:30,damage:10})}};
@@ -1810,6 +1918,131 @@ if(demo){$('nameInput').value='AK RIDER';startRace();S.mode='run';$('countdown')
     let target=0,bestRel=1e9;
     for(const r of trafficRows){const rel=r.s-S.dist;if(rel>-2&&rel<bestRel){bestRel=rel;target=r.gapX}}
     S.steerIn=Math.max(-1,Math.min(1,(target-S.px)*.9))},100)}
+</script>
+
+<script>
+/* ================= LEVELS SYSTEM ================= */
+let runMode=store.get('runMode','levels');
+if(runMode!=='levels'&&runMode!=='daily')runMode='levels';
+let levelProgress=store.get('levelProgress',null);
+if(!levelProgress||typeof levelProgress!=='object')levelProgress={unlocked:1,stars:{},best:{}};
+levelProgress.unlocked=Math.max(1,Math.min(LEVELS.length,levelProgress.unlocked|0||1));
+levelProgress.stars=levelProgress.stars||{};levelProgress.best=levelProgress.best||{};
+let currentLevel=Math.max(1,Math.min(levelProgress.unlocked,store.get('currentLevel',1)|0||1));
+function saveLevelProgress(){store.set('levelProgress',levelProgress);store.set('currentLevel',currentLevel);store.set('runMode',runMode)}
+function runLabel(){return runMode==='levels'?('Level '+currentLevel+' — '+LEVELS[currentLevel-1].name):('Day '+info.day+' Challenge')}
+function totalStars(){return Object.values(levelProgress.stars).reduce((a,b)=>a+(b|0),0)}
+function applyTheme(t){
+  theme=t;
+  scene.background.set(t.sky);
+  scene.fog.color.set(t.fog);
+  scene.fog.near=t.foggy?10:t.night?34:t.rain?30:42;
+  scene.fog.far=t.foggy?74:t.night?136:t.rain?122:148;
+  sun.color.set(t.sun);sun.intensity=t.sunI;
+  hemiLight.color.set(t.night?0x93b8ff:0xdff2ff);hemiLight.intensity=t.amb;
+  road.material.roughness=t.rain?.3:.5;road.material.envMapIntensity=t.rain?1.0:.5;road.material.needsUpdate=true;
+  ground.material=M(t.night?0x14202a:t.foggy?0x4a5d52:0x3d5a3a,.95,0);
+  orb.material.color.set(t.night?0xf4f7ff:t.foggy?0xe8eef2:0xffb03a);
+  orb.position.set(t.night?55:-70,t.night?66:34,-320);flare.position.copy(orb.position);
+  flare.material.color.set(t.night?0xbcd6ff:0xffa63c);flare.material.opacity=t.foggy?.25:t.night?.5:.7;
+  if(window.__skyDome)window.__skyDome.material.color.set(t.night?0x2a3a66:t.foggy?0xd7e2ec:t.rain?0x8fa3b8:t===THEMES[1]?0xffc39a:0xffffff);
+  buildings.forEach(o=>{if(o.g.material&&o.g.material.emissiveIntensity!==undefined)o.g.material.emissiveIntensity=t.night?.6:t.rain?.25:.12});
+  if(t.rain)ensureRain();
+  if(rain)rain.visible=!!t.rain;
+  $('themeTxt').textContent=t.icon+' '+t.name;
+}
+function setArchAndBoards(){
+  const label='🏁 FINISH — '+(TRACK>=1000?(TRACK/1000)+' KM':TRACK+' m')+' 🏁';
+  archBoard.material.map.dispose();
+  archBoard.material.map=textTex([label],'#0a5c2a','#ffd98a',1024,150,72);
+  archBoard.material.needsUpdate=true;
+  distBoards.forEach((bd,i)=>{bd.m=Math.round(TRACK*(i+1)/4);
+    bd.b.material.map.dispose();
+    bd.b.material.map=textTex([bd.m+' m'],'#0d2f66','#ffffff',340,150,96);
+    bd.b.material.needsUpdate=true});
+}
+function applyRunConfig(){
+  if(runMode==='levels'){
+    const lv=LEVELS[currentLevel-1];
+    TRACK=lv.dist;MAX_SPEED=lv.topSpeed;PAR_TIME=lv.par;TARGET_SCORE=lv.target;
+    runDensity=lv.density*THEMES[lv.theme].density;TRAFFIC_V=lv.trafficKmh/3.6;
+    runSeed=9000+currentLevel*137;runChangers=currentLevel>=6?Math.min(10,currentLevel):0;
+    applyTheme(THEMES[lv.theme]);
+    $('dayTxt').textContent='LEVEL '+currentLevel+' / '+LEVELS.length;
+  }else{
+    TRACK=1000;MAX_SPEED=252;PAR_TIME=45;TARGET_SCORE=0;
+    runDensity=info.theme.density;TRAFFIC_V=40/3.6;runSeed=info.seed;runChangers=0;
+    applyTheme(info.theme);
+    $('dayTxt').textContent='DAY '+info.day+' CHALLENGE';
+  }
+  setArchAndBoards();saveLevelProgress();updateMenuMode();updateHUD();
+}
+function updateMenuMode(){
+  const lv=LEVELS[currentLevel-1];
+  $('levelsModeBtn').classList.toggle('on',runMode==='levels');
+  $('dailyModeBtn').classList.toggle('on',runMode==='daily');
+  $('levelsModeSub').textContent='Level '+currentLevel+' • '+lv.dist+' m • ⭐ '+totalStars()+'/'+(LEVELS.length*3);
+  $('dailyModeSub').textContent='Day '+info.day+' • '+info.theme.icon+' '+info.theme.name;
+  $('startBtn').textContent=runMode==='levels'?('▶ LEVEL '+currentLevel+' SHURU KARO'):('▶ DAILY CHALLENGE SHURU KARO');
+  $('dailyInfo').textContent=runMode==='levels'
+    ?('🏁 Level '+currentLevel+': '+lv.name+' • '+lv.dist+' m • 🎯 Target '+lv.target+' score • '+THEMES[lv.theme].icon+' '+THEMES[lv.theme].name)
+    :('📅 Day '+info.day+' • '+info.theme.icon+' '+info.theme.name+' • 🔥 Streak '+streak+' din'+(best?' • 🏆 Best '+best+'/1000':''));
+}
+function renderLevelGrid(){
+  $('levelSummary').textContent='⭐ Kul '+totalStars()+' / '+(LEVELS.length*3)+' stars • Level '+levelProgress.unlocked+' tak khula hai';
+  $('levelGrid').innerHTML=LEVELS.map((lv,i)=>{
+    const n=i+1,locked=n>levelProgress.unlocked,st=levelProgress.stars[n]|0,bst=levelProgress.best[n]|0;
+    return '<button class="levelCard'+(locked?' locked':'')+(n===currentLevel&&runMode==='levels'?' sel':'')+'" data-level="'+n+'" '+(locked?'disabled':'')+'>'
+      +'<b>'+(locked?'🔒 ':'')+'LEVEL '+n+'</b>'
+      +'<div class="lvName">'+THEMES[lv.theme].icon+' '+lv.name+'</div>'
+      +'<div class="lvStars">'+('⭐'.repeat(st)+'☆'.repeat(3-st))+'</div>'
+      +'<div class="lvMeta">'+lv.dist+' m • 🎯 '+lv.target+'<br>'+THEMES[lv.theme].name+(bst?'<br>🏆 Best '+bst:'')+'</div>'
+      +'</button>'}).join('');
+  document.querySelectorAll('.levelCard').forEach(c=>c.onclick=()=>{
+    const n=+c.dataset.level;if(n>levelProgress.unlocked)return;
+    runMode='levels';currentLevel=n;applyRunConfig();spawnTraffic();
+    $('levelScreen').classList.add('hidden');
+    popup('LEVEL '+n,LEVELS[n-1].name+' • '+LEVELS[n-1].dist+' m','#ffd200');
+  });
+}
+function openLevels(){renderLevelGrid();$('levelScreen').classList.remove('hidden')}
+function recordLevelResult(score,finished){
+  const line=$('levelResultLine'),nextBtn=$('nextLevelBtn');
+  if(runMode!=='levels'){line.classList.add('hidden');nextBtn.classList.add('hidden');return null}
+  const lv=LEVELS[currentLevel-1],st=starsFor(score,lv.target,finished);
+  const prevStars=levelProgress.stars[currentLevel]|0;
+  if(st>prevStars)levelProgress.stars[currentLevel]=st;
+  if(score>(levelProgress.best[currentLevel]|0))levelProgress.best[currentLevel]=score;
+  let unlockedNow=false;
+  if(finished&&currentLevel<LEVELS.length&&levelProgress.unlocked<currentLevel+1){
+    levelProgress.unlocked=currentLevel+1;unlockedNow=true}
+  saveLevelProgress();
+  line.classList.remove('hidden');
+  line.textContent=finished
+    ?('🏁 Level '+currentLevel+' complete! '+('⭐'.repeat(st)+'☆'.repeat(3-st))+' • 🎯 Target '+lv.target+(unlockedNow?' • 🔓 Level '+(currentLevel+1)+' khul gaya!':currentLevel>=LEVELS.length?' • 🏆 Saare levels complete!':''))
+    :('🏁 Level '+currentLevel+' adhoora raha — finish karo to '+(currentLevel<LEVELS.length?'Level '+(currentLevel+1)+' khulega':'jeet pakki')+' • 🎯 Target '+lv.target);
+  if(finished&&currentLevel<LEVELS.length){
+    nextBtn.classList.remove('hidden');
+    nextBtn.textContent='▶ NEXT LEVEL '+(currentLevel+1)+' — '+LEVELS[currentLevel].name;
+  }else nextBtn.classList.add('hidden');
+  return{stars:st,unlockedNow};
+}
+$('levelsModeBtn').onclick=openLevels;
+$('dailyModeBtn').onclick=()=>{runMode='daily';applyRunConfig();spawnTraffic();popup('📅 DAILY CHALLENGE','Day '+info.day+' • '+info.theme.name,'#00e5ff')};
+$('levelCloseBtn').onclick=()=>$('levelScreen').classList.add('hidden');
+$('levelsBtnResult').onclick=()=>{$('resultScreen').classList.add('hidden');openLevels()};
+$('nextLevelBtn').onclick=()=>{if(currentLevel<LEVELS.length){runMode='levels';currentLevel++;applyRunConfig();startRace()}};
+/* startRace har baar current mode/level config lagaye */
+const _startRaceOrig=startRace;
+startRace=function(){applyRunConfig();_startRaceOrig()};
+$('startBtn').onclick=startRace;$('againBtn').onclick=startRace;
+$('restartBtn').onclick=()=>{if(S.mode!=='menu')startRace()};
+/* initial mode restore */
+applyRunConfig();spawnTraffic();updateHUD();
+window.__levels={LEVELS,get progress(){return levelProgress},get mode(){return runMode},get current(){return currentLevel},
+  select(n){if(n>=1&&n<=levelProgress.unlocked){runMode='levels';currentLevel=n;applyRunConfig();spawnTraffic()}return currentLevel},
+  daily(){runMode='daily';applyRunConfig();spawnTraffic()},openLevels,starsFor};
+if(new URLSearchParams(location.search).has('levelselect'))setTimeout(openLevels,400);
 </script>
 </body>
 </html>
