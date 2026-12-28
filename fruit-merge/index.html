@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Fruit Merge Dhamaka 🍉</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; overflow:hidden; overscroll-behavior:none; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(120% 90% at 50% 0%, var(--bg1,#2b1055) 0%, var(--bg2,#160a2e) 55%, var(--bg3,#0b0518) 100%);
+    color:#fff; display:flex; flex-direction:column; align-items:center;
+    height:100dvh; user-select:none; -webkit-user-select:none; touch-action:none;
+  }
+  .glow { position:fixed; border-radius:50%; filter:blur(70px); opacity:.5; pointer-events:none; }
+  .g1 { width:260px;height:260px;background:var(--glow1,#ff2e88); top:-80px; left:-70px; }
+  .g2 { width:240px;height:240px;background:var(--glow2,#00c2ff); bottom:-70px; right:-60px; }
+  header { width:100%; max-width:440px; padding:8px 12px 2px; display:flex; align-items:center; gap:7px; z-index:2; }
+  h1 { font-size:18px; font-weight:900; flex:1; white-space:nowrap; line-height:1.05;
+    background:linear-gradient(90deg,#ffd93d,#ff2e88,#00c2ff);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .card { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18);
+    border-radius:13px; padding:4px 10px; text-align:center; min-width:58px; backdrop-filter:blur(8px); }
+  .card small { display:block; font-size:8.5px; letter-spacing:1.4px; color:#cdbcf5; font-weight:700; }
+  .card b { font-size:17px; line-height:1.1; }
+  .card.next b { font-size:19px; }
+  .iconbtn { width:38px;height:38px;border-radius:13px;border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.08); color:#fff; font-size:17px; cursor:pointer; flex:none; }
+  .iconbtn:active { transform:scale(.93); }
+  /* dusri row: streak / coins / level / menu buttons */
+  #bar2 { width:100%; max-width:440px; padding:4px 12px 2px; display:flex; gap:6px; align-items:center; z-index:2; }
+  .chip { background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.2); color:#fff;
+    border-radius:999px; padding:5px 10px; font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap; }
+  .chip:active { transform:scale(.95); }
+  .chip.hot { border-color:#ffd93d; box-shadow:0 0 10px rgba(255,217,61,.55); animation:pulse 1s infinite alternate; }
+  @keyframes pulse { from{transform:scale(1)} to{transform:scale(1.06)} }
+  #lvlWrap { flex:1; min-width:60px; }
+  #lvlTxt { font-size:10.5px; font-weight:800; color:#ffe9a8; white-space:nowrap; overflow:hidden; }
+  #lvlBar { height:6px; background:rgba(255,255,255,.15); border-radius:99px; margin-top:2px; overflow:hidden; }
+  #lvlFill { height:100%; width:0%; background:linear-gradient(90deg,#ffd93d,#ff2e88); border-radius:99px; transition:width .4s; }
+  #modeBanner { width:100%; max-width:440px; padding:2px 14px 0; font-size:12px; font-weight:800; color:#ffd93d; z-index:2; min-height:16px; text-align:center; }
+  #wrap { flex:1; width:100%; max-width:440px; display:flex; align-items:center; justify-content:center; z-index:1; min-height:0; }
+  canvas { display:block; touch-action:none; border-radius:18px; }
+  /* power-up bar */
+  #powers { width:100%; max-width:440px; padding:4px 12px 0; display:flex; gap:7px; z-index:2; }
+  .pow { flex:1; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.22); color:#fff;
+    border-radius:14px; padding:6px 2px 5px; font-size:11px; font-weight:800; cursor:pointer; text-align:center; line-height:1.25; }
+  .pow .ic { font-size:19px; display:block; }
+  .pow small { color:#ffd93d; font-size:10.5px; }
+  .pow:active { transform:scale(.95); }
+  .pow.armed { border-color:#ff5252; box-shadow:0 0 12px rgba(255,82,82,.8); }
+  .pow:disabled { opacity:.45; }
+  footer { width:100%; max-width:440px; padding:7px 12px calc(9px + env(safe-area-inset-bottom));
+    display:flex; gap:9px; align-items:center; z-index:2; }
+  #hint { flex:1; font-size:12.5px; color:#cdbcf5; font-weight:600; }
+  .btn { border:none; cursor:pointer; font-weight:800; font-size:14px; color:#fff;
+    padding:11px 16px; border-radius:999px; min-height:44px;
+    background:linear-gradient(90deg,#ff2e88,#7b2ff7,#00c2ff); box-shadow:0 6px 22px rgba(255,46,136,.45); }
+  .btn:active { transform:scale(.96); }
+  .btn.ghost { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.25); box-shadow:none; }
+  .btn:disabled { opacity:.45; }
+  /* toast */
+  #toast { position:fixed; top:14px; left:50%; transform:translate(-50%,-80px); z-index:20;
+    background:rgba(20,10,45,.95); border:1.5px solid #ffd93d; color:#fff; font-weight:800; font-size:14px;
+    padding:11px 18px; border-radius:16px; transition:transform .35s cubic-bezier(.2,1.6,.4,1); max-width:92vw; text-align:center;
+    box-shadow:0 10px 34px rgba(0,0,0,.55); pointer-events:none; }
+  #toast.show { transform:translate(-50%,0); }
+  /* game over + bottom sheet */
+  #over, #sheetWrap { position:fixed; inset:0; z-index:10; display:none; background:rgba(8,3,20,.62); backdrop-filter:blur(6px); }
+  #over { align-items:center; justify-content:center; padding:20px; }
+  #over.show { display:flex; }
+  #sheetWrap.show { display:block; }
+  .panel { width:100%; max-width:350px; text-align:center; padding:24px 20px;
+    background:rgba(30,16,62,.97); border:1px solid rgba(255,255,255,.22); border-radius:26px;
+    box-shadow:0 18px 50px rgba(0,0,0,.5); animation:pop .35s cubic-bezier(.2,1.6,.4,1); max-height:92dvh; overflow-y:auto; }
+  @keyframes pop { from { transform:scale(.7); opacity:0; } to { transform:scale(1); opacity:1; } }
+  .panel .big { font-size:48px; } .panel h2 { font-size:25px; font-weight:900; margin:5px 0 2px; }
+  .panel p { color:#cdbcf5; font-weight:600; margin-bottom:5px; font-size:14px; }
+  .panel .score { font-size:44px; font-weight:900; background:linear-gradient(90deg,#ffd93d,#ff2e88);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .panel .row { display:flex; gap:9px; margin-top:15px; } .panel .row .btn { flex:1; }
+  #newbest { color:#ffd93d; font-weight:800; min-height:20px; }
+  #nearMiss { color:#ffe9a8; font-weight:800; font-size:15px; }
+  #sheet { position:absolute; left:50%; transform:translateX(-50%); bottom:0; width:100%; max-width:440px;
+    max-height:82dvh; overflow-y:auto; background:rgba(26,14,56,.98); border:1px solid rgba(255,255,255,.22);
+    border-bottom:none; border-radius:26px 26px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+    animation:slideUp .3s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes slideUp { from { transform:translate(-50%,60px); opacity:0; } to { transform:translate(-50%,0); opacity:1; } }
+  #sheet h2 { font-size:20px; font-weight:900; margin-bottom:4px; }
+  #sheet .sub { color:#cdbcf5; font-size:13px; font-weight:600; margin-bottom:12px; }
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:10px 0 14px; }
+  .cal .day { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); border-radius:12px;
+    padding:8px 2px; text-align:center; font-size:10.5px; font-weight:800; line-height:1.35; }
+  .cal .day .ic { font-size:17px; display:block; }
+  .cal .day.done { background:rgba(255,217,61,.22); border-color:#ffd93d; }
+  .cal .day.today { border-color:#ff2e88; box-shadow:0 0 9px rgba(255,46,136,.7); }
+  .mission, .themeRow { display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.16); border-radius:16px; padding:11px 12px; margin-bottom:9px; text-align:left; }
+  .mission .info, .themeRow .info { flex:1; min-width:0; }
+  .mission b, .themeRow b { font-size:14px; } .mission small, .themeRow small { color:#cdbcf5; font-weight:700; font-size:12px; }
+  .mbar { height:8px; background:rgba(255,255,255,.15); border-radius:99px; margin-top:6px; overflow:hidden; }
+  .mfill { height:100%; background:linear-gradient(90deg,#00c2ff,#7b2ff7,#ff2e88); border-radius:99px; }
+  .claimBtn { border:none; cursor:pointer; font-weight:900; font-size:13px; color:#23103f; flex:none;
+    background:linear-gradient(90deg,#ffd93d,#ffb300); padding:10px 13px; border-radius:999px; }
+  .claimBtn:disabled { opacity:.4; }
+  .swatch { width:44px; height:44px; border-radius:13px; flex:none; border:2px solid rgba(255,255,255,.35); }
+  .closeBtn { width:100%; margin-top:6px; }
+</style>
+</head>
+<body>
+<div class="glow g1"></div><div class="glow g2"></div>
+<div id="toast"></div>
+
+<header>
+  <h1>🍉 Fruit Merge<br>Dhamaka</h1>
+  <div class="card"><small>SCORE</small><b id="score">0</b></div>
+  <div class="card"><small>BEST</small><b id="best">0</b></div>
+  <div class="card next"><small>NEXT</small><b id="next">🍇</b></div>
+  <button class="iconbtn" id="mute" aria-label="Sound on/off">🔊</button>
+</header>
+
+<div id="bar2">
+  <button class="chip" id="streakChip">🔥 1</button>
+  <button class="chip" id="coinChip">🪙 0</button>
+  <div id="lvlWrap"><div id="lvlTxt">Lv 1 · Naya Khiladi</div><div id="lvlBar"><div id="lvlFill"></div></div></div>
+  <button class="chip" id="challengeBtn">📅 Challenge</button>
+  <button class="chip" id="missionBtn">🎯 Mission</button>
+  <button class="chip" id="themeBtn">🎨</button>
+</div>
+<div id="modeBanner"></div>
+
+<div id="wrap"><canvas id="game"></canvas></div>
+
+<div id="powers">
+  <button class="pow" id="powBomb"><span class="ic">💣</span>Bomb<br><small id="powBombN"></small></button>
+  <button class="pow" id="powShake"><span class="ic">🫨</span>Hilao<br><small id="powShakeN"></small></button>
+  <button class="pow" id="powSwap"><span class="ic">🔀</span>Badlo<br><small id="powSwapN"></small></button>
+  <button class="pow" id="powUndo"><span class="ic">↩️</span>Undo<br><small id="powUndoN"></small></button>
+</div>
+
+<footer>
+  <div id="hint">👆 Ungli ghumao, chhodo — fruit girao!</div>
+  <button class="btn ghost" id="restart">↻ Naya</button>
+  <button class="btn" id="share">Share 📲</button>
+</footer>
+
+<div id="over">
+  <div class="panel">
+    <div class="big">🍉💥</div>
+    <h2 id="overTitle">Game Over!</h2>
+    <p id="overSub">Box bhar gaya bhai!</p>
+    <div class="score" id="finalScore">0</div>
+    <div id="newbest"></div>
+    <p id="nearMiss"></p>
+    <p id="finalBest"></p>
+    <div class="row">
+      <button class="btn ghost" id="share2">Score Share 📲</button>
+      <button class="btn" id="again">Phir se khelo ▶</button>
+    </div>
+    <div class="row"><button class="btn ghost" id="modeSwitch"></button></div>
+  </div>
+</div>
+
+<div id="sheetWrap"><div id="sheet"></div></div>
+
+<script>
+"use strict";
+// ================= PURE LOGIC (testable, DOM nahi) =================
+//PURE-START
+function dateKey(d) {
+  d = d || new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function prevDateKey(key) {
+  const p = key.split("-").map(Number);
+  const d = new Date(p[0], p[1]-1, p[2]); d.setDate(d.getDate()-1);
+  return dateKey(d);
+}
+function hashSeed(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function seededRand(seed) {           // mulberry32 — har jagah same sequence
+  let a = seed >>> 0;
+  return function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const SPAWN_BAG = [0,0,0,1,1,2,2,3];
+function dailySequence(key, n) {       // aaj ke challenge ki fruit line — sabke liye same
+  const rnd = seededRand(hashSeed("fmd-daily-" + key));
+  const out = [];
+  for (let i = 0; i < (n || 300); i++) out.push(SPAWN_BAG[(rnd() * SPAWN_BAG.length) | 0]);
+  return out;
+}
+function dailyTarget(key) {            // 1500–3500 ke beech, date se fix
+  const rnd = seededRand(hashSeed("fmd-target-" + key));
+  return 1500 + Math.round(rnd() * 20) * 100;
+}
+const STREAK_REWARDS = [               // 7-din calendar, badhta reward
+  { coins:30,  label:"30 sikke" },
+  { coins:50,  label:"50 sikke" },
+  { coins:0, power:"bomb",  label:"1 Bomb 💣" },
+  { coins:90,  label:"90 sikke" },
+  { coins:0, power:"shake", label:"1 Hilao 🫨" },
+  { coins:150, label:"150 sikke" },
+  { coins:250, power:"undo", label:"250 sikke + Undo ↩️" }
+];
+function streakUpdate(save, today) {   // save ko badalta hai, batata hai kya hua
+  if (!save.lastVisit) { save.streak = 1; save.lastVisit = today; return "first"; }
+  if (save.lastVisit === today) return "same";
+  if (save.lastVisit === prevDateKey(today)) { save.streak = (save.streak || 0) + 1; save.lastVisit = today; return "continued"; }
+  save.streak = 1; save.lastVisit = today; return "reset";
+}
+function streakRewardIndex(streak) { return ((Math.max(1, streak) - 1) % 7); }
+function canClaimStreak(save, today) { return save.lastClaim !== today; }
+const MISSION_POOL = [
+  { id:"merges15",  icon:"🍊", text:"Aaj 15 merge karo",            kind:"merges",   goal:15,  coins:40 },
+  { id:"merges30",  icon:"🍎", text:"Aaj 30 merge karo",            kind:"merges",   goal:30,  coins:70 },
+  { id:"merges50",  icon:"🥭", text:"Aaj 50 merge karo",            kind:"merges",   goal:50,  coins:120 },
+  { id:"ananas",    icon:"🍍", text:"Ananas banao",                 kind:"maxFruit", goal:5,   coins:60 },
+  { id:"tarbooz",   icon:"🍉", text:"Tarbooz banao",                kind:"maxFruit", goal:6,   coins:150 },
+  { id:"aam",       icon:"🥭", text:"Aam banao",                    kind:"maxFruit", goal:4,   coins:35 },
+  { id:"score400",  icon:"🎯", text:"Ek game me 1000 score",        kind:"score",    goal:1000, coins:50 },
+  { id:"score800",  icon:"🏆", text:"Ek game me 2500 score",        kind:"score",    goal:2500, coins:110 },
+  { id:"combo3",    icon:"⚡", text:"x3 Combo lagao",               kind:"combo",    goal:3,   coins:45 },
+  { id:"combo5",    icon:"🔥", text:"FEVER mode chalao (x5 combo)", kind:"combo",    goal:5,   coins:100 },
+  { id:"daily1",    icon:"📅", text:"Aaj ka Challenge khelo",       kind:"daily",    goal:1,   coins:40 },
+  { id:"coins20",   icon:"🪙", text:"Merge se 20 sikke kamao",      kind:"coins",    goal:20,  coins:30 }
+];
+function missionsForDate(key) {         // roz 3 alag mission, date se fix
+  const rnd = seededRand(hashSeed("fmd-missions-" + key));
+  const pool = MISSION_POOL.slice(), out = [];
+  while (out.length < 3 && pool.length) out.push(pool.splice((rnd() * pool.length) | 0, 1)[0]);
+  return out;
+}
+function comboMultiplier(combo) { return Math.max(1, Math.min(combo, 5)); }
+const RANKS = ["Naya Khiladi","Fruit Dost","Merge Master","Ananas Star","Tarbooz Hero","Combo King","Fruit Raja 👑"];
+function xpForLevel(lv) { return Math.round(120 * Math.pow(lv - 1, 1.6)); }
+function levelInfo(totalMerges, totalScore) {
+  const xp = totalMerges * 10 + Math.floor(totalScore / 10);
+  let lv = 1;
+  while (lv < 30 && xp >= xpForLevel(lv + 1)) lv++;
+  const cur = xpForLevel(lv), next = xpForLevel(lv + 1);
+  return { xp, level:lv, rank:RANKS[Math.min(RANKS.length - 1, Math.floor((lv - 1) / 2))],
+           progress: next > cur ? Math.min(1, (xp - cur) / (next - cur)) : 1, nextXp:next };
+}
+const POWER_PRICES = { bomb:60, shake:40, swap:25, undo:50 };
+function spendCoins(save, amount) {
+  if ((save.coins || 0) < amount) return false;
+  save.coins -= amount; return true;
+}
+function earnCoins(save, amount) { save.coins = (save.coins || 0) + amount; return save.coins; }
+//PURE-END
+
+// ---------- Fruit chain: chhota -> bada ----------
+const FRUITS = [
+  { name:"Angoor",        emoji:"🍇", r:16, c2:"#6a1b9a", pts:2   },
+  { name:"Nimbu",         emoji:"🍋", r:22, c2:"#f9a825", pts:4   },
+  { name:"Santra",        emoji:"🍊", r:30, c2:"#ef6c00", pts:8   },
+  { name:"Seb",           emoji:"🍎", r:38, c2:"#c62828", pts:16  },
+  { name:"Aam",           emoji:"🥭", r:47, c2:"#ff8f00", pts:32  },
+  { name:"Ananas",        emoji:"🍍", r:57, c2:"#9e9d24", pts:64  },
+  { name:"Tarbooz",       emoji:"🍉", r:69, c2:"#2e7d32", pts:128 },
+  { name:"Sunehra Tarbooz",emoji:"👑", r:82, c2:"#f57f17", pts:256 }
+];
+const W = 400, H = 620, WALL = 8, AIM_Y = 58, DANGER_Y = 128;
+const GRAV = 1900, DROP_WAIT = 0.45, OVER_TIME = 2.2;
+const COMBO_WINDOW = 2.6, FEVER_TIME = 8;
+
+const THEMES = [
+  { id:"neon",  name:"Neon Night",  price:0,    bg1:"#2b1055", bg2:"#160a2e", bg3:"#0b0518", glow1:"#ff2e88", glow2:"#00c2ff", box:"rgba(255,255,255,.07)", edge:"rgba(255,255,255,.28)" },
+  { id:"candy", name:"Candy Land 🍬", price:300,  bg1:"#5b1049", bg2:"#33082e", bg3:"#1c0418", glow1:"#ff6ec7", glow2:"#ffd93d", box:"rgba(255,182,213,.10)", edge:"rgba(255,182,213,.45)" },
+  { id:"jungle",name:"Jungle Bagh 🌴", price:600, bg1:"#0d3b1e", bg2:"#072416", bg3:"#03130a", glow1:"#2ecc71", glow2:"#f1c40f", box:"rgba(120,255,170,.08)", edge:"rgba(120,255,170,.4)" },
+  { id:"gold",  name:"Sunehra Mahal 👑", price:1200, bg1:"#4a3200", bg2:"#2b1d00", bg3:"#160e00", glow1:"#ffd93d", glow2:"#ff8f00", box:"rgba(255,217,61,.10)", edge:"rgba(255,217,61,.55)" }
+];
+
+// ---------- Save (localStorage) ----------
+const SAVE_KEY = "fmd-save-v2";
+function defaultSave() {
+  return { coins:50, powers:{ bomb:1, shake:1, swap:2, undo:1 },
+           streak:0, lastVisit:null, lastClaim:null,
+           totalMerges:0, totalScore:0, levelSeen:1,
+           themes:["neon"], theme:"neon",
+           dailyBest:{}, missionState:null };
+}
+let S = defaultSave();
+try { const raw = localStorage.getItem(SAVE_KEY); if (raw) S = Object.assign(defaultSave(), JSON.parse(raw)); } catch(e) {}
+S.powers = Object.assign({ bomb:0, shake:0, swap:0, undo:0 }, S.powers);
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e) {} }
+
+const today = dateKey();
+const streakWhat = streakUpdate(S, today);
+// aaj ke missions taiyaar karo (naya din = naye mission)
+if (!S.missionState || S.missionState.date !== today) {
+  S.missionState = { date:today, progress:{ merges:0, maxFruit:0, score:0, combo:0, daily:0, coins:0 }, claimed:{} };
+}
+save();
+
+let best = +(localStorage.getItem("fmd-best") || 0);
+let muted = localStorage.getItem("fmd-muted") === "1";
+
+// ---------- DOM ----------
+const $ = id => document.getElementById(id);
+const canvas = $("game"), ctx = canvas.getContext("2d");
+const scoreEl = $("score"), bestEl = $("best"), nextEl = $("next"), hintEl = $("hint");
+bestEl.textContent = best;
+$("mute").textContent = muted ? "🔇" : "🔊";
+
+let toastTimer = 0;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+// ---------- Game state ----------
+let fruits = [], particles = [], popups = [];
+let score = 0, aimX = W/2, aiming = false, cool = 0, over = false, dangerT = 0;
+let audio = null, lastTs = 0, scale = 1, shake = 0;
+let mode = "normal";                    // "normal" | "daily"
+let seq = [], seqIdx = 0;               // daily challenge ki fruit line
+let curType = 0, nextType = 0;
+let combo = 0, lastMergeAt = -99, feverUntil = 0, gameTime = 0;
+let bombArmed = false, undoSnap = null;
+let theme = THEMES.find(t => t.id === S.theme) || THEMES[0];
+
+function randType() { return SPAWN_BAG[(Math.random() * SPAWN_BAG.length) | 0]; }
+function drawNextType() {
+  if (mode === "daily") {
+    if (seqIdx >= seq.length) seq = seq.concat(dailySequence(today + "-x" + seqIdx, 200));
+    return seq[seqIdx++];
+  }
+  return randType();
+}
+function updateNext() { nextEl.textContent = FRUITS[nextType].emoji; }
+
+function applyTheme() {
+  theme = THEMES.find(t => t.id === S.theme) || THEMES[0];
+  const r = document.documentElement.style;
+  r.setProperty("--bg1", theme.bg1); r.setProperty("--bg2", theme.bg2); r.setProperty("--bg3", theme.bg3);
+  r.setProperty("--glow1", theme.glow1); r.setProperty("--glow2", theme.glow2);
+}
+function refreshBar() {
+  $("streakChip").textContent = "🔥 " + S.streak + " din";
+  $("streakChip").classList.toggle("hot", canClaimStreak(S, today));
+  $("coinChip").textContent = "🪙 " + S.coins;
+  const li = levelInfo(S.totalMerges, S.totalScore);
+  $("lvlTxt").textContent = "Lv " + li.level + " · " + li.rank;
+  $("lvlFill").style.width = Math.round(li.progress * 100) + "%";
+  const names = { bomb:"powBombN", shake:"powShakeN", swap:"powSwapN", undo:"powUndoN" };
+  for (const k in names) {
+    $(names[k]).textContent = S.powers[k] > 0 ? "x" + S.powers[k] : "🪙" + POWER_PRICES[k];
+  }
+  $("powBomb").classList.toggle("armed", bombArmed);
+  const claimable = missionsForDate(today).some(m =>
+    !S.missionState.claimed[m.id] && (S.missionState.progress[m.kind] || 0) >= m.goal);
+  $("missionBtn").classList.toggle("hot", claimable);
+  updateBanner();
+}
+function msToMidnight() {
+  const n = new Date(), m = new Date(n); m.setHours(24, 0, 0, 0);
+  return m - n;
+}
+function fmtCountdown() {
+  let s = Math.floor(msToMidnight() / 1000);
+  const h = Math.floor(s / 3600); s %= 3600;
+  return h + "h " + String(Math.floor(s / 60)).padStart(2, "0") + "m";
+}
+function updateBanner() {
+  const b = $("modeBanner");
+  if (mode === "daily") {
+    const db = S.dailyBest[today] || 0;
+    b.textContent = "📅 Aaj ka Challenge · Target " + dailyTarget(today) + " · Aaj ka best " + db + " · Naya challenge " + fmtCountdown() + " me";
+  } else {
+    b.textContent = "🎮 Normal Mode · 📅 Challenge me target " + dailyTarget(today) + " hai!";
+  }
+}
+setInterval(updateBanner, 30000);
+
+// ---------- Canvas size ----------
+function resize() {
+  const wrap = $("wrap");
+  scale = Math.min((wrap.clientWidth - 14) / W, (wrap.clientHeight - 6) / H);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.style.width = (W * scale) + "px"; canvas.style.height = (H * scale) + "px";
+  canvas.width = Math.round(W * scale * dpr); canvas.height = Math.round(H * scale * dpr);
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+}
+window.addEventListener("resize", resize);
+
+// ---------- Sound ----------
+function ensureAudio() {
+  if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} }
+  if (audio && audio.state === "suspended") audio.resume();
+}
+function beep(freq, dur, vol, type, delay) {
+  if (muted || !audio) return;
+  const t0 = audio.currentTime + (delay || 0);
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = type || "sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  o.connect(g).connect(audio.destination);
+  o.start(t0); o.stop(t0 + dur);
+}
+function fanfare() { [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.22, 0.1, "triangle", i * 0.09)); }
+
+// ---------- Missions / level hooks ----------
+function missionEvent(kind, value, isMax) {
+  const p = S.missionState.progress;
+  p[kind] = isMax ? Math.max(p[kind] || 0, value) : (p[kind] || 0) + value;
+  save(); refreshBar();
+}
+function checkLevelUp() {
+  const li = levelInfo(S.totalMerges, S.totalScore);
+  if (li.level > S.levelSeen) {
+    const reward = 50 * li.level;
+    S.levelSeen = li.level; earnCoins(S, reward); save();
+    toast("🎉 Level Up! Lv " + li.level + " · " + li.rank + " · +" + reward + " 🪙");
+    fanfare(); if (navigator.vibrate) navigator.vibrate([60, 40, 90]);
+    refreshBar();
+  }
+}
+
+// ---------- Game flow ----------
+function startGame(newMode) {
+  mode = newMode || mode;
+  fruits = []; particles = []; popups = [];
+  score = 0; over = false; dangerT = 0; cool = 0;
+  combo = 0; feverUntil = 0; bombArmed = false; undoSnap = null;
+  if (mode === "daily") { seq = dailySequence(today, 300); seqIdx = 0; }
+  curType = drawNextType(); nextType = drawNextType(); updateNext();
+  scoreEl.textContent = "0";
+  $("over").classList.remove("show");
+  hintEl.textContent = mode === "daily"
+    ? "📅 Challenge: " + dailyTarget(today) + " score ka target!"
+    : "👆 Ungli ghumao, chhodo — fruit girao!";
+  if (mode === "daily") missionEvent("daily", 1, true);
+  refreshBar();
+}
+function snapshot() {
+  return { fruits: fruits.map(f => Object.assign({}, f)), score,
+           curType, nextType, seqIdx, combo };
+}
+function drop() {
+  if (over || cool > 0) return;
+  undoSnap = snapshot();
+  const f = FRUITS[curType];
+  const x = clamp(aimX, WALL + f.r, W - WALL - f.r);
+  fruits.push(mkFruit(x, AIM_Y, curType, 60));
+  curType = nextType; nextType = drawNextType(); updateNext();
+  cool = DROP_WAIT;
+  beep(300, 0.08, 0.05, "triangle");
+  hintEl.textContent = "Same fruit takraye to bada fruit! Jaldi-jaldi merge = COMBO ⚡";
+}
+function mkFruit(x, y, type, vy) {
+  return { x, y, vx:0, vy:vy || 0, type, r:FRUITS[type].r,
+           age:0, pop:0, dead:false, angle:(Math.random()-.5)*.4, va:0 };
+}
+function gameOver() {
+  over = true;
+  const isBest = score > best;
+  if (isBest) { best = score; localStorage.setItem("fmd-best", best); bestEl.textContent = best; }
+  let near = "";
+  if (mode === "daily") {
+    const prevDaily = S.dailyBest[today] || 0;
+    if (score > prevDaily) { S.dailyBest[today] = score; save(); }
+    const target = dailyTarget(today);
+    near = score >= target
+      ? "🏆 Challenge target pura! " + score + "/" + target
+      : "Bas " + (target - score) + " point aur chahiye the target ke liye! 🎯";
+    $("overTitle").textContent = "📅 Challenge Khatam!";
+    $("modeSwitch").textContent = "🎮 Normal Mode khelo";
+  } else {
+    near = isBest ? "🏆 Naya Best Score banaya!"
+      : "Bas " + (best - score) + " point aur — Best " + best + " tod dete! 🔥";
+    $("overTitle").textContent = "Game Over!";
+    $("modeSwitch").textContent = "📅 Aaj ka Challenge khelo";
+  }
+  $("finalScore").textContent = score;
+  $("newbest").textContent = isBest && mode !== "daily" ? "🏆 Naya Best!" : "";
+  $("nearMiss").textContent = near;
+  $("finalBest").textContent = "Best " + best + " · 🔥 " + S.streak + " din streak · 🪙 " + S.coins +
+    " · Kal naya challenge " + fmtCountdown() + " me!";
+  $("over").classList.add("show");
+  beep(180, 0.5, 0.12, "sawtooth");
+  if (navigator.vibrate) navigator.vibrate([80, 60, 140]);
+  refreshBar();
+}
+function shareScore() {
+  let text;
+  if (mode === "daily") {
+    text = "📅 Fruit Merge Dhamaka — Aaj ka Challenge (" + today + ") me mera score: " + score +
+           " / Target " + dailyTarget(today) + " 🍉 🔥 " + S.streak +
+           " din ki streak! Wahi fruit line tumhe bhi milegi — hara sakte ho? 😎";
+  } else {
+    text = "🍉 Fruit Merge Dhamaka me mera score: " + score + " (Best: " + best +
+           ") 🔥 " + S.streak + " din streak! Kya tum mujhe hara sakte ho? 😎";
+  }
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+}
+
+// ---------- Physics (pehle jaisi) ----------
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function step(dt) {
+  gameTime += dt;
+  const sub = 3, sdt = dt / sub;
+  for (let s = 0; s < sub; s++) {
+    for (const f of fruits) {
+      f.vy += GRAV * sdt;
+      f.x += f.vx * sdt; f.y += f.vy * sdt;
+      f.angle += f.va * sdt; f.va *= 0.98;
+      if (f.x < WALL + f.r) { f.x = WALL + f.r; f.vx = Math.abs(f.vx) * 0.25; }
+      if (f.x > W - WALL - f.r) { f.x = W - WALL - f.r; f.vx = -Math.abs(f.vx) * 0.25; }
+      if (f.y > H - WALL - f.r) {
+        f.y = H - WALL - f.r;
+        f.vy = -Math.abs(f.vy) * 0.18;
+        if (Math.abs(f.vy) < 40) f.vy = 0;
+        f.vx *= 0.92;
+      }
+      if (f.y < f.r) { f.y = f.r; f.vy = Math.abs(f.vy) * 0.2; }
+    }
+    for (let i = 0; i < fruits.length; i++) {
+      for (let j = i + 1; j < fruits.length; j++) {
+        const a = fruits[i], b = fruits[j];
+        if (a.dead || b.dead) continue;
+        let dx = b.x - a.x, dy = b.y - a.y;
+        const min = a.r + b.r;
+        let d2 = dx*dx + dy*dy;
+        if (d2 >= min*min) continue;
+        if (d2 < 0.01) { dx = (Math.random()-.5); dy = -1; d2 = dx*dx + dy*dy; }
+        const d = Math.sqrt(d2), nx = dx/d, ny = dy/d, overlap = min - d;
+        if (a.type === b.type && a.age > 0.12 && b.age > 0.12) { merge(a, b); continue; }
+        const ma = a.r*a.r, mb = b.r*b.r, tot = ma + mb;
+        a.x -= nx * overlap * (mb/tot); a.y -= ny * overlap * (mb/tot);
+        b.x += nx * overlap * (ma/tot); b.y += ny * overlap * (ma/tot);
+        const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+        const vn = rvx*nx + rvy*ny;
+        if (vn < 0) {
+          const imp = -(1.15) * vn / (1/ma + 1/mb);
+          a.vx -= imp*nx/ma; a.vy -= imp*ny/ma;
+          b.vx += imp*nx/mb; b.vy += imp*ny/mb;
+          a.va += (Math.random()-.5) * 0.6; b.va += (Math.random()-.5) * 0.6;
+        }
+      }
+    }
+    for (const f of fruits) {
+      f.x = clamp(f.x, WALL + f.r, W - WALL - f.r);
+      if (f.y > H - WALL - f.r) f.y = H - WALL - f.r;
+    }
+  }
+  fruits = fruits.filter(f => !f.dead);
+  for (const f of fruits) { f.age += dt; if (f.pop > 0) f.pop = Math.max(0, f.pop - dt*3.2); }
+  let danger = false;
+  for (const f of fruits) if (f.age > 1 && f.y - f.r < DANGER_Y) { danger = true; break; }
+  dangerT = danger ? dangerT + dt : Math.max(0, dangerT - dt*2);
+  if (dangerT >= OVER_TIME && !over) gameOver();
+}
+
+function nowSec() { return gameTime; }  // game-time: combo/fever isi se chalte hain
+function merge(a, b) {
+  a.dead = b.dead = true;
+  const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  const nt = a.type + 1;
+  burst(mx, my, FRUITS[a.type].c2, 10 + a.type * 3);
+  // --- combo / fever ---
+  const t = nowSec();
+  combo = (t - lastMergeAt <= COMBO_WINDOW) ? combo + 1 : 1;
+  lastMergeAt = t;
+  const mult = comboMultiplier(combo);
+  let fever = t < feverUntil;
+  if (combo >= 5 && !fever) {
+    feverUntil = t + FEVER_TIME; fever = true;
+    toast("🔥 FEVER MODE! " + FEVER_TIME + " second double points!");
+    fanfare(); if (navigator.vibrate) navigator.vibrate([50, 30, 50, 30, 90]);
+  }
+  const totalMult = mult * (fever ? 2 : 1);
+  // --- coins + stats + missions ---
+  const coinGain = 1 + a.type;
+  earnCoins(S, coinGain);
+  S.totalMerges++; 
+  missionEvent("merges", 1);
+  missionEvent("coins", coinGain);
+  missionEvent("combo", combo, true);
+  if (nt < FRUITS.length) missionEvent("maxFruit", nt, true);
+  save();
+  if (nt >= FRUITS.length) {
+    const pts = 500 * totalMult;
+    addScore(pts, mx, my, "👑 +" + pts + (totalMult > 1 ? " x" + totalMult : ""));
+    S.totalScore += pts; save(); checkLevelUp();
+    shake = 10; beep(880, 0.35, 0.14); beep(1320, 0.4, 0.1);
+    if (navigator.vibrate) navigator.vibrate(120);
+    refreshBar(); return;
+  }
+  const nf = mkFruit(mx, my, nt, -120);
+  nf.pop = 1; nf.age = 0.15;
+  fruits.push(nf);
+  const pts = FRUITS[nt].pts * totalMult;
+  addScore(pts, mx, my - nf.r,
+    "+" + pts + (combo >= 2 ? "  ⚡x" + mult : "") + (fever ? " 🔥" : ""));
+  S.totalScore += pts; save(); checkLevelUp();
+  beep(420 + nt * 90 + combo * 40, 0.16, 0.11);
+  if (nt >= 5) { shake = Math.max(shake, 4); if (navigator.vibrate) navigator.vibrate(35); }
+  refreshBar();
+}
+function addScore(pts, x, y, label) {
+  score += pts; scoreEl.textContent = score;
+  popups.push({ x, y, text:label, t:0 });
+  missionEvent("score", score, true);
+}
+function burst(x, y, color, n) {
+  for (let i = 0; i < n; i++) {
+    const ang = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 220;
+    particles.push({ x, y, vx:Math.cos(ang)*sp, vy:Math.sin(ang)*sp - 80,
+                     t:0, life:.45 + Math.random()*.35, color, r:2 + Math.random()*3.5 });
+  }
+}
+
+// ---------- Power-ups ----------
+function usePower(kind) {
+  ensureAudio();
+  if (over) { toast("Pehle naya game shuru karo ▶"); return false; }
+  if (S.powers[kind] > 0) { S.powers[kind]--; }
+  else if (!spendCoins(S, POWER_PRICES[kind])) {
+    toast("🪙 Sikke kam hain! " + POWER_PRICES[kind] + " chahiye — merge/mission se kamao");
+    beep(160, 0.2, 0.1, "square"); return false;
+  }
+  save(); refreshBar(); return true;
+}
+$("powBomb").addEventListener("click", () => {
+  if (bombArmed) { bombArmed = false; refreshBar(); return; }
+  if (!fruits.length) { toast("Box khaali hai, bomb kis par? 😅"); return; }
+  bombArmed = true; refreshBar();
+  hintEl.textContent = "💣 Jis fruit ko udana hai, use tap karo!";
+  toast("💣 Bomb taiyaar — fruit tap karo!");
+});
+$("powShake").addEventListener("click", () => {
+  if (!fruits.length) { toast("Box khaali hai 😅"); return; }
+  if (!usePower("shake")) return;
+  for (const f of fruits) { f.vx += (Math.random() - .5) * 340; f.vy -= 130 + Math.random() * 160; f.va += (Math.random() - .5) * 3; }
+  shake = 14; beep(90, 0.35, 0.16, "sawtooth");
+  if (navigator.vibrate) navigator.vibrate(90);
+  toast("🫨 Box hila diya — fruit set ho jayenge!");
+});
+$("powSwap").addEventListener("click", () => {
+  if (!usePower("swap")) return;
+  const t = curType; curType = nextType; nextType = t; updateNext();
+  beep(700, 0.12, 0.09, "triangle");
+  toast("🔀 Fruit badal diya: ab " + FRUITS[curType].emoji + " " + FRUITS[curType].name);
+});
+$("powUndo").addEventListener("click", () => {
+  if (!undoSnap) { toast("Undo ke liye pehle ek fruit girao ↩️"); return; }
+  if (!usePower("undo")) return;
+  fruits = undoSnap.fruits; score = undoSnap.score; scoreEl.textContent = score;
+  curType = undoSnap.curType; nextType = undoSnap.nextType; seqIdx = undoSnap.seqIdx;
+  combo = undoSnap.combo; undoSnap = null; dangerT = 0; cool = 0;
+  updateNext(); beep(500, 0.15, 0.09, "triangle");
+  toast("↩️ Last drop wapas le liya!");
+});
+function blastAt(x, y) {
+  if (!usePower("bomb")) { bombArmed = false; refreshBar(); return; }
+  bombArmed = false;
+  const R = 115;
+  let killed = 0;
+  for (const f of fruits) {
+    const d = Math.hypot(f.x - x, f.y - y);
+    if (d < R + f.r * 0.4) { f.dead = true; killed++; burst(f.x, f.y, "#ffb300", 12); }
+    else if (d < R + 90) { const a = Math.atan2(f.y - y, f.x - x); f.vx += Math.cos(a) * 260; f.vy += Math.sin(a) * 260 - 120; }
+  }
+  fruits = fruits.filter(f => !f.dead);
+  shake = 16; dangerT = 0;
+  beep(70, 0.45, 0.2, "sawtooth"); beep(1200, 0.18, 0.08, "square", 0.03);
+  if (navigator.vibrate) navigator.vibrate([90, 40, 120]);
+  toast("💥 DHAMAKA! " + killed + " fruit ude!");
+  hintEl.textContent = "👆 Ungli ghumao, chhodo — fruit girao!";
+  refreshBar();
+}
+
+// ---------- Drawing ----------
+function drawFruit(x, y, type, pop, angle, alpha) {
+  const f = FRUITS[type];
+  const s = 1 + (pop || 0) * 0.28 * Math.sin(Math.min(1, 1-(pop||0)) * Math.PI);
+  ctx.save();
+  ctx.globalAlpha = alpha == null ? 1 : alpha;
+  ctx.translate(x, y); ctx.rotate(angle || 0); ctx.scale(s, s);
+  // Koi round shape/background nahi — fruit apne original shape me hi dikhega
+  ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if (type === FRUITS.length - 1) {
+    ctx.font = (f.r * 1.9) + "px system-ui, 'Segoe UI Emoji', sans-serif";
+    ctx.fillText("🍉", 0, f.r * 0.08);
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.font = (f.r * 0.72) + "px system-ui, 'Segoe UI Emoji', sans-serif";
+    ctx.fillText("👑", 0, -f.r * 0.78);
+  } else {
+    ctx.font = (f.r * 1.9) + "px system-ui, 'Segoe UI Emoji', sans-serif";
+    ctx.fillText(f.emoji, 0, f.r * 0.05);
+  }
+  ctx.restore();
+}
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  if (shake > 0) { ctx.translate((Math.random()-.5)*shake, (Math.random()-.5)*shake); shake *= 0.86; if (shake < .3) shake = 0; }
+  const fever = nowSec() < feverUntil;
+  // box (theme ke rang me)
+  ctx.fillStyle = theme.box;
+  roundRect(WALL-4, 6, W-(WALL-4)*2, H-10, 16); ctx.fill();
+  ctx.lineWidth = fever ? 4 : 2;
+  ctx.strokeStyle = fever
+    ? "rgba(255,190,40," + (0.7 + 0.3 * Math.sin(performance.now()/80)) + ")"
+    : theme.edge;
+  if (fever) { ctx.shadowColor = "#ffb300"; ctx.shadowBlur = 22; }
+  roundRect(WALL-4, 6, W-(WALL-4)*2, H-10, 16); ctx.stroke();
+  ctx.shadowBlur = 0;
+  if (fever) {
+    ctx.fillStyle = "#ffd93d"; ctx.font = "900 19px system-ui"; ctx.textAlign = "center";
+    ctx.fillText("🔥 FEVER x2 🔥 " + Math.ceil(feverUntil - nowSec()) + "s", W/2, 34);
+  } else if (combo >= 2 && nowSec() - lastMergeAt <= COMBO_WINDOW) {
+    ctx.fillStyle = "#ffe9a8"; ctx.font = "900 17px system-ui"; ctx.textAlign = "center";
+    ctx.fillText("⚡ COMBO x" + comboMultiplier(combo), W/2, 34);
+  }
+  // danger line
+  const hot = dangerT > 0.15;
+  ctx.save();
+  ctx.setLineDash([8, 7]);
+  ctx.strokeStyle = hot ? "rgba(255,60,60," + (0.55 + 0.45*Math.sin(performance.now()/90)) + ")"
+                        : "rgba(255,120,120,.4)";
+  ctx.lineWidth = hot ? 3 : 2;
+  ctx.beginPath(); ctx.moveTo(WALL, DANGER_Y); ctx.lineTo(W-WALL, DANGER_Y); ctx.stroke();
+  ctx.restore();
+  if (hot && !over) {
+    ctx.fillStyle = "#ff5252"; ctx.font = "800 15px system-ui"; ctx.textAlign = "center";
+    ctx.fillText("⚠️ Line ke neeche rakho! " + Math.max(0, OVER_TIME-dangerT).toFixed(1), W/2, DANGER_Y - 10);
+  }
+  if (!over && cool <= 0 && !bombArmed) {
+    const f = FRUITS[curType];
+    const x = clamp(aimX, WALL + f.r, W - WALL - f.r);
+    ctx.save();
+    ctx.setLineDash([4, 9]); ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, AIM_Y + f.r + 4); ctx.lineTo(x, H - WALL); ctx.stroke();
+    ctx.restore();
+    drawFruit(x, AIM_Y + Math.sin(performance.now()/280)*3, curType, 0, 0, aiming ? 1 : 0.92);
+  }
+  for (const f of fruits) drawFruit(f.x, f.y, f.type, f.pop, f.angle);
+  if (bombArmed) {
+    ctx.fillStyle = "rgba(255,60,60,.92)"; ctx.font = "900 17px system-ui"; ctx.textAlign = "center";
+    ctx.fillText("💣 Fruit tap karo — DHAMAKA!", W/2, 34);
+  }
+  for (const p of particles) {
+    ctx.globalAlpha = Math.max(0, 1 - p.t / p.life);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.textAlign = "center"; ctx.font = "900 20px system-ui";
+  for (const p of popups) {
+    ctx.globalAlpha = Math.max(0, 1 - p.t / 0.9);
+    ctx.fillStyle = "#ffd93d"; ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.lineWidth = 4;
+    ctx.strokeText(p.text, p.x, p.y - p.t * 46);
+    ctx.fillText(p.text, p.x, p.y - p.t * 46);
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  ctx.save();
+  ctx.font = "15px system-ui"; ctx.textAlign = "center"; ctx.globalAlpha = .85;
+  ctx.fillText(FRUITS.map(f => f.emoji).join("›"), W/2, H - 14);
+  ctx.restore();
+}
+
+// ---------- Main loop ----------
+function loop(ts) {
+  requestAnimationFrame(loop);
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min((ts - lastTs) / 1000, 1/30);
+  lastTs = ts;
+  if (cool > 0) cool -= dt;
+  if (!over) step(dt);
+  for (const p of particles) { p.t += dt; p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 700*dt; }
+  particles = particles.filter(p => p.t < p.life);
+  for (const p of popups) p.t += dt;
+  popups = popups.filter(p => p.t < 0.9);
+  draw();
+}
+
+// ---------- Bottom sheets: Streak / Mission / Theme / Challenge ----------
+function openSheet(html) { $("sheet").innerHTML = html; $("sheetWrap").classList.add("show"); }
+function closeSheet() { $("sheetWrap").classList.remove("show"); }
+$("sheetWrap").addEventListener("click", e => { if (e.target === $("sheetWrap")) closeSheet(); });
+
+function streakSheet() {
+  const idx = streakRewardIndex(S.streak);
+  const canClaim = canClaimStreak(S, today);
+  let cal = "";
+  for (let i = 0; i < 7; i++) {
+    const r = STREAK_REWARDS[i];
+    const cls = i < idx || (i === idx && !canClaim) ? "done" : (i === idx ? "today" : "");
+    cal += '<div class="day ' + cls + '"><span class="ic">' +
+      (cls === "done" ? "✅" : r.power === "bomb" ? "💣" : r.power === "shake" ? "🫨" : r.power === "undo" ? "↩️" : "🪙") +
+      "</span>Din " + (i+1) + "<br>" + r.label + "</div>";
+  }
+  openSheet(
+    "<h2>🔥 " + S.streak + " din ki streak!</h2>" +
+    '<div class="sub">Roz khelo, roz bada inaam. Ek din chhoda to streak Din 1 se shuru!</div>' +
+    '<div class="cal">' + cal + "</div>" +
+    (canClaim
+      ? '<button class="btn" id="claimStreak" style="width:100%">🎁 Aaj ka inaam lo: ' + STREAK_REWARDS[idx].label + "</button>"
+      : '<button class="btn ghost" style="width:100%" disabled>✅ Aaj ka inaam mil gaya — kal phir aana!</button>') +
+    '<button class="btn ghost closeBtn" id="sheetClose">Band karo</button>');
+  $("sheetClose").addEventListener("click", closeSheet);
+  if (canClaim) $("claimStreak").addEventListener("click", () => {
+    const r = STREAK_REWARDS[streakRewardIndex(S.streak)];
+    if (r.coins) earnCoins(S, r.coins);
+    if (r.power) S.powers[r.power]++;
+    S.lastClaim = today; save(); refreshBar(); fanfare();
+    toast("🎁 Inaam mila: " + r.label + "! 🔥 Streak " + S.streak + " din");
+    streakSheet();
+  });
+}
+function missionSheet() {
+  const list = missionsForDate(today);
+  let rows = "";
+  for (const m of list) {
+    const prog = Math.min(S.missionState.progress[m.kind] || 0, m.goal);
+    const done = prog >= m.goal, claimed = !!S.missionState.claimed[m.id];
+    rows += '<div class="mission"><div style="font-size:26px">' + m.icon + '</div><div class="info"><b>' +
+      m.text + '</b><br><small>' + prog + " / " + m.goal + " · inaam 🪙" + m.coins + '</small>' +
+      '<div class="mbar"><div class="mfill" style="width:' + Math.round(prog / m.goal * 100) + '%"></div></div></div>' +
+      (claimed ? '<button class="claimBtn" disabled>✅ Mil gaya</button>'
+        : '<button class="claimBtn" data-mission="' + m.id + '"' + (done ? "" : " disabled") + ">🪙" + m.coins + " lo</button>") +
+      "</div>";
+  }
+  openSheet("<h2>🎯 Aaj ke Mission</h2>" +
+    '<div class="sub">Roz naye 3 mission · naya set ' + fmtCountdown() + " me</div>" + rows +
+    '<button class="btn ghost closeBtn" id="sheetClose">Band karo</button>');
+  $("sheetClose").addEventListener("click", closeSheet);
+  document.querySelectorAll("[data-mission]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      const m = missionsForDate(today).find(x => x.id === btn.getAttribute("data-mission"));
+      if (!m || S.missionState.claimed[m.id]) return;
+      if ((S.missionState.progress[m.kind] || 0) < m.goal) return;
+      S.missionState.claimed[m.id] = true; earnCoins(S, m.coins); save(); refreshBar(); fanfare();
+      toast("🎯 Mission pura! +" + m.coins + " 🪙");
+      missionSheet();
+    }));
+}
+function themeSheet() {
+  let rows = "";
+  for (const t of THEMES) {
+    const owned = S.themes.includes(t.id), active = S.theme === t.id;
+    rows += '<div class="themeRow"><div class="swatch" style="background:linear-gradient(135deg,' +
+      t.bg1 + "," + t.glow1 + ')"></div><div class="info"><b>' + t.name + "</b><br><small>" +
+      (active ? "✅ Abhi yehi chal raha hai" : owned ? "Khula hua hai" : "🪙 " + t.price + " sikke") + "</small></div>" +
+      '<button class="claimBtn" data-theme="' + t.id + '"' + (active ? " disabled" : "") + ">" +
+      (active ? "Chal raha" : owned ? "Lagao" : "🪙" + t.price) + "</button></div>";
+  }
+  openSheet("<h2>🎨 Box Theme</h2>" +
+    '<div class="sub">Sikke merge, mission aur streak se kamao · abhi 🪙 ' + S.coins + "</div>" + rows +
+    '<button class="btn ghost closeBtn" id="sheetClose">Band karo</button>');
+  $("sheetClose").addEventListener("click", closeSheet);
+  document.querySelectorAll("[data-theme]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      const t = THEMES.find(x => x.id === btn.getAttribute("data-theme"));
+      if (!t) return;
+      if (!S.themes.includes(t.id)) {
+        if (!spendCoins(S, t.price)) { toast("🪙 Sikke kam hain! " + t.price + " chahiye"); return; }
+        S.themes.push(t.id); toast("🎉 Naya theme khula: " + t.name);
+      }
+      S.theme = t.id; save(); applyTheme(); refreshBar(); fanfare();
+      themeSheet();
+    }));
+}
+function challengeSheet() {
+  const db = S.dailyBest[today] || 0;
+  openSheet("<h2>📅 Aaj ka Challenge</h2>" +
+    '<div class="sub">' + today + " · Sab khiladiyon ko aaj <b>wahi fruit line</b> milegi — asli takkar!<br>" +
+    "🎯 Target: <b>" + dailyTarget(today) + " score</b> · Aaj ka tumhara best: <b>" + db + "</b><br>" +
+    "⏰ Naya challenge " + fmtCountdown() + " me aayega</div>" +
+    '<button class="btn" id="playDaily" style="width:100%">▶ Challenge shuru karo</button>' +
+    '<button class="btn ghost closeBtn" id="playNormal">🎮 Normal Mode khelo</button>' +
+    '<button class="btn ghost closeBtn" id="sheetClose">Band karo</button>');
+  $("sheetClose").addEventListener("click", closeSheet);
+  $("playDaily").addEventListener("click", () => { closeSheet(); ensureAudio(); startGame("daily"); });
+  $("playNormal").addEventListener("click", () => { closeSheet(); ensureAudio(); startGame("normal"); });
+}
+$("streakChip").addEventListener("click", streakSheet);
+$("coinChip").addEventListener("click", themeSheet);
+$("missionBtn").addEventListener("click", missionSheet);
+$("themeBtn").addEventListener("click", themeSheet);
+$("challengeBtn").addEventListener("click", challengeSheet);
+
+// ---------- Controls ----------
+function pos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const cx = e.touches ? e.touches[0].clientX : e.clientX;
+  const cy = e.touches ? e.touches[0].clientY : e.clientY;
+  return { x:(cx - rect.left) / scale, y:(cy - rect.top) / scale };
+}
+canvas.addEventListener("pointerdown", e => {
+  ensureAudio();
+  const p = pos(e);
+  if (bombArmed) { blastAt(p.x, p.y); e.preventDefault(); return; }
+  aiming = true; aimX = p.x; e.preventDefault();
+});
+canvas.addEventListener("pointermove", e => { if (aiming) aimX = pos(e).x; });
+canvas.addEventListener("pointerup", e => {
+  if (!aiming) return;
+  aimX = pos(e).x; aiming = false; drop(); e.preventDefault();
+});
+canvas.addEventListener("pointercancel", () => { aiming = false; });
+document.addEventListener("touchmove", e => e.preventDefault(), { passive:false });
+
+$("restart").addEventListener("click", () => { ensureAudio(); startGame(mode); });
+$("again").addEventListener("click", () => { ensureAudio(); startGame(mode); });
+$("modeSwitch").addEventListener("click", () => { ensureAudio(); startGame(mode === "daily" ? "normal" : "daily"); });
+$("share").addEventListener("click", shareScore);
+$("share2").addEventListener("click", shareScore);
+$("mute").addEventListener("click", function() {
+  muted = !muted;
+  localStorage.setItem("fmd-muted", muted ? "1" : "0");
+  this.textContent = muted ? "🔇" : "🔊";
+  if (!muted) { ensureAudio(); beep(660, 0.12, 0.08); }
+});
+
+// ---------- Shuru karo ----------
+applyTheme();
+resize();
+startGame("normal");
+requestAnimationFrame(loop);
+if (streakWhat === "first") setTimeout(() => { toast("🎉 Swagat hai! Roz khelo, 🔥 streak banao, inaam jeeto!"); streakSheet(); }, 600);
+else if (streakWhat === "continued") setTimeout(() => toast("🔥 Streak " + S.streak + " din! Aaj ka inaam lena mat bhoolna 🎁"), 600);
+else if (streakWhat === "reset") setTimeout(() => toast("😢 Streak toot gayi — aaj Din 1 se nayi shuruaat! 🔥"), 600);
+else if (canClaimStreak(S, today)) setTimeout(() => toast("🎁 Aaj ka streak inaam baki hai — 🔥 par tap karo!"), 600);
+</script>
+</body>
+</html>
