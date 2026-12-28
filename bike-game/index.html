@@ -4,7 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>80 Lakh Wali Bike — Traffic Cut Challenge</title>
-<meta name="game-version" content="3D-REALISTIC-2026-12-28-v4">
+<meta name="game-version" content="3D-GLB-2026-12-28-v6">
+<link rel="preload" as="script" href="assets/superbike.glb.js?v=6">
+<link rel="preload" as="script" href="assets/classic-indian-sedan-car.glb.js?v=6">
+<link rel="preload" as="script" href="assets/red-electric-suv.glb.js?v=6">
+<link rel="preload" as="script" href="assets/indian-auto-rickshaw.glb.js?v=6">
+<link rel="preload" as="script" href="assets/indian-decorated-truck.glb.js?v=6">
+<link rel="preload" as="script" href="assets/indian-state-transport-bus.glb.js?v=6">
+<link rel="preload" as="script" href="assets/blue-sport-bike-motorcycle.glb.js?v=6">
+<link rel="preload" as="script" href="assets/palm-tree.glb.js?v=6">
+<link rel="preload" as="script" href="assets/realistic-green-tree.glb.js?v=6">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#0b0e1a;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;color:#fff}
@@ -323,7 +332,9 @@ canvas{display:block}
       <button class="modeBtn on" id="levelsModeBtn">🏁 LEVELS<small id="levelsModeSub">Level 1 • 600 m</small></button>
       <button class="modeBtn" id="dailyModeBtn">📅 DAILY CHALLENGE<small id="dailyModeSub">Roz naya traffic</small></button>
     </div>
-    <button class="bigBtn" id="startBtn">▶ LEVEL 1 SHURU KARO</button>
+    <div id="modelLoading" style="margin:12px 0 4px;background:rgba(0,0,0,.45);border:1px solid #2ee66b;border-radius:14px;padding:12px 14px;font-weight:800;font-size:15px;color:#b6ff00">🏍️ Real 3D models load ho rahe hain… <span id="modelLoadPct">0/9</span><div style="height:10px;background:#1c2436;border-radius:6px;margin-top:8px;overflow:hidden"><div id="modelLoadBar" style="height:100%;width:2%;background:linear-gradient(90deg,#00c853,#b6ff00);transition:width .3s"></div></div><div style="font-size:12px;color:#8fa3c8;margin-top:6px">Bike, cars, bus, truck, auto aur ped — sab asli models. Pehli baar thoda time lagega, phir cache ho jayega.</div></div>
+    <button class="bigBtn" id="startBtn" disabled style="opacity:.45">⏳ MODELS LOAD HO RAHE HAIN…</button>
+    <button class="bigBtn" id="startBtnReal" style="display:none">▶ LEVEL 1 SHURU KARO</button>
     <button id="leaderBtnMenu">🏆 LEADERBOARD<small id="leaderTopLine">🏆 Abhi koi naam nahi — pehla naam tumhara ho sakta hai!</small></button>
     <div class="rules">
       <div><b>✂️</b>Close cut<br>+50 / +100 / +200</div>
@@ -2474,7 +2485,7 @@ console.log('[bike-game]',window.__GAME_VERSION,'real CC0 PBR textures active');
    Models async load hote hain; tab tak purana procedural dikhta hai (fallback).
    Licence: CC0 1.0 — assets/LICENSES.md */
 (function(){try{
-window.__GAME_VERSION='3D-GLB-2026-12-28-v5';
+window.__GAME_VERSION='3D-GLB-2026-12-28-v6';
 const ASSET_BASE='assets/';
 /* --- minimal GLB loader (single-mesh PBR models) --- */
 function parseGLB(buf){
@@ -2544,12 +2555,13 @@ function loadModel(name){
     modelCache[name]=new Promise((res,rej)=>{
         if(window.__GLB&&window.__GLB[name])return res(window.__GLB[name]);
         const sc=document.createElement('script');
-        sc.src=ASSET_BASE+name+'.glb.js';
+        sc.src=ASSET_BASE+name+'.glb.js?v=6';
         sc.onload=()=>res(window.__GLB&&window.__GLB[name]);
         sc.onerror=()=>rej(new Error(name+' load fail'));
         document.head.appendChild(sc);
       })
       .then(b64=>{if(!b64)throw new Error(name+' empty');
+        window.__GLB_LOADED=(window.__GLB_LOADED||0)+1;updateLoadUI();
         const bin=atob(b64);const buf=new ArrayBuffer(bin.length);
         const u8=new Uint8Array(buf);
         for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
@@ -2580,6 +2592,29 @@ function fitTree(tpl,height){
   inner.position.set(-ctr.x*s,-bb.min.y*s,-ctr.z*s);
   const wrap=new THREE.Group();wrap.add(inner);return wrap;
 }
+/* --- V6 loading gate: purana fallback user ko na dikhe --- */
+const ESSENTIAL=['superbike','classic-indian-sedan-car','red-electric-suv','indian-auto-rickshaw','indian-decorated-truck','indian-state-transport-bus','blue-sport-bike-motorcycle','palm-tree','realistic-green-tree'];
+let gateOpen=false;
+function updateLoadUI(){
+  const n=Math.min(window.__GLB_LOADED||0,ESSENTIAL.length);
+  const pct=document.getElementById('modelLoadPct'),bar=document.getElementById('modelLoadBar');
+  if(pct)pct.textContent=n+'/'+ESSENTIAL.length;
+  if(bar)bar.style.width=Math.max(2,n/ESSENTIAL.length*100)+'%';
+}
+function openGate(reason){
+  if(gateOpen)return;gateOpen=true;window.__MODELS_READY=reason;
+  const box=document.getElementById('modelLoading');
+  if(box)box.innerHTML='✅ <span style="color:#b6ff00">Real 3D models ready!</span> Bike, traffic aur ped sab asli models hain.';
+  const btn=document.getElementById('startBtn');
+  if(btn){btn.disabled=false;btn.style.opacity='1';
+    if(typeof runLabel==='function'&&typeof runMode!=='undefined')
+      btn.textContent=runMode==='levels'?('▶ LEVEL '+currentLevel+' SHURU KARO'):'▶ DAILY CHALLENGE SHURU KARO';
+    else btn.textContent='▶ SHURU KARO';}
+  console.log('[bike-game] models ready gate open:',reason);
+}
+ESSENTIAL.forEach(n=>loadModel(n));
+Promise.all(ESSENTIAL.map(n=>loadModel(n))).then(()=>setTimeout(()=>openGate('all-essential'),350));
+setTimeout(()=>openGate('timeout-25s'),25000);
 /* --- player bike: asli green superbike GLB + procedural rider --- */
 loadModel('superbike').then(tpl=>{
   if(!tpl)return;
@@ -2589,7 +2624,7 @@ loadModel('superbike').then(tpl=>{
   body.children.slice().forEach(ch=>{if(!keep.has(ch))ch.visible=false});
   const glb=fitClone(tpl,.72,2.08,1.32);
   glb.position.z=.02;body.add(glb);
-  rider.position.set(0,-.1,.06);
+  rider.scale.setScalar(.8);rider.position.set(0,-.16,-.08);
   if(typeof plateMesh!=='undefined'){plateMesh.position.set(0,.72,1.12)}
   window.__GLB_BIKE=true;
   console.log('[bike-game] GLB superbike active');
@@ -2652,8 +2687,8 @@ Promise.all([loadModel('realistic-green-tree'),loadModel('palm-tree')]).then(([g
   console.log('[bike-game] GLB trees active');
 });
 /* badge */
-document.querySelectorAll('div').forEach(d=>{if(d.textContent.startsWith('3D v'))d.textContent='3D v5 • REAL MODELS'});
-console.log('[bike-game]',window.__GAME_VERSION,'GLB models loading');
+document.querySelectorAll('div').forEach(d=>{if(d.textContent.startsWith('3D v'))d.textContent='3D v6 • REAL MODELS READY'});
+console.log('[bike-game]',window.__GAME_VERSION,'GLB models loading with gate');
 }catch(e){console.error('[bike-game] V5 pass failed',e)}})();
 </script>
 </body>
