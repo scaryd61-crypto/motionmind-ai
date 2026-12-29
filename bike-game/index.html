@@ -4,16 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>80 Lakh Wali Bike — Traffic Cut Challenge</title>
-<meta name="game-version" content="3D-GLB-2026-12-28-v6">
-<link rel="preload" as="script" href="assets/superbike.glb.js?v=6">
-<link rel="preload" as="script" href="assets/classic-indian-sedan-car.glb.js?v=6">
-<link rel="preload" as="script" href="assets/red-electric-suv.glb.js?v=6">
-<link rel="preload" as="script" href="assets/indian-auto-rickshaw.glb.js?v=6">
-<link rel="preload" as="script" href="assets/indian-decorated-truck.glb.js?v=6">
-<link rel="preload" as="script" href="assets/indian-state-transport-bus.glb.js?v=6">
-<link rel="preload" as="script" href="assets/blue-sport-bike-motorcycle.glb.js?v=6">
-<link rel="preload" as="script" href="assets/palm-tree.glb.js?v=6">
-<link rel="preload" as="script" href="assets/realistic-green-tree.glb.js?v=6">
+<meta name="game-version" content="3D-COLLISION-2026-12-29-v7">
+<link rel="preload" as="script" href="assets/superbike.glb.js?v=7">
+<link rel="preload" as="script" href="assets/classic-indian-sedan-car.glb.js?v=7">
+<link rel="preload" as="script" href="assets/red-electric-suv.glb.js?v=7">
+<link rel="preload" as="script" href="assets/indian-auto-rickshaw.glb.js?v=7">
+<link rel="preload" as="script" href="assets/indian-decorated-truck.glb.js?v=7">
+<link rel="preload" as="script" href="assets/indian-state-transport-bus.glb.js?v=7">
+<link rel="preload" as="script" href="assets/blue-sport-bike-motorcycle.glb.js?v=7">
+<link rel="preload" as="script" href="assets/palm-tree.glb.js?v=7">
+<link rel="preload" as="script" href="assets/realistic-green-tree.glb.js?v=7">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#0b0e1a;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;color:#fff}
@@ -1586,7 +1586,7 @@ function recycle(arr,span,cull=128){for(const o of arr){const z=-(((o.off-S.dist
 let hudT=0,frameNo=0;
 function animate(){
   requestAnimationFrame(animate);frameNo++;
-  let dt=Math.min(clock.getDelta(),.05);
+  let dt=Math.min(clock.getDelta(),.05);const dt0=dt;
   const t=clock.elapsedTime;
   if(S.slowmo>0){S.slowmo-=dt;dt*=.45}
   /* countdown */
@@ -1598,6 +1598,10 @@ function animate(){
     if(S.count<=-0.45){$('countdown').style.display='none';S.mode='run';if(demo)S.race=true}
   }
   if(S.mode==='run'){
+   /* physics substeps: tez speed / kam FPS par bhi bike ek step me ~0.3m se zyada nahi chalegi,
+      taaki truck/bus ke andar se tunnel karke na nikle */
+   const physSteps=Math.max(1,Math.min(16,Math.ceil((Math.max(S.speed,60)/3.6*dt)/0.30)));
+   for(let physI=0;physI<physSteps&&S.mode==='run';physI++){const dt=dt0/physSteps;
     S.time+=dt;
     /* speed */
     if(S.race)S.speed+= (S.speed<120?30:S.speed<210?21:13)*(MAX_SPEED/252)*dt;
@@ -1635,24 +1639,46 @@ function animate(){
       /* close cut: vehicle centre just passed player */
       if(!v.passed&&prevRel>0&&rel<=0){
         v.passed=true;
-        if(!v.hit){const gap=Math.abs(v.x-S.px)-(v.w/2+.34);onCut(v,gap)}
+        if(!v.hit){const gap=Math.abs(v.x-S.px)-(v.w/2+.36);onCut(v,gap)}
       }
-      /* collision */
-      if(v.cool<=0&&Math.abs(rel)<v.l/2+1.05){
-        const latGap=Math.abs(v.x-S.px)-(v.w/2+.34);
+      /* collision: solid AABB — lambi gaadi (truck/bus) ke saath bhi bike andar nahi ghusegi.
+         Damage cooldown alag hai; push-out har substep hoga, chahe cooldown chal raha ho. */
+      const halfLong=v.l/2+1.05, halfLat=v.w/2+.36;
+      if(Math.abs(rel)<halfLong){
+        const latGap=Math.abs(v.x-S.px)-halfLat;
         if(latGap<0){
           const relSpeed=Math.max(0,S.speed-v.v*3.6);
           const crash=latGap<-.42||relSpeed>130;
           const impact=Math.min(1,Math.abs(latGap)*1.4+relSpeed/260);
-          v.hit=true;v.cool=1.6;
-          S.px+= (S.px<v.x?-1:1)*(.55+Math.abs(latGap));
-          S.px=Math.max(-3.55,Math.min(3.55,S.px));
-          onHit(v,crash,impact);
-          if(S.mode!=='run')break;
+          const side=S.px<v.x?-1:1;
+          const penLat=-latGap, penLong=halfLong-Math.abs(rel);
+          const targetX=v.x+side*(halfLat+.07);
+          if(rel>0&&penLong<penLat){
+            /* peeche se thokar: gaadi ke peeche hi roko, andar mat ghusne do */
+            S.dist=v.s-(halfLong+.08);rel=v.s-S.dist;
+            S.speed=Math.min(S.speed,Math.max(28,v.v*3.6*.82));
+          }else if(Math.abs(targetX)<=3.55){
+            /* side ragad: poori tarah bahar dhakelo, usi taraf steering band */
+            S.px=targetX;
+            if(side<0&&S.steer>0)S.steer=0;
+            if(side>0&&S.steer<0)S.steer=0;
+          }else{
+            /* gaadi aur barrier ke beech phanse: peeche roko, through mat jao */
+            S.dist=v.s-(halfLong+.08);rel=v.s-S.dist;
+            S.speed=Math.min(S.speed,Math.max(28,v.v*3.6*.82));
+          }
+          v.g.position.set(v.x+Math.sin(t*.7+v.wob)*.04,0,-rel);
+          if(v.cool<=0&&relSpeed>28){
+            /* dheere se chipke rehne par baar-baar bill nahi katega */
+            v.hit=true;v.cool=1.6;
+            onHit(v,crash,impact);
+            if(S.mode!=='run')break;
+          }else v.hit=true;
         }else if(latGap<.5&&S.speed>120&&hornCool<=0){horn();hornCool=2.5}
       }
     }
     if(S.dist>=TRACK&&S.mode==='run'){S.dist=TRACK;endRun(true,false)}
+   } /* /physics substeps */
     hudT-=dt;if(hudT<=0){hudT=.1;updateHUD()}
   }else{
     /* menu / done: gentle idle */
@@ -2485,7 +2511,7 @@ console.log('[bike-game]',window.__GAME_VERSION,'real CC0 PBR textures active');
    Models async load hote hain; tab tak purana procedural dikhta hai (fallback).
    Licence: CC0 1.0 — assets/LICENSES.md */
 (function(){try{
-window.__GAME_VERSION='3D-GLB-2026-12-28-v6';
+window.__GAME_VERSION='3D-COLLISION-2026-12-29-v7';
 const ASSET_BASE='assets/';
 /* --- minimal GLB loader (single-mesh PBR models) --- */
 function parseGLB(buf){
@@ -2555,7 +2581,7 @@ function loadModel(name){
     modelCache[name]=new Promise((res,rej)=>{
         if(window.__GLB&&window.__GLB[name])return res(window.__GLB[name]);
         const sc=document.createElement('script');
-        sc.src=ASSET_BASE+name+'.glb.js?v=6';
+        sc.src=ASSET_BASE+name+'.glb.js?v=7';
         sc.onload=()=>res(window.__GLB&&window.__GLB[name]);
         sc.onerror=()=>rej(new Error(name+' load fail'));
         document.head.appendChild(sc);
@@ -2687,7 +2713,7 @@ Promise.all([loadModel('realistic-green-tree'),loadModel('palm-tree')]).then(([g
   console.log('[bike-game] GLB trees active');
 });
 /* badge */
-document.querySelectorAll('div').forEach(d=>{if(d.textContent.startsWith('3D v'))d.textContent='3D v6 • REAL MODELS READY'});
+document.querySelectorAll('div').forEach(d=>{if(d.textContent.startsWith('3D v'))d.textContent='3D v7 • COLLISION FIX'});
 console.log('[bike-game]',window.__GAME_VERSION,'GLB models loading with gate');
 }catch(e){console.error('[bike-game] V5 pass failed',e)}})();
 </script>
